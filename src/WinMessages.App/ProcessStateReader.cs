@@ -114,6 +114,12 @@ public sealed class ProcessStateReader : IProcessStateReader
             return null;
         }
 
+        // Sin terminados no hay nada que buscar, y son miles de referencias.
+        if (ended.Count == 0)
+        {
+            return [];
+        }
+
         var owners = new Dictionary<int, nint>();
         try
         {

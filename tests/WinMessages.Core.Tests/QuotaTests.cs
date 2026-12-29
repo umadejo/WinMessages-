@@ -495,6 +495,104 @@ public class QuotaTests
     }
 
     [Fact]
+    public Task Panel_LimitsTheOthersIfOneProgramFails() => OneThread.RunAsync(async () =>
+    {
+        var (jobs, reader) = (new FakeJobs(), new FakeReader());
+        var panel = Create(reader, jobs);
+        panel.Confirm = (_, _) => true;
+        await panel.SampleAsync();
+        foreach (var path in new[] { Editor, Browser })
+        {
+            panel.Selected = panel.Items.First(item => item.Path == path);
+            (panel.CpuText, panel.MemoryText) = ("20", "");
+            panel.SetCommand.Execute(null);
+        }
+
+        // El editor se cierra y se abre, y Windows falla con su grupo nuevo. El navegador abre otro proceso.
+        reader.Processes = [Create(2, Browser), Create(3, Browser)];
+        await panel.SampleAsync();
+        jobs.Broken = jobs.Created + 1;
+        reader.Processes = [Create(5, Editor), Create(2, Browser), Create(3, Browser), Create(4, Browser)];
+        await panel.SampleAsync();
+        Assert.Contains(jobs.Open.Values, members => members.SequenceEqual([2, 3, 4]));
+        Assert.Contains("roto", panel.Status);
+        Assert.Equal(1, panel.Items.First(item => item.Path == Editor).Count);
+
+        jobs.Broken = 0;
+        await panel.SampleAsync();
+        Assert.DoesNotContain("roto", panel.Status);
+        panel.Close();
+    });
+
+    [Fact]
+    public void Memory_IsNotTakenAsSetIfWindowsFails()
+    {
+        var jobs = new FakeJobs { BreaksAll = true };
+        var quota = new ActiveQuota(Editor, jobs);
+        quota.Set(new(null, 500 * Megabyte));
+        Assert.Throws<InvalidOperationException>(() => quota.Update([Create(1, Editor, commit: 400)], _ => 0));
+
+        // Mientras tanto ha pedido más: ponérselo ahora lo haría fallar.
+        jobs.BreaksAll = false;
+        quota.Update([Create(1, Editor, commit: 600)], _ => 0);
+        Assert.True(quota.MemoryWaits);
+        Assert.Null(jobs.Limits[1].Memory);
+    }
+
+    [Fact]
+    public void Store_ReplacesAStateThatIsNotItsOwn()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "WinMessages-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            var store = new QuotaStore(folder);
+            foreach (var name in new[] { "estado.txt", "tiempo.txt", "cuotas.txt" })
+            {
+                File.WriteAllText(Path.Combine(folder, name), new string('x', 1_100_000));
+            }
+
+            // Sin esto, las cuotas guardadas no se pondrían nunca más. La lista sí se respeta: es lo que ha elegido el usuario.
+            Assert.Empty(store.LoadState().Limited);
+            Assert.Null(store.LoadUsage());
+            Assert.Throws<InvalidDataException>(() => store.Load());
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Store_WaitsIfTheOtherCopyIsReading()
+    {
+        if (Environment.IsPrivilegedProcess)
+        {
+            return;
+        }
+
+        var folder = Path.Combine(Path.GetTempPath(), "WinMessages-" + Guid.NewGuid().ToString("N"));
+        var store = new QuotaStore(folder);
+        store.Save(new Dictionary<string, Quota> { [Editor] = new(20, null) });
+        try
+        {
+            var reader = new FileStream(Path.Combine(folder, "cuotas.txt"), FileMode.Open, FileAccess.Read, FileShare.Read);
+            var closing = Task.Run(async () =>
+            {
+                await Task.Delay(30);
+                reader.Dispose();
+            });
+            store.Save(new Dictionary<string, Quota> { [Editor] = new(10, null) });
+            await closing;
+            Assert.Equal(new Quota(10, null), store.Load()[Editor]);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Saved_AreReadAsTheyWereWritten()
     {
         var quotas = new Dictionary<string, Quota> { [Browser] = new(20, null), [Editor] = new(null, 500 * Megabyte), [@"D:\Juegos\juego ñ.exe"] = new(5, 2000 * Megabyte) };

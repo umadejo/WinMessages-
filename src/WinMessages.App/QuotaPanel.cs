@@ -240,15 +240,24 @@ public sealed class QuotaPanel : Observable
                 TakeSaved(found);
             }
 
+            // Si uno falla, los demás siguen limitados. Se reintenta en la siguiente lectura.
+            var problem = "";
             foreach (var quota in active.Values)
             {
-                Apply(quota);
+                try
+                {
+                    Apply(quota);
+                }
+                catch (Exception error)
+                {
+                    problem = Tr($"No se ha podido limitar {QuotaReport.NameOf(quota.Path)}: {error.Message}");
+                }
             }
 
             CountTime(found.Today);
 
             Show();
-            Status = Tr($"En directo · {DateTime.Now:HH:mm:ss} · Con cuota: {Limited.Count()}");
+            Status = problem.Length > 0 ? problem : Tr($"En directo · {DateTime.Now:HH:mm:ss} · Con cuota: {Limited.Count()}");
         }
         catch (Exception error)
         {

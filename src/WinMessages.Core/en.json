@@ -2098,6 +2098,8 @@
     "A_viso, min al día": "_Notice, min a day",
     "Avisa cuando su ventana lleve hoy ese tiempo delante. No lo cierra. Vacío, sin aviso": "Tells you when its window has been in front for that long today. It does not close it. Empty, no notice",
     "_No avisar más hoy": "_No more notices today",
-    "_Cerrar aviso": "_Close notice"
+    "_Cerrar aviso": "_Close notice",
+    "1 proceso ya terminado sigue ahí, y hay {0} en marcha.": "1 process that has already ended is still there, and {0} are running.",
+    "No se ha podido limitar {0}: {1}": "Could not limit {0}: {1}"
   }
 }

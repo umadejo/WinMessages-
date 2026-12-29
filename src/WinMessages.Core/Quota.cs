@@ -176,8 +176,9 @@ public sealed class ActiveQuota(string path, IQuotaJobs jobs)
 
         var cpu = Quota.Cpu is { } percent ? QuotaShare.SplitCpu(percent * 100, [.. groups.Select(group => group.Members.Sum(key => getUse(running[key])))]) : null;
         MemoryWaits = groups.Count > 0 && Quota.Memory is { } wanted && memorySet != wanted && running.Values.Sum(process => process.Commit) >= wanted;
-        memorySet = MemoryWaits || groups.Count == 0 ? null : Quota.Memory;
-        var memory = memorySet is { } bytes ? QuotaShare.SplitMemory(bytes, [.. groups.Select(group => group.Members.Sum(key => running[key].Commit))]) : null;
+        var memoryNow = MemoryWaits || groups.Count == 0 ? null : Quota.Memory;
+        memorySet = null;
+        var memory = memoryNow is { } bytes ? QuotaShare.SplitMemory(bytes, [.. groups.Select(group => group.Members.Sum(key => running[key].Commit))]) : null;
         for (var index = 0; index < groups.Count; index++)
         {
             // El de subida va entero a cada grupo: casi siempre envía un solo proceso, y no se puede saber cuál.
@@ -188,6 +189,9 @@ public sealed class ActiveQuota(string path, IQuotaJobs jobs)
                 groups[index].Limits = limits;
             }
         }
+
+        // Solo si no ha fallado nada: si no, la próxima vez hay que mirar otra vez si ya ha pedido más.
+        memorySet = memoryNow;
     }
 
     /// <summary>Quita todos los topes. Si alguno falla, sigue con los demás y lo dice al final.</summary>

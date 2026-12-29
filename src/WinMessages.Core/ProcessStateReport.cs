@@ -106,7 +106,7 @@ public sealed class ProcessStateReport
         var problems = stuck.Count(row => row.IsWarning);
         return string.Join(' ', new[]
         {
-            total == 0 ? Tr("Ningún proceso terminado sigue ahí.") : Tr($"{total} procesos ya terminados siguen ahí, y hay {snapshot.Running} en marcha."),
+            total == 0 ? Tr("Ningún proceso terminado sigue ahí.") : total == 1 ? Tr($"1 proceso ya terminado sigue ahí, y hay {snapshot.Running} en marcha.") : Tr($"{total} procesos ya terminados siguen ahí, y hay {snapshot.Running} en marcha."),
             many.Count > 0 ? Tr($"Se acumulan demasiados de: {List(many)}.") : total > 0 ? Tr("Es una cantidad normal.") : "",
             problems == 0 ? Tr("Ningún programa parece atascado.") : problems == 1 ? Tr("1 programa parece atascado.") : Tr($"{problems} programas parecen atascados."),
         }.Where(text => text.Length > 0));

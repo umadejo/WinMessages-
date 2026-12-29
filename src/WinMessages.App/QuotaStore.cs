@@ -24,6 +24,7 @@ public interface IQuotaStore
 public sealed class QuotaStore(string? folder = null) : IQuotaStore
 {
     private const long MaxSize = 1_000_000;
+    private const int MaxTries = 5;
 
     private readonly string folder = folder
         ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinMessages", "Cuotas");
@@ -34,20 +35,24 @@ public sealed class QuotaStore(string? folder = null) : IQuotaStore
 
     private string UsagePath => Path.Combine(folder, "tiempo.txt");
 
-    public Dictionary<string, Quota> Load() => Read(QuotasPath) is { } lines ? SavedQuotas.Parse(lines) : new(StringComparer.OrdinalIgnoreCase);
+    /// <remarks>Si no es una lista de cuotas falla, en vez de darla por vacía: es lo que ha elegido el usuario.</remarks>
+    public Dictionary<string, Quota> Load() => Read(QuotasPath, _ => throw new InvalidDataException(Tr("El archivo de cuotas es demasiado grande."))) is { } lines ? SavedQuotas.Parse(lines) : new(StringComparer.OrdinalIgnoreCase);
 
     public void Save(IReadOnlyDictionary<string, Quota> quotas) => Write(QuotasPath, SavedQuotas.Format(quotas));
 
-    public QuotaState LoadState() => Read(StatePath) is { } lines ? QuotaState.Parse(lines) : QuotaState.Empty;
+    public QuotaState LoadState() => Read(StatePath, Ignore) is { } lines ? QuotaState.Parse(lines) : QuotaState.Empty;
 
     public void SaveState(QuotaState state) => Write(StatePath, state.Format());
 
-    public UsageDay? LoadUsage() => Read(UsagePath) is { } lines ? UsageDay.Parse(lines) : null;
+    public UsageDay? LoadUsage() => Read(UsagePath, Ignore) is { } lines ? UsageDay.Parse(lines) : null;
 
     public void SaveUsage(UsageDay day) => Write(UsagePath, day.Format());
 
-    private static IEnumerable<string>? Read(string path) => !File.Exists(path) ? null
-        : new FileInfo(path).Length <= MaxSize ? File.ReadLines(path) : throw new InvalidDataException(Tr("El archivo de cuotas es demasiado grande."));
+    // WinMessages nunca los hace tan grandes: no es suyo, y se sustituirá al guardar.
+    private static IEnumerable<string>? Ignore(string path) => null;
+
+    private static IEnumerable<string>? Read(string path, Func<string, IEnumerable<string>?> readTooBig) => !File.Exists(path) ? null
+        : new FileInfo(path).Length <= MaxSize ? File.ReadLines(path) : readTooBig(path);
 
     private void Write(string path, IEnumerable<string> lines)
     {
@@ -57,6 +62,19 @@ public sealed class QuotaStore(string? folder = null) : IQuotaStore
         }
 
         Directory.CreateDirectory(folder);
-        ExportFile.WriteLines(path, lines);
+        var content = lines.ToList();
+        for (var tries = 1; ; tries++)
+        {
+            try
+            {
+                ExportFile.WriteLines(path, content);
+                return;
+            }
+            catch (Exception error) when (tries < MaxTries && error is IOException or UnauthorizedAccessException)
+            {
+                // La ventana y la copia en segundo plano leen y escriben los mismos archivos, y Windows no deja sustituir uno que se está leyendo.
+                Thread.Sleep(20 * tries);
+            }
+        }
     }
 }
