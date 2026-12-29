@@ -353,7 +353,7 @@
                 <DataGrid x:Name="EventGrid" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Eventos'}" ItemsSource="{Binding Events}" SelectedItem="{Binding SelectedRow}"
                           MouseDoubleClick="OnGridDoubleClick" PreviewKeyDown="OnGridKeyDown" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                           EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                          HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                          HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                           Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                     <DataGrid.CellStyle>
                         <Style TargetType="DataGridCell">
@@ -613,7 +613,7 @@
                                 <DataGrid x:Name="ConnectionGrid" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Conexiones'}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                                           PreviewKeyDown="OnConnectionsKeyDown" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                           EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                          HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                          HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                           Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="{app:Tr 'Programa'}" Binding="{Binding Program}" Width="*" MinWidth="180" ElementStyle="{StaticResource Cell}" />
@@ -651,7 +651,7 @@
                                 <DataGrid x:Name="LanGrid" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Dispositivos de la red'}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                                           PreviewKeyDown="OnLanKeyDown" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                           EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                          HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                          HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                           Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="IP" Binding="{Binding Address}" SortMemberPath="Order" Width="130" MinWidth="110" ElementStyle="{StaticResource Cell}" />
@@ -774,7 +774,7 @@
                                     <DataGrid x:Name="PortGrid" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Puertos abiertos'}" ItemsSource="{Binding Ports}" SelectedItem="{Binding SelectedPort}"
                                               PreviewKeyDown="OnPortsKeyDown" SizeChanged="OnPortsSizeChanged" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                               EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                              HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                              HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                               Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="{app:Tr 'Puerto'}" Binding="{Binding Port}" Width="80" MinWidth="70" ElementStyle="{StaticResource Cell}" />
@@ -820,7 +820,7 @@
                                 <DataGrid x:Name="FirewallGrid" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Reglas creadas con WinMessages'}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                                           PreviewKeyDown="OnFirewallKeyDown" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                           EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                          HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                          HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                           Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="{app:Tr 'Acción'}" Binding="{Binding Action}" Width="90" MinWidth="80" ElementStyle="{StaticResource Cell}" />
@@ -893,7 +893,7 @@
                                 <DataGrid x:Name="UsageGrid" Grid.Row="2" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Procesos por uso de la red'}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
                                           PreviewKeyDown="OnUsageKeyDown" Sorting="OnNumbersSorting" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                           EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                          HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                          HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                           Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="{app:Tr 'Proceso'}" Binding="{Binding Row.Name}" Width="*" MinWidth="180" ElementStyle="{StaticResource Cell}" />
@@ -1009,7 +1009,7 @@
                                 <DataGrid x:Name="LatencyGrid" Grid.Row="1" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Tirones'}" ItemsSource="{Binding Incidents}" SelectedItem="{Binding SelectedIncident}"
                                           PreviewKeyDown="OnLatencyKeyDown" Sorting="OnNumbersSorting" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                           EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                          HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                          HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                           Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="{app:Tr 'Tirón'}" Binding="{Binding TimeText}" SortMemberPath="Start" Width="80" MinWidth="75" ElementStyle="{StaticResource Cell}" />
@@ -1129,7 +1129,7 @@
                                 <DataGrid x:Name="DriverGrid" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Controladores'}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                                           PreviewKeyDown="OnDriversKeyDown" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                           EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                          HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                          HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                           Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="{app:Tr 'Componente'}" Binding="{Binding Device}" Width="*" MinWidth="200" ElementStyle="{StaticResource Cell}" />
@@ -1193,7 +1193,7 @@
                         <DataGrid x:Name="DumpGrid" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Volcados'}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                                   PreviewKeyDown="OnDumpsKeyDown" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                   EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                  HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                  HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                   CellStyle="{StaticResource PlainCell}"
                                   Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                             <DataGrid.Columns>
@@ -1347,7 +1347,7 @@
                             <DataGrid x:Name="CacheGrid" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Quién ocupa la caché'}" ItemsSource="{Binding Cache.Rows}"
                                       PreviewKeyDown="OnCacheKeyDown" Sorting="OnNumbersSorting" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                       EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                      HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                      HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                       Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{app:Tr 'Quién'}" Binding="{Binding Name}" Width="230" MinWidth="130" ElementStyle="{StaticResource Cell}" />
@@ -1378,7 +1378,7 @@
                         <DataGrid x:Name="ResourceGrid" Grid.Row="3" Visibility="{Binding ShowsPrograms, Converter={StaticResource VisibleWhenTrue}}" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Programas por consumo'}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                                   PreviewKeyDown="OnResourcesKeyDown" Sorting="OnNumbersSorting" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                   EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                  HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                  HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                   Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                             <DataGrid.Columns>
                                 <DataGridTextColumn x:Name="ResourceProgramColumn" Header="{app:Tr 'Programa'}" Binding="{Binding Label}" Width="*" MinWidth="150" ElementStyle="{StaticResource Cell}" />
@@ -1436,7 +1436,7 @@
                         <DataGrid x:Name="TemperatureGrid" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Temperatura de los componentes'}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
                                   PreviewKeyDown="OnTemperaturesKeyDown" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                   EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                  HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                  HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                   Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{app:Tr 'Tipo'}" Binding="{Binding Row.KindText}" Width="120" MinWidth="110" ElementStyle="{StaticResource Cell}" />
@@ -1530,7 +1530,7 @@
                         <DataGrid x:Name="DiskGrid" Grid.Row="2" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Carpetas y archivos por tamaño'}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                                   PreviewKeyDown="OnDiskKeyDown" MouseDoubleClick="OnDiskDoubleClick" Sorting="OnNumbersSorting" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                   EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                  HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                  HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                   Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                             <DataGrid.Columns>
                                 <DataGridTextColumn x:Name="DiskNameColumn" Header="{app:Tr 'Nombre'}" Binding="{Binding Name}" Width="*" MinWidth="200" ElementStyle="{StaticResource Cell}" />
@@ -1611,7 +1611,7 @@
                         <DataGrid x:Name="PendingGrid"  KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Actualizaciones pendientes'}" ItemsSource="{Binding Pending}" SelectedItem="{Binding SelectedPending}"
                                   PreviewKeyDown="OnPendingKeyDown" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                   EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                  HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                  HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                   Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{app:Tr 'Pendiente de instalar'}" Binding="{Binding Title}" Width="*" MinWidth="200" ElementStyle="{StaticResource Cell}" />
@@ -1637,7 +1637,7 @@
                         <DataGrid x:Name="InstalledGrid" Grid.Row="2" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Actualizaciones instaladas'}" ItemsSource="{Binding Installed}" SelectedItem="{Binding SelectedInstalled}"
                                   PreviewKeyDown="OnInstalledKeyDown" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                   EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                  HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                  HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                   Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{app:Tr 'Instaladas'}" Binding="{Binding Title}" Width="*" MinWidth="200" ElementStyle="{StaticResource Cell}" />
@@ -1738,7 +1738,7 @@
                                 <DataGrid x:Name="JournalGrid" Grid.Row="3" Visibility="{Binding ShowsPrograms, Converter={StaticResource VisibleWhenTrue}}" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Programas por consumo'}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                                           PreviewKeyDown="OnJournalKeyDown" Sorting="OnNumbersSorting" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                           EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                          HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                          HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                           Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn x:Name="JournalProgramColumn" Header="{app:Tr 'Programa'}" Binding="{Binding Label}" Width="*" MinWidth="150" ElementStyle="{StaticResource Cell}" />
@@ -1907,7 +1907,7 @@
                         <DataGrid x:Name="DefenderGrid" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Excepciones'}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                                   PreviewKeyDown="OnDefenderKeyDown" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                   EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                  HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                  HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                   Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{app:Tr 'Qué es'}" Binding="{Binding KindText}" Width="170" MinWidth="110" ElementStyle="{StaticResource Cell}" />
@@ -1951,7 +1951,7 @@
                             </Border>
                             <DataGrid x:Name="PowerGrid" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Planes de energía'}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                                       PreviewKeyDown="OnPowerKeyDown" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single" CanUserSortColumns="False"
-                                      HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                      HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                       Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{app:Tr 'Ajuste'}" Binding="{Binding Name}" Width="230" MinWidth="140" ElementStyle="{StaticResource Cell}" />
@@ -1982,7 +1982,7 @@
                             </Border>
                             <DataGrid KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Lo que cambiaría el perfil'}" ItemsSource="{Binding Changes}" SelectedItem="{Binding SelectedChange}"
                                       PreviewKeyDown="OnPowerChangesKeyDown" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single" CanUserSortColumns="False"
-                                      HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                      HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                       Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{app:Tr 'Ajuste'}" Binding="{Binding Name}" Width="230" MinWidth="140" ElementStyle="{StaticResource Cell}" />
@@ -2025,7 +2025,7 @@
                             <Grid>
                                 <DataGrid KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Ahorros de la tarjeta de red'}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                                           PreviewKeyDown="OnAdaptersKeyDown" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single" CanUserSortColumns="False"
-                                          HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                          HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                           Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="{app:Tr 'Ahorro'}" Binding="{Binding Name}" Width="*" MinWidth="160" ElementStyle="{StaticResource Cell}" />
@@ -2085,7 +2085,7 @@
                     <DataGrid x:Name="QuotaGrid" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Programas abiertos'}" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}"
                               PreviewKeyDown="OnQuotasKeyDown" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single" CanUserSortColumns="False"
                               EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                              HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                              HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                               Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="{app:Tr 'Programa'}" Binding="{Binding Name}" Width="*" MinWidth="140">
@@ -2152,7 +2152,7 @@
                         <DataGrid x:Name="EndedGrid" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Procesos terminados que siguen ahí'}" ItemsSource="{Binding Ended}" SelectedItem="{Binding SelectedEnded}"
                                   PreviewKeyDown="OnEndedKeyDown" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                   EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                  HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                  HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                   Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{app:Tr 'Terminados que siguen ahí'}" Binding="{Binding Program}" Width="*" MinWidth="180" ElementStyle="{StaticResource Cell}" />
@@ -2179,7 +2179,7 @@
                         <DataGrid x:Name="StuckGrid" Grid.Row="2" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Programas parados o sin responder'}" ItemsSource="{Binding Stuck}" SelectedItem="{Binding SelectedStuck}"
                                   PreviewKeyDown="OnStuckKeyDown" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                   EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                  HeadersVisibility="Column" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                  HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
                                   Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{app:Tr 'Parados o sin responder'}" Binding="{Binding Program}" Width="*" MinWidth="180" ElementStyle="{StaticResource Cell}" />

@@ -54,6 +54,16 @@ public class ThemeTests
             Contrast(colors[pair.Text], colors[pair.Back]) >= 4.5, $"{theme}: {pair.Text} sobre {pair.Back}"));
     }
 
+    /// <summary>Si WPF enseña la cabecera oculta de una fila, la fila se desplaza 10 puntos: pasó en el equipo de otra persona.</summary>
+    [Fact]
+    public void Lists_HaveNoRoomForRowHeaders()
+    {
+        var lists = XDocument.Load(Path.Combine(AppFolder, "MainWindow.xaml")).Descendants().Where(e => e.Name.LocalName == "DataGrid").ToList();
+
+        Assert.NotEmpty(lists);
+        Assert.All(lists, list => Assert.Equal("0", list.Attribute("RowHeaderWidth")?.Value));
+    }
+
     [Fact]
     public void Window_ChangesThemeKeepingSelectionAndOrder() => RunInWindowThread(() =>
     {
