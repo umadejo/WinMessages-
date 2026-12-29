@@ -42,7 +42,7 @@ $source = [IO.File]::ReadAllText("$root\src\WinMessages.Core\ReleaseList.cs")
 if (-not $source.Contains("`"$public`"")) { throw 'La clave publica del programa no es la de este equipo: nadie reconoceria la firma.' }
 
 $programs = 'WinMessages.App.exe', 'winmessages.exe'
-$documents = 'LEEME.txt', 'README.txt', 'Guia-WinMessages.pdf', 'Guide-WinMessages.pdf'
+$documents = 'LEEME.txt', 'README.txt', 'LICENCIAS.txt', 'Guia-WinMessages.pdf', 'Guide-WinMessages.pdf'
 $names = $programs + $documents + 'idiomas/en.json', 'idiomas/TRANSLATE.txt', 'perfiles/PERFILES.txt'
 $signer = New-Object Security.Cryptography.ECDsaCng $key
 $signer.HashAlgorithm = [Security.Cryptography.CngAlgorithm]::Sha256

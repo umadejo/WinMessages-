@@ -181,3 +181,8 @@ PARA QUITARLO
 
   Si un cierre inesperado deja más restos, están en esa misma carpeta temporal,
   en carpetas cuyo nombre empieza por WinMessages-.
+
+LICENCIA
+  El programa es gratuito, con la licencia MIT y sin garantía. LICENCIAS.txt
+  lleva su texto y los avisos de las partes de Microsoft y de otros autores que
+  van dentro. Si compartes el programa, envía el ZIP entero.

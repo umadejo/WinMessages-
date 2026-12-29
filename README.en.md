@@ -516,7 +516,7 @@ Anything left untranslated, or a line that loses one of its slots, appears in En
 Each ZIP carries `FIRMA.txt`, with the SHA-256 hash of all its files and the author's signature. If someone changes a file or the list, the check finds out, because only the author can sign.
 
 - **In the window:** click **Check program…**, at the bottom. It checks the one you are using; **Check a ZIP…** and **Check a folder…** look at another copy, without extracting or opening it.
-- **On the console:** `winmessages --verify` or `winmessages --verify WinMessages-3.43.0-64bits.zip`. The exit code is 0 only if everything is right.
+- **On the console:** `winmessages --verify` or `winmessages --verify WinMessages-3.43.1-64bits.zip`. The exit code is 0 only if everything is right.
 
 When you receive a new version, check its ZIP with the copy you already had **before opening it**. A changed program could say that it is fine itself. That is why the first copy has to come from someone you trust.
 
@@ -549,3 +549,7 @@ dotnet publish src/WinMessages.App -c Release -r win-x64 --self-contained -p:Pub
 ```
 
 Both programs end up in the `publish` folder. `tools/New-Release.ps1` signs the 64-bit and 32-bit ones and creates the ZIPs; it needs the author's key.
+
+## Licence
+
+WinMessages is free and open source, under the [MIT licence](LICENSE) and with no warranty. The `.exe` files contain .NET and other parts from Microsoft and third parties, with their own licences: they are in [`LICENCIAS.txt`](docs/LICENCIAS.txt), which is also in each ZIP. It is not a Microsoft product and is not affiliated with Microsoft.

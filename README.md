@@ -516,7 +516,7 @@ Lo que falte por traducir, o una línea que pierda un hueco, sale en inglés. Un
 Cada ZIP lleva `FIRMA.txt`, con la huella SHA-256 de todos sus archivos y la firma del autor. Si alguien cambia un archivo o la lista, la comprobación lo descubre, porque solo el autor puede firmar.
 
 - **En la ventana:** pulsa **Comprobar programa…**, abajo. Comprueba el que estás usando; con **Comprobar un ZIP…** y **Comprobar una carpeta…** miras otra copia, sin extraerla ni abrirla.
-- **En la consola:** `winmessages --verify` o `winmessages --verify WinMessages-3.43.0-64bits.zip`. El código de salida es 0 solo si todo está bien.
+- **En la consola:** `winmessages --verify` o `winmessages --verify WinMessages-3.43.1-64bits.zip`. El código de salida es 0 solo si todo está bien.
 
 Al recibir una versión nueva, comprueba su ZIP con la copia que ya tenías **antes de abrirla**. Un programa cambiado podría decir que él mismo está bien. Por eso, la primera copia tiene que venir de alguien de quien te fíes.
 
@@ -549,3 +549,7 @@ dotnet publish src/WinMessages.App -c Release -r win-x64 --self-contained -p:Pub
 ```
 
 Los dos programas quedan en la carpeta `publish`. `tools/New-Release.ps1` firma los de 64 y 32 bits y crea los ZIP; hace falta la clave del autor.
+
+## Licencia
+
+WinMessages es gratuito y de código abierto, con la [licencia MIT](LICENSE) y sin garantía. Los `.exe` llevan dentro .NET y otras partes de Microsoft y de terceros, con sus propias licencias: están en [`LICENCIAS.txt`](docs/LICENCIAS.txt), que va también en cada ZIP. No es un producto de Microsoft ni tiene relación con esa empresa.

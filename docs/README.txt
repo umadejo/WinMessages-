@@ -182,3 +182,8 @@ TO REMOVE IT
 
   If an unexpected close leaves anything else behind, it is in that same
   temporary folder, in folders whose name starts with WinMessages-.
+
+LICENCE
+  The program is free, under the MIT licence and with no warranty. LICENCIAS.txt
+  has its text and the notices for the parts by Microsoft and other authors that
+  are inside. If you share the program, send the whole ZIP.
