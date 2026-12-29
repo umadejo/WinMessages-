@@ -1,3 +1,4 @@
+using System.Globalization;
 using WinMessages.Core;
 
 namespace WinMessages.App;
@@ -5,7 +6,7 @@ namespace WinMessages.App;
 /// <summary>
 /// Pone las cuotas guardadas cada vez que se abren sus programas, hasta que se le pide que pare. Lo abre la tarea programada, sin ventana.
 /// </summary>
-public sealed class QuotaKeeper(IQuotaReader reader, IQuotaJobs jobs, IQuotaStore store, int cores)
+public sealed class QuotaKeeper(IQuotaReader reader, IQuotaJobs jobs, IQuotaStore store, int cores, UsageWatcher? usage = null)
 {
     /// <summary>Primer argumento de la copia que abre la tarea.</summary>
     public const string Switch = "--quotas";
@@ -22,7 +23,13 @@ public sealed class QuotaKeeper(IQuotaReader reader, IQuotaJobs jobs, IQuotaStor
     private HashSet<(int Id, long Start)>? leftovers;
     private string written = "";
 
-    public static int Run() => Copy.Run(stop => new QuotaKeeper(new QuotaJobs(), new QuotaJobs(), new QuotaStore(), Environment.ProcessorCount).Run(stop));
+    public static int Run()
+    {
+        // Para el aviso, que es lo único que se ve.
+        Languages.Use(Languages.Choose(CultureInfo.CurrentUICulture));
+        var store = new QuotaStore();
+        return Copy.Run(stop => new QuotaKeeper(new QuotaJobs(), new QuotaJobs(), store, Environment.ProcessorCount, new(store, new ForegroundReader(), new UsageNotifier())).Run(stop));
+    }
 
     public void Run(WaitHandle stop)
     {
@@ -47,13 +54,14 @@ public sealed class QuotaKeeper(IQuotaReader reader, IQuotaJobs jobs, IQuotaStor
             Try(gone!.Lift);
         }
 
-        if (quotas.Count == 0)
+        QuotaReading? reading = quotas.Count == 0 ? null : reader.Read();
+        Try(() => usage?.Step(reading ?? new(0, []), quotas));
+        if (reading is null)
         {
             Write(leftovers, new Dictionary<(string, QuotaNotice), int>());
             return;
         }
 
-        var reading = reader.Read();
         meter.Add(reading);
         var programs = reading.Processes.ToLookup(process => process.Path, StringComparer.OrdinalIgnoreCase);
         leftovers.IntersectWith(reading.Processes.Select(process => process.Key));
@@ -101,6 +109,7 @@ public sealed class QuotaKeeper(IQuotaReader reader, IQuotaJobs jobs, IQuotaStor
             }
         }
 
+        Try(() => usage?.Close());
         active.Keys.ToList().ForEach(path => active.Remove(path));
         Try(() => Write(kept, new Dictionary<(string, QuotaNotice), int>()));
     }

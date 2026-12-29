@@ -13,10 +13,16 @@ public sealed record QuotaProcess(int Id, long Start, string Path, long Cpu, lon
 /// <param name="Clock">Hora en UTC, en el formato de fecha de los archivos de Windows, como el inicio de los procesos.</param>
 public sealed record QuotaReading(long Clock, IReadOnlyList<QuotaProcess> Processes);
 
-/// <summary>Tope de un programa. Sin valor, sin tope.</summary>
+/// <summary>Topes y aviso de un programa. Sin valor, no hay.</summary>
 /// <param name="Cpu">Porcentaje de todo el procesador del equipo.</param>
 /// <param name="Memory">Bytes pedidos a Windows entre todos sus procesos.</param>
-public sealed record Quota(int? Cpu, long? Memory);
+/// <param name="Upload">Bytes por segundo que puede enviar. Windows solo frena las conexiones que abra después de ponerlo.</param>
+/// <param name="Minutes">Minutos al día con su ventana delante a partir de los que se avisa. No lo frena.</param>
+public sealed record Quota(int? Cpu, long? Memory, long? Upload = null, int? Minutes = null)
+{
+    /// <summary>Hay algún tope. Sin ninguno, solo con aviso, al programa no se le toca.</summary>
+    public bool HasLimits => (Cpu, Memory, Upload) is not (null, null, null);
+}
 
 /// <summary>Los grupos de Windows que ponen un tope a los procesos que tienen dentro.</summary>
 public interface IQuotaJobs
@@ -27,7 +33,8 @@ public interface IQuotaJobs
     bool Add(nint job, QuotaProcess process);
 
     /// <param name="cpu">Centésimas de porcentaje de todo el procesador. <c>null</c> quita el tope.</param>
-    void Limit(nint job, int? cpu, long? memory);
+    /// <param name="upload">Bytes por segundo.</param>
+    void Limit(nint job, int? cpu, long? memory, long? upload);
 
     /// <remarks>El tope seguiría puesto: antes hay que quitarlo.</remarks>
     void Close(nint job);
@@ -120,7 +127,7 @@ public sealed class ActiveQuota(string path, IQuotaJobs jobs)
 {
     private sealed record Group(nint Job, HashSet<(int, long)> Members)
     {
-        public (int? Cpu, long? Memory)? Limits { get; set; }
+        public (int? Cpu, long? Memory, long? Upload)? Limits { get; set; }
     }
 
     private readonly List<Group> groups = [];
@@ -145,7 +152,8 @@ public sealed class ActiveQuota(string path, IQuotaJobs jobs)
     /// <param name="getUse">Porcentaje de todo el procesador que usa cada uno.</param>
     public void Update(IReadOnlyList<QuotaProcess> processes, Func<QuotaProcess, double> getUse)
     {
-        var running = processes.DistinctBy(process => process.Key).ToDictionary(process => process.Key);
+        // Sin topes, tampoco se mete en ningún grupo; y si estaba en uno, sale sin ellos.
+        var running = (Quota.HasLimits ? processes : []).DistinctBy(process => process.Key).ToDictionary(process => process.Key);
         foreach (var group in groups.ToList())
         {
             group.Members.RemoveWhere(key => !running.ContainsKey(key));
@@ -172,10 +180,11 @@ public sealed class ActiveQuota(string path, IQuotaJobs jobs)
         var memory = memorySet is { } bytes ? QuotaShare.SplitMemory(bytes, [.. groups.Select(group => group.Members.Sum(key => running[key].Commit))]) : null;
         for (var index = 0; index < groups.Count; index++)
         {
-            (int?, long?) limits = (cpu?[index], memory?[index]);
+            // El de subida va entero a cada grupo: casi siempre envía un solo proceso, y no se puede saber cuál.
+            (int?, long?, long?) limits = (cpu?[index], memory?[index], Quota.Upload);
             if (groups[index].Limits != limits)
             {
-                jobs.Limit(groups[index].Job, limits.Item1, limits.Item2);
+                jobs.Limit(groups[index].Job, limits.Item1, limits.Item2, limits.Item3);
                 groups[index].Limits = limits;
             }
         }
@@ -228,7 +237,7 @@ public sealed class ActiveQuota(string path, IQuotaJobs jobs)
     {
         try
         {
-            jobs.Limit(group.Job, null, null);
+            jobs.Limit(group.Job, null, null, null);
         }
         finally
         {

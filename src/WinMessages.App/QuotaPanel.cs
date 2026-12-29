@@ -48,6 +48,7 @@ public sealed class QuotaPanel : Observable
     private readonly bool isAllowed;
     private readonly int cores;
     private readonly TimeSpan interval;
+    private readonly Func<UsageWatcher>? createUsage;
     private readonly QuotaMeter meter;
     private readonly Dictionary<string, ActiveQuota> active = new(StringComparer.OrdinalIgnoreCase);
 
@@ -57,6 +58,8 @@ public sealed class QuotaPanel : Observable
     private RecorderState? keeper;
     private bool wasKeeping;
     private bool isBusy;
+    private UsageWatcher? usage;
+    private UsageDay? today;
     private QuotaReading? reading;
     private CancellationTokenSource? watching;
     private QuotaItem? selected;
@@ -67,10 +70,12 @@ public sealed class QuotaPanel : Observable
     private int changes;
     private string cpuText = "";
     private string memoryText = "";
+    private string uploadText = "";
+    private string minutesText = "";
     private string status = Tr("Leyendo…");
     private string message = "";
 
-    public QuotaPanel(IQuotaReader reader, IQuotaJobs jobs, IQuotaStore store, IRecorderTask task, Func<bool> isKeeping, bool isAllowed, int cores, TimeSpan interval)
+    public QuotaPanel(IQuotaReader reader, IQuotaJobs jobs, IQuotaStore store, IRecorderTask task, Func<bool> isKeeping, bool isAllowed, int cores, TimeSpan interval, Func<UsageWatcher>? createUsage = null)
     {
         this.reader = reader;
         this.jobs = jobs;
@@ -80,6 +85,7 @@ public sealed class QuotaPanel : Observable
         this.isAllowed = isAllowed;
         this.cores = cores;
         this.interval = interval;
+        this.createUsage = createUsage;
         meter = new QuotaMeter(cores);
         RefreshCommand = new Command(() => _ = RefreshAsync(), () => true);
         SetCommand = new Command(Set, () => isAllowed && !isBusy && selected is not null);
@@ -130,8 +136,8 @@ public sealed class QuotaPanel : Observable
             if (isOther)
             {
                 var quota = (value is null ? null : GetQuota(value.Path)) ?? new(null, null);
-                CpuText = quota.Cpu?.ToString() ?? "";
-                MemoryText = QuotaReport.ToField(quota.Memory);
+                var fields = QuotaReport.ToFields(quota);
+                (CpuText, MemoryText, UploadText, MinutesText) = (fields[0], fields[1], fields[2], fields[3]);
                 Report("");
             }
 
@@ -155,6 +161,18 @@ public sealed class QuotaPanel : Observable
         set => Set(ref memoryText, value);
     }
 
+    public string UploadText
+    {
+        get => uploadText;
+        set => Set(ref uploadText, value);
+    }
+
+    public string MinutesText
+    {
+        get => minutesText;
+        set => Set(ref minutesText, value);
+    }
+
     public string Hint => QuotaReport.DescribeCpu(cpuText, cores);
 
     public string Title => selected is null ? Tr("Elige un programa de la lista") : Tr($"Cuota para {selected.Name}");
@@ -168,7 +186,7 @@ public sealed class QuotaPanel : Observable
                 return "";
             }
 
-            return GetQuota(selected.Path) is null ? selected.PathText : $"{selected.PathText}\n{(saved is null ? DescribeOwn(selected, active[selected.Path]) : DescribeSaved(selected))}";
+            return GetQuota(selected.Path) is null ? selected.PathText : $"{selected.PathText}\n{(saved is null ? DescribeOwn(selected, active[selected.Path]) : DescribeSaved(selected))}{DescribeTime(selected.Path)}";
         }
     }
 
@@ -227,6 +245,8 @@ public sealed class QuotaPanel : Observable
                 Apply(quota);
             }
 
+            CountTime(found.Today);
+
             Show();
             Status = Tr($"En directo · {DateTime.Now:HH:mm:ss} · Con cuota: {Limited.Count()}");
         }
@@ -245,6 +265,7 @@ public sealed class QuotaPanel : Observable
             active[path] = quota;
             previous.active.Remove(path);
         }
+
 
         previous.Close();
         UpdateWatch();
@@ -271,6 +292,7 @@ public sealed class QuotaPanel : Observable
             active.Remove(path);
         }
 
+        StopCounting();
         UpdateWatch();
     }
 
@@ -281,7 +303,7 @@ public sealed class QuotaPanel : Observable
         Quota quota;
         try
         {
-            quota = QuotaReport.Parse(CpuText, MemoryText);
+            quota = QuotaReport.Parse(CpuText, MemoryText, UploadText, MinutesText);
         }
         catch (FormatException error)
         {
@@ -401,6 +423,7 @@ public sealed class QuotaPanel : Observable
 
             // Las pone la otra copia dentro de unos segundos. Con las dos a la vez, los topes se multiplicarían.
             var problems = turnsOff ? 0 : LiftOwn([.. active.Keys]);
+            StopCounting();
             (saved, state, keeper) = turnsOff ? (null, QuotaState.Empty, RecorderState.Off) : (next, QuotaState.Empty, RecorderState.On);
             Report(problems > 0 ? NotLifted
                 : turnsOff && isKeeping() ? Tr("La tarea ya está quitada, pero WinMessages sigue en marcha en segundo plano y no contesta. Terminará al cerrar la sesión de Windows.")
@@ -424,13 +447,61 @@ public sealed class QuotaPanel : Observable
         await SampleAsync();
     }
 
-    private sealed record SavedReading(RecorderState? Keeper, bool IsKeeping, Dictionary<string, Quota>? Quotas, QuotaState State);
+    private sealed record SavedReading(RecorderState? Keeper, bool IsKeeping, Dictionary<string, Quota>? Quotas, QuotaState State, UsageDay? Today);
 
     private SavedReading ReadSaved(bool asks, RecorderState? known)
     {
         var found = asks ? Try(() => (RecorderState?)task.Read(), null) : known;
-        return found == RecorderState.On ? new(found, isKeeping(), Try(store.Load, null), Try(store.LoadState, QuotaState.Empty)) : new(found, isKeeping(), null, QuotaState.Empty);
+        if (asks && found != RecorderState.On)
+        {
+            Try(ForgetOldDays, false);
+        }
+
+        return found == RecorderState.On ? new(found, isKeeping(), Try(store.Load, null), Try(store.LoadState, QuotaState.Empty), Try(store.LoadUsage, null)) : new(found, isKeeping(), null, QuotaState.Empty, null);
     }
+
+    // Sin nadie contando, los minutos de otro día se quedarían ahí.
+    private bool ForgetOldDays()
+    {
+        var day = DateOnly.FromDateTime(DateTime.Now);
+        if (store.LoadUsage() is { Programs.Count: > 0 } old && old.Day != day)
+        {
+            store.SaveUsage(UsageDay.Create(day));
+        }
+
+        return true;
+    }
+
+    // Con las guardadas activadas cuenta la otra copia, y aquí solo se lee.
+    private void CountTime(UsageDay? kept)
+    {
+        if (saved is not null)
+        {
+            StopCounting();
+            today = kept;
+            return;
+        }
+
+        var quotas = active.ToDictionary(item => item.Key, item => item.Value.Quota, StringComparer.OrdinalIgnoreCase);
+        if (usage is null && !quotas.Values.Any(quota => quota.Minutes is not null))
+        {
+            today = null;
+            return;
+        }
+
+        usage ??= createUsage?.Invoke();
+        usage?.Step(reading!, quotas);
+        today = usage?.Current;
+    }
+
+    private void StopCounting()
+    {
+        usage?.Close();
+        usage = null;
+    }
+
+    private string DescribeTime(string path) => GetQuota(path)?.Minutes is null ? ""
+        : "\n" + (today is { } day && day.Day == DateOnly.FromDateTime(DateTime.Now) && day.Programs.GetValueOrDefault(path) is { } time ? QuotaReport.DescribeUsed(time.Used, time.IsMuted) : QuotaReport.DescribeUsed(TimeSpan.Zero, false));
 
     private void TakeSaved(SavedReading found)
     {
@@ -481,7 +552,10 @@ public sealed class QuotaPanel : Observable
         item.Count == 0 ? Tr("Ahora está cerrado. Si lo abres con esta ventana abierta, la cuota se le pone sola.")
         : quota.Missing > 0 ? Tr($"Cuota puesta, pero Windows no deja limitar {quota.Missing} de sus {item.Count} procesos.")
         : quota.MemoryWaits ? QuotaReport.MemoryWaits
+        : !quota.Quota.HasLimits ? NoticeOnly
         : Tr("Cuota puesta en todos sus procesos.");
+
+    private static string NoticeOnly => Tr("Aviso puesto. No tiene ningún tope.");
 
     private string DescribeSaved(QuotaItem item) =>
         !wasKeeping ? Tr("Guardada. WinMessages todavía no está en marcha en segundo plano: se pone en menos de un minuto.")
@@ -489,7 +563,7 @@ public sealed class QuotaPanel : Observable
         : state.Get(item.Path, QuotaNotice.Leftover) is > 0 and var old ? Tr($"Guardada, pero {old} de sus procesos siguen con el tope de antes, porque WinMessages se cerró sin quitarlo. Cierra el programa y vuelve a abrirlo.")
         : state.Get(item.Path, QuotaNotice.Refused) is > 0 and var refused ? Tr($"Guardada, pero Windows no deja limitar {refused} de sus {item.Count} procesos.")
         : state.Get(item.Path, QuotaNotice.MemoryWaits) > 0 ? QuotaReport.MemoryWaits
-        : Tr("Guardada y puesta por WinMessages en segundo plano.");
+        : saved![item.Path].HasLimits ? Tr("Guardada y puesta por WinMessages en segundo plano.") : NoticeOnly;
 
     private static T Try<T>(Func<T> read, T other)
     {

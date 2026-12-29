@@ -111,13 +111,15 @@ LA PESTAÑA PERFILES
   cortarse unos segundos. Volver al valor anterior lo deshace.
 
 LA PESTAÑA CUOTAS
-  Pone un tope de procesador o de memoria al programa abierto que elijas, tras
+  Pone un tope de procesador, de memoria o de subida a internet al programa
+  abierto que elijas, o te avisa cuando lleves un rato con él. Siempre tras
   preguntarte. Nunca lo cierra. Quitar cuota lo deshace, y al cerrar la ventana
   se quitan todas. Con un tope de memoria, el programa puede fallar al llegar a
   él: guarda antes tu trabajo. No la uses en juegos con sistema antitrampas.
   Con Guardar cuotas se ponen solas cada vez que abras el programa. Para eso
-  WinMessages sigue en marcha sin ventana, hasta que pulses Dejar de guardar
-  cuotas. La lista queda en %LOCALAPPDATA%\WinMessages\Cuotas.
+  WinMessages sigue en marcha sin ventana, y así también salen los avisos,
+  hasta que pulses Dejar de guardar cuotas. La lista queda en
+  %LOCALAPPDATA%\WinMessages\Cuotas.
 
 LA PESTAÑA PROCESOS
   Enseña los procesos que ya han terminado, pero que otro programa no suelta,

@@ -2052,18 +2052,26 @@
                     <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{DynamicResource SecondaryText}"
                                Text="{Binding Intro}" />
                     <TextBlock DockPanel.Dock="Bottom" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource SecondaryText}"
-                               Text="{app:Tr 'El tope de memoria cuenta la memoria pedida, esté en la RAM o en el disco: suele ser más que la RAM. No salen los programas de Windows, los que tienen permisos de administrador ni los antivirus.'}" />
+                               Text="{app:Tr 'El tope de memoria cuenta la memoria pedida, esté en la RAM o en el disco: suele ser más que la RAM. El de subida solo frena las conexiones nuevas. No salen los programas de Windows, los que tienen permisos de administrador ni los antivirus.'}" />
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                         <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,4" />
                         <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryText}" Style="{StaticResource StatusText}" />
                         <WrapPanel>
                             <StackPanel Style="{StaticResource Field}">
-                                <Label Target="{Binding ElementName=QuotaCpuBox}" Content="{app:Tr '_Procesador, % máximo'}" />
-                                <TextBox x:Name="QuotaCpuBox" MaxLength="2" Width="150" HorizontalAlignment="Left" Text="{Binding CpuText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{app:Tr 'Del 1 al 99, de todo el equipo. Vacío, sin tope'}" />
+                                <Label Target="{Binding ElementName=QuotaCpuBox}" Content="{app:Tr '_Procesador, %'}" />
+                                <TextBox x:Name="QuotaCpuBox" MaxLength="2" Width="110" HorizontalAlignment="Left" Text="{Binding CpuText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{app:Tr 'Lo máximo que puede usar, del 1 al 99, de todo el equipo. Vacío, sin tope'}" />
                             </StackPanel>
                             <StackPanel Style="{StaticResource Field}">
-                                <Label Target="{Binding ElementName=QuotaMemoryBox}" Content="{app:Tr '_Memoria, MB máximos'}" />
-                                <TextBox x:Name="QuotaMemoryBox" MaxLength="7" Width="150" HorizontalAlignment="Left" Text="{Binding MemoryText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{app:Tr 'Memoria pedida, en MB: 1024 es 1 GB. Vacío, sin tope'}" />
+                                <Label Target="{Binding ElementName=QuotaMemoryBox}" Content="{app:Tr '_Memoria, MB'}" />
+                                <TextBox x:Name="QuotaMemoryBox" MaxLength="7" Width="110" HorizontalAlignment="Left" Text="{Binding MemoryText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{app:Tr 'Lo máximo que puede pedir, en MB: 1024 es 1 GB. Vacío, sin tope'}" />
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Field}">
+                                <Label Target="{Binding ElementName=QuotaUploadBox}" Content="{app:Tr '_Subida, KB/s'}" />
+                                <TextBox x:Name="QuotaUploadBox" MaxLength="7" Width="110" HorizontalAlignment="Left" Text="{Binding UploadText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{app:Tr 'Lo máximo que puede enviar a internet cada segundo: 1024 es 1 MB. Solo cuenta para las conexiones que abra después. Vacío, sin tope'}" />
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Field}">
+                                <Label Target="{Binding ElementName=QuotaMinutesBox}" Content="{app:Tr 'A_viso, min al día'}" />
+                                <TextBox x:Name="QuotaMinutesBox" MaxLength="4" Width="110" HorizontalAlignment="Left" Text="{Binding MinutesText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{app:Tr 'Avisa cuando su ventana lleve hoy ese tiempo delante. No lo cierra. Vacío, sin aviso'}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,8">
                                 <Button Content="{app:Tr 'Poner c_uota…'}" Command="{Binding SetCommand}" />
@@ -2087,10 +2095,16 @@
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Header="{app:Tr 'Cuota'}" Binding="{Binding Quota}" Width="210" MinWidth="70" ElementStyle="{StaticResource Cell}" />
+                            <DataGridTextColumn Header="{app:Tr 'Cuota'}" Binding="{Binding Quota}" Width="290" MinWidth="70">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Cell}">
+                                        <Setter Property="ToolTip" Value="{Binding Quota}" />
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
                             <DataGridTextColumn Header="{app:Tr 'CPU ahora'}" Binding="{Binding Cpu}" Width="100" MinWidth="70" ElementStyle="{StaticResource Cell}" />
                             <DataGridTextColumn Header="{app:Tr 'Memoria RAM'}" Binding="{Binding Memory}" Width="110" MinWidth="70" ElementStyle="{StaticResource Cell}" />
-                            <DataGridTextColumn Header="{app:Tr 'Memoria pedida'}" Binding="{Binding Commit}" Width="140" MinWidth="70" ElementStyle="{StaticResource Cell}" />
+                            <DataGridTextColumn Header="{app:Tr 'Memoria pedida'}" Binding="{Binding Commit}" Width="135" MinWidth="70" ElementStyle="{StaticResource Cell}" />
                                 <DataGridTextColumn Header="{app:Tr 'Procesos'}" Binding="{Binding Count}" Width="80" MinWidth="70" ElementStyle="{StaticResource Cell}" />
                         </DataGrid.Columns>
                     </DataGrid>

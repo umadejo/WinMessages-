@@ -113,13 +113,15 @@ THE PROFILES TAB
   for a few seconds. Go back to the previous value undoes it.
 
 THE QUOTAS TAB
-  Puts a processor or memory limit on the open program you choose, after asking
-  you. It never closes it. Remove quota undoes it, and closing the window
+  Puts a processor, memory or internet upload limit on the open program you
+  choose, or tells you when you have been using it for a while. It always asks
+  first. It never closes it. Remove quota undoes it, and closing the window
   removes them all. With a memory limit, the program may fail when it reaches
   it: save your work first. Don't use it on games with an anti-cheat system.
   With Save quotas they are set by themselves each time you open the program.
-  For this, WinMessages keeps running without a window until you click Stop
-  saving quotas. The list is kept in %LOCALAPPDATA%\WinMessages\Cuotas.
+  For this, and for the notices, WinMessages keeps running without a window
+  until you click Stop saving quotas. The list is kept in
+  %LOCALAPPDATA%\WinMessages\Cuotas.
 
 THE PROCESSES TAB
   Shows processes that have already ended, but that another program hasn't let

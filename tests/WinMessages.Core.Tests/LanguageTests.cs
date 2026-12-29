@@ -259,9 +259,11 @@ public sealed partial class LanguageTests : IDisposable
 
     private static string WindowFile => Path.Combine(ReadOnlyTests.FindSourceFolder(), "WinMessages.App", "MainWindow.xaml");
 
+    private static string NoticeFile => Path.Combine(ReadOnlyTests.FindSourceFolder(), "WinMessages.App", "NoticeWindow.xaml");
+
     private static HashSet<string> FindKeys() =>
         [.. SourceFiles("WinMessages.Core", "WinMessages.Cli", "WinMessages.App").SelectMany(path => TextScanner.Read(File.ReadAllText(path))),
-            .. TextScanner.ReadXaml(File.ReadAllText(WindowFile))];
+            .. TextScanner.ReadXaml(File.ReadAllText(WindowFile)), .. TextScanner.ReadXaml(File.ReadAllText(NoticeFile))];
 
     private static IEnumerable<string> SourceFiles(params string[] projects) => projects
         .SelectMany(project => Directory.EnumerateFiles(Path.Combine(ReadOnlyTests.FindSourceFolder(), project), "*.cs"))

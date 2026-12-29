@@ -171,7 +171,7 @@ public sealed class MainViewModel : Observable
         Power = new PowerPanel(
             power ??= new PowerReader(), powerStore ?? new PowerStore(power, new PowerWriter()), browser, System.IO.Path.Combine(AppContext.BaseDirectory, ProfileFiles.Folder), !elevation.IsElevated);
         Adapters = new AdapterPanel(adapters ?? new AdapterStore(), adapterNotes ?? new AdapterNotes(), admin, !elevation.IsElevated);
-        Quotas = new QuotaPanel(quotaReader ?? new QuotaJobs(), quotaJobs ?? new QuotaJobs(), quotaStore ?? new QuotaStore(), quotaTask ?? RecorderTask.ForQuotas(), () => QuotaKeeper.Copy.IsRunning, !elevation.IsElevated, Environment.ProcessorCount, LoadInterval);
+        Quotas = new QuotaPanel(quotaReader ?? new QuotaJobs(), quotaJobs ?? new QuotaJobs(), quotaStore ?? new QuotaStore(), quotaTask ?? RecorderTask.ForQuotas(), () => QuotaKeeper.Copy.IsRunning, !elevation.IsElevated, Environment.ProcessorCount, LoadInterval, () => new(quotaStore ?? new QuotaStore(), new ForegroundReader(), new UsageNotifier()));
         Processes = new ProcessPanel(processStates ?? new ProcessStateReader());
         Power.PropertyChanged += (_, args) =>
         {

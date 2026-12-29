@@ -145,6 +145,9 @@ public class ReadOnlyTests
     [InlineData(@"JobObject|OpenProcess\(", "QuotaJobs.cs")]
     // Abrir un hilo o copiar una referencia de otro programa: solo para saber a qué proceso apunta, en un único archivo, aprobado por el usuario.
     [InlineData(@"DuplicateHandle|OpenThread\(|EnumWindows|SendMessage|PostMessage", "ProcessStateReader.cs")]
+    // Mirar qué ventana está delante, sin su título ni su contenido: en un único archivo, aprobado por el usuario. Vigilar el teclado, el ratón o la pantalla: en ningún sitio.
+    [InlineData(@"GetForegroundWindow", "ForegroundReader.cs")]
+    [InlineData(@"GetWindowText|SetWindowsHook|GetAsyncKeyState|GetKeyboardState|SetForegroundWindow|BitBlt|PrintWindow|CopyFromScreen", null)]
     [InlineData(@"TerminateProcess|TerminateJob|\.Kill\(|CloseMainWindow|(Nt|Zw)?Suspend(Process|Thread)|PriorityClass|ProcessorAffinity|MinWorkingSet|MaxWorkingSet|(Write|Create)(Process|Remote)\w*\(", null)]
     [InlineData(@"HttpClient|WebClient|WebRequest", "ServiceClient.cs")]
     [InlineData(@"DllImport\(|LibraryImport", "FinalPath.cs")]
@@ -177,6 +180,7 @@ public class ReadOnlyTests
                 && !(Path.GetFileName(item.path) is "PowerReader.cs" or "PowerWriter.cs" && item.line.Trim() == AllowedPowerImport)
                 && !(Path.GetFileName(item.path) == "QuotaJobs.cs" && AllowedQuotaImports.Contains(item.line.Trim()))
                 && !(Path.GetFileName(item.path) == "ProcessStateReader.cs" && (AllowedStateImports.Contains(item.line.Trim()) || (pattern.StartsWith("JobObject", StringComparison.Ordinal) && !item.line.Contains("JobObject"))))
+                && !(Path.GetFileName(item.path) == "ForegroundReader.cs" && item.line.Trim() == "[DllImport(\"user32.dll\", ExactSpelling = true)]")
                 && !(Path.GetFileName(item.path) == "PagingReader.cs" && item.line.Trim() == AllowedProcessListImport))
             .Select(item => $"{Path.GetFileName(item.path)}:{item.index + 1}: {item.line.Trim()}");
 
@@ -271,13 +275,22 @@ public class ReadOnlyTests
     }
 
     [Fact]
-    public void QuotaJobs_OnlyLimitsProcessorAndMemory()
+    public void ForegroundReader_OnlyAsksWhoseWindowIsInFront()
+    {
+        var code = File.ReadAllText(Path.Combine(FindSourceFolder(), "WinMessages.App", "ForegroundReader.cs"));
+        Assert.Equal(["GetForegroundWindow", "GetWindowThreadProcessId"], Regex.Matches(code, @"\bextern\s+\w+\s+(\w+)").Select(match => match.Groups[1].Value));
+        Assert.DoesNotContain("EntryPoint", code);
+        Assert.Contains("ShowActivated=\"False\"", File.ReadAllText(Path.Combine(FindSourceFolder(), "WinMessages.App", "NoticeWindow.xaml")));
+    }
+
+    [Fact]
+    public void QuotaJobs_OnlyLimitsProcessorMemoryAndUpload()
     {
         // Con las mismas funciones se podría cerrar un programa, impedirle abrir otros o leer su memoria.
         var folder = Path.Combine(FindSourceFolder(), "WinMessages.App");
         var code = File.ReadAllText(Path.Combine(folder, "QuotaJobs.cs"));
         Assert.Equal(
-            ["OpenProcess", "GetProcessTimes", "QueryFullProcessImageNameW", "CreateJobObjectW", "AssignProcessToJobObject", "SetInformationJobObject", "SetInformationJobObject", "CloseHandle"],
+            ["OpenProcess", "GetProcessTimes", "QueryFullProcessImageNameW", "CreateJobObjectW", "AssignProcessToJobObject", "SetInformationJobObject", "SetInformationJobObject", "SetInformationJobObject", "CloseHandle"],
             Regex.Matches(code, @"\bextern\s+\w+\s+(\w+)").Select(match => match.Groups[1].Value));
         Assert.DoesNotContain("EntryPoint", code);
 
@@ -286,8 +299,9 @@ public class ReadOnlyTests
         Assert.Equal(["Access", "Access", "uint access"], Regex.Matches(code, @"OpenProcess\(([\w ]+),").Select(match => match.Groups[1].Value));
         Assert.Contains("const uint MemoryLimit = 0x0200;", code);
         Assert.Contains("const uint ChildrenStayOut = 0x1000;", code);
-        Assert.Equal(["Flags = ChildrenStayOut | (memory is null ? 0 : MemoryLimit), JobMemory", "Flags = cpu is null ? 0 : HardCap, Rate"], Regex.Matches(code, @"Flags = .*?, \w+(?= = )").Select(match => match.Value));
-        Assert.Equal(["BasicKind", "CpuKind"], Regex.Matches(code, @"SetInformationJobObject\(job, (\w+)").Select(match => match.Groups[1].Value));
+        Assert.Equal(["Flags = ChildrenStayOut | (memory is null ? 0 : MemoryLimit), JobMemory", "Flags = cpu is null ? 0 : HardCap, Rate", "Flags = upload is null ? 0 : NetworkCap, Bytes"], Regex.Matches(code, @"Flags = .*?, \w+(?= = )").Select(match => match.Value));
+        Assert.Contains("const uint NetworkCap = 0x1 | 0x2;", code);
+        Assert.Equal(["BasicKind", "CpuKind", "NetworkKind"], Regex.Matches(code, @"SetInformationJobObject\(job, (\w+)").Select(match => match.Groups[1].Value));
 
         // Nunca como administrador, y solo el mismo proceso que se eligió.
         Assert.Equal(["Create", "Add", "Limit"], Regex.Matches(code, @"public \w+ (\w+)\([^)]*\)\s*\{\s*ThrowIfElevated\(\);").Select(match => match.Groups[1].Value));

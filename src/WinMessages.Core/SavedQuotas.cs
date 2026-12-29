@@ -6,13 +6,15 @@ namespace WinMessages.Core;
 public static class SavedQuotas
 {
     public const int Max = 50;
-    private const string Mark = "WinMessages cuotas 1";
+    private const string Mark = "WinMessages cuotas 2";
+
+    // La de la 3.42.0, sin subida ni aviso.
+    private const string OldMark = "WinMessages cuotas 1";
     private const string None = "-";
-    private const long Megabyte = 1 << 20;
 
     public static IEnumerable<string> Format(IReadOnlyDictionary<string, Quota> quotas) => quotas
         .OrderBy(item => item.Key, StringComparer.OrdinalIgnoreCase)
-        .Select(item => string.Join('\t', item.Value.Cpu?.ToString(CultureInfo.InvariantCulture) ?? None, item.Value.Memory is { } bytes ? (bytes / Megabyte).ToString(CultureInfo.InvariantCulture) : None, item.Key))
+        .Select(item => string.Join('\t', [.. QuotaReport.ToFields(item.Value).Select(field => field.Length == 0 ? None : field), item.Key]))
         .Prepend(Mark);
 
     /// <exception cref="InvalidDataException">No es una lista de cuotas.</exception>
@@ -24,12 +26,12 @@ public static class SavedQuotas
         {
             if (isFirst)
             {
-                isFirst = line == Mark ? false : throw new InvalidDataException(Tr("El archivo de cuotas no es de WinMessages o es de otra versión."));
+                isFirst = line is Mark or OldMark ? false : throw new InvalidDataException(Tr("El archivo de cuotas no es de WinMessages o es de otra versión."));
                 continue;
             }
 
             // Un archivo o una ruta no pueden llevar tabuladores.
-            if (quotas.Count < Max && line.Split('\t') is [var cpu, var memory, var path] && Path.IsPathFullyQualified(path) && TryParse(cpu, memory) is { } quota)
+            if (quotas.Count < Max && line.Split('\t') is [var cpu, var memory, .. var rest, var path] && rest.Length is 0 or 2 && Path.IsPathFullyQualified(path) && TryParse([cpu, memory, .. rest]) is { } quota)
             {
                 quotas[path] = quota;
             }
@@ -38,11 +40,12 @@ public static class SavedQuotas
         return quotas;
     }
 
-    private static Quota? TryParse(string cpu, string memory)
+    private static Quota? TryParse(string[] fields)
     {
         try
         {
-            return QuotaReport.Parse(cpu == None ? "" : cpu, memory == None ? "" : memory);
+            var texts = fields.Select(field => field == None ? "" : field).ToArray();
+            return texts.Length == 2 ? QuotaReport.Parse(texts[0], texts[1]) : QuotaReport.Parse(texts[0], texts[1], texts[2], texts[3]);
         }
         catch (FormatException)
         {

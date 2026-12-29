@@ -14,12 +14,13 @@ public interface IQuotaReader
 
 /// <summary>
 /// Único archivo que limita otros programas, aprobado por el usuario: solo el que él elige, y nunca como administrador.
-/// Usa los grupos de procesos de Windows (job objects), y de ellos solo los topes de procesador y de memoria. No cierra ningún programa.
+/// Usa los grupos de procesos de Windows (job objects), y de ellos solo los topes de procesador, de memoria y de subida a la red. No cierra ningún programa.
 /// </summary>
 public sealed class QuotaJobs : IQuotaReader, IQuotaJobs
 {
     private const int CpuKind = 15;
     private const int BasicKind = 9;
+    private const int NetworkKind = 32;
 
     // Lo que Windows exige para meter un proceso en un grupo, y saber cuál es.
     private const uint Access = 0x0100 | 0x0001 | 0x1000;
@@ -30,6 +31,12 @@ public sealed class QuotaJobs : IQuotaReader, IQuotaJobs
 
     // Encendido y con tope fijo: ni aunque sobre procesador puede pasarse.
     private const uint HardCap = 0x1 | 0x4;
+
+    // Encendido y con un máximo. Las etiquetas de los paquetes no se tocan.
+    private const uint NetworkCap = 0x1 | 0x2;
+
+    // Los grupos con tope de subida. A los demás ni se les pregunta: Windows lo rechaza si el programa ya está en otro grupo que lo lleva.
+    private readonly HashSet<nint> networkJobs = [];
 
     private readonly PagingReader list = new();
     private readonly string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
@@ -85,7 +92,7 @@ public sealed class QuotaJobs : IQuotaReader, IQuotaJobs
         }
     }
 
-    public void Limit(nint job, int? cpu, long? memory)
+    public void Limit(nint job, int? cpu, long? memory, long? upload)
     {
         ThrowIfElevated();
         var basic = new BasicLimits { Flags = ChildrenStayOut | (memory is null ? 0 : MemoryLimit), JobMemory = (nuint)Math.Min((ulong)(memory ?? 0), nuint.MaxValue) };
@@ -99,13 +106,27 @@ public sealed class QuotaJobs : IQuotaReader, IQuotaJobs
             problem = Marshal.GetLastPInvokeError();
         }
 
+        if (upload is not null || networkJobs.Contains(job))
+        {
+            var network = new NetworkLimit { Flags = upload is null ? 0 : NetworkCap, Bytes = (ulong)(upload ?? 0) };
+            networkJobs.Add(job);
+            if (!SetInformationJobObject(job, NetworkKind, ref network, Marshal.SizeOf<NetworkLimit>()))
+            {
+                problem = Marshal.GetLastPInvokeError();
+            }
+        }
+
         if (problem != 0)
         {
             throw new Win32Exception(problem);
         }
     }
 
-    public void Close(nint job) => CloseHandle(job);
+    public void Close(nint job)
+    {
+        networkJobs.Remove(job);
+        CloseHandle(job);
+    }
 
     private string FindPath(int id, long start)
     {
@@ -165,6 +186,9 @@ public sealed class QuotaJobs : IQuotaReader, IQuotaJobs
     private static extern bool SetInformationJobObject(nint job, int kind, ref CpuLimit limit, int size);
 
     [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    private static extern bool SetInformationJobObject(nint job, int kind, ref NetworkLimit limit, int size);
+
+    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
     private static extern bool CloseHandle(nint handle);
 
     // JOBOBJECT_CPU_RATE_CONTROL_INFORMATION.
@@ -173,6 +197,15 @@ public sealed class QuotaJobs : IQuotaReader, IQuotaJobs
     {
         public uint Flags;
         public uint Rate;
+    }
+
+    // JOBOBJECT_NET_RATE_CONTROL_INFORMATION.
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NetworkLimit
+    {
+        public ulong Bytes;
+        public uint Flags;
+        public byte Tag;
     }
 
     // JOBOBJECT_EXTENDED_LIMIT_INFORMATION: solo se usan Flags y JobMemory.

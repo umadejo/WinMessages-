@@ -258,6 +258,220 @@ public class QuotaTests
     });
 
     [Fact]
+    public void Upload_GoesWholeToEachGroupAndIsLifted()
+    {
+        var jobs = new FakeJobs { Alone = [2] };
+        var quota = new ActiveQuota(Browser, jobs);
+        quota.Set(new(null, null, 200 * 1024));
+        quota.Update([Create(1, Browser), Create(2, Browser)], _ => 0);
+        Assert.Equal([200 * 1024, 200 * 1024], jobs.Uploads.Values);
+        quota.Lift();
+        Assert.All(jobs.Uploads.Values, Assert.Null);
+    }
+
+    [Fact]
+    public void NoticeOnly_DoesNotTouchTheProgram()
+    {
+        var jobs = new FakeJobs();
+        var quota = new ActiveQuota(Browser, jobs);
+        quota.Set(new(null, null, null, 60));
+        quota.Update([Create(1, Browser)], _ => 0);
+        Assert.Equal((0, 0), (jobs.Created, quota.Missing));
+
+        // Si antes tenía un tope, se le quita.
+        quota.Set(new(20, null, null, 60));
+        quota.Update([Create(1, Browser)], _ => 0);
+        Assert.Single(jobs.Open);
+        quota.Set(new(null, null, null, 60));
+        quota.Update([Create(1, Browser)], _ => 0);
+        Assert.Empty(jobs.Open);
+        Assert.All(jobs.Limits.Values, limits => Assert.Equal((null, null), limits));
+    }
+
+    [Fact]
+    public void Parse_AcceptsUploadAndNotice()
+    {
+        Assert.Equal(new Quota(null, null, 200 * 1024, 60), QuotaReport.Parse("", "", "200", "60"));
+        Assert.Equal("subida 200 KB/s · aviso 60 min", QuotaReport.Describe(new(null, null, 200 * 1024, 60)));
+        Assert.Equal(["", "", "200", "60"], QuotaReport.ToFields(new(null, null, 200 * 1024, 60)));
+        Assert.Throws<FormatException>(() => QuotaReport.Parse("", "", "9", ""));
+        Assert.Throws<FormatException>(() => QuotaReport.Parse("", "", "", "1441"));
+        Assert.Throws<FormatException>(() => QuotaReport.Parse("", "", "", "0"));
+        Assert.DoesNotContain("antitrampas", QuotaReport.Ask(Browser, new(null, null, null, 60), isSaved: false).Text);
+        Assert.Contains("conexiones nuevas", QuotaReport.Ask(Browser, new(null, null, 200 * 1024), isSaved: false).Text);
+    }
+
+    [Fact]
+    public void Saved_StillReadsTheListOfTheFirstVersion()
+    {
+        var old = SavedQuotas.Parse(["WinMessages cuotas 1", "20\t-\t" + Browser]);
+        Assert.Equal(new Quota(20, null), old[Browser]);
+        var quotas = new Dictionary<string, Quota> { [Browser] = new(20, null, 200 * 1024, 60), [Editor] = new(null, null, null, 5) };
+        Assert.Equal(quotas.OrderBy(item => item.Key), SavedQuotas.Parse(SavedQuotas.Format(quotas)).OrderBy(item => item.Key));
+    }
+
+    [Fact]
+    public void Counter_OnlyCountsWhileTheWindowIsInFront()
+    {
+        var quotas = new Dictionary<string, Quota>(StringComparer.OrdinalIgnoreCase) { [Browser] = new(null, null, null, 1), [Editor] = new(20, null) };
+        var day = new DateOnly(2026, 12, 29);
+        var counter = new UsageCounter(UsageDay.Create(day));
+        var clock = TimeSpan.Zero;
+        var notices = new List<double>();
+        void Pass(int seconds, string? front, int step = 2)
+        {
+            for (var done = 0; done < seconds; done += step)
+            {
+                clock += TimeSpan.FromSeconds(step);
+                if (counter.Add(day, clock, front, quotas) is { } path)
+                {
+                    Assert.Equal(Browser, path);
+                    notices.Add(counter.Current.Programs[path].Used.TotalMinutes);
+                }
+            }
+        }
+
+        // La primera revisión solo pone el reloj. Lo de los demás programas no se guarda, ni lo que dura una suspensión.
+        Pass(2, Browser);
+        Pass(40, Browser);
+        Pass(300, Editor);
+        Pass(300, null);
+        Pass(3600, Browser, 3600);
+        Assert.Equal(40, counter.Current.Programs[Browser].Used.TotalSeconds);
+        Assert.Single(counter.Current.Programs);
+        Assert.Empty(notices);
+
+        // Al minuto, y después cada 30 de uso.
+        Pass(20, Browser);
+        Assert.Equal([1], notices);
+        Pass(1798, Browser);
+        Assert.Single(notices);
+        Pass(2, Browser);
+        Assert.Equal([1, 31], notices);
+
+        // Con más minutos se vuelve a contar hasta los nuevos; silenciado, no avisa hasta mañana.
+        quotas[Browser] = new(null, null, null, 40);
+        Pass(9 * 60, Browser);
+        Assert.Equal([1, 31, 40], notices);
+        counter.Mute(Browser);
+        Pass(3600, Browser);
+        Assert.Equal(3, notices.Count);
+        Assert.True(UsageDay.Parse(counter.Current.Format())!.Programs[Browser].IsMuted);
+        day = day.AddDays(1);
+        Pass(60, Browser);
+        Assert.Equal((60, false), (counter.Current.Programs[Browser].Used.TotalSeconds, counter.Current.Programs[Browser].IsMuted));
+
+        // Sin aviso, se olvida.
+        quotas.Remove(Browser);
+        Pass(2, Browser);
+        Assert.Empty(counter.Current.Programs);
+    }
+
+    [Fact]
+    public void Day_IgnoresWhatDoesNotFit()
+    {
+        var day = new UsageDay(new(2026, 12, 29), new Dictionary<string, ProgramTime> { [Browser] = new(TimeSpan.FromSeconds(75), TimeSpan.FromSeconds(60), true), [Editor] = new(TimeSpan.FromSeconds(5), null, false) });
+        var read = UsageDay.Parse(["basura", "programa\t-5\t-\t0\t" + Editor, "programa\t999999\t-\t0\t" + Editor, "programa\t5\t-\t2\t" + Editor, .. day.Format()])!;
+        Assert.Equal(day.Day, read.Day);
+        Assert.Equal(day.Programs.OrderBy(item => item.Key), read.Programs.OrderBy(item => item.Key));
+        Assert.Null(UsageDay.Parse(["programa\t5\t-\t0\t" + Editor]));
+        Assert.Null(UsageDay.Parse(["dia\tayer"]));
+    }
+
+    [Fact]
+    public void Keeper_CountsAndTellsButNeverLimitsForANotice()
+    {
+        var (jobs, store, front, notifier) = (new FakeJobs(), new FakeBackground(), new FakeFront { Id = 2 }, new FakeNotifier());
+        store.Quotas[Browser] = new(null, null, null, 1);
+        var clock = TimeSpan.Zero;
+        var keeper = new QuotaKeeper(new FakeReader(), jobs, store, 4, new(store, front, notifier, () => new(2026, 12, 29, 10, 0, 0), () => clock));
+        for (var pass = 0; pass <= 30; pass++)
+        {
+            keeper.Step();
+            clock += TimeSpan.FromSeconds(2);
+        }
+
+        Assert.Equal(Browser, Assert.Single(notifier.Shown).Path);
+        Assert.Equal(0, jobs.Created);
+        Assert.Equal(60, store.Usage!.Programs[Browser].Used.TotalSeconds);
+
+        // «No avisar más hoy» se guarda, para que lo respete también la copia siguiente.
+        notifier.Shown[0].Mute();
+        Assert.True(store.Usage.Programs[Browser].IsMuted);
+        keeper.Finish();
+        Assert.True(notifier.IsClosed);
+
+        // Al quitar el aviso, sus minutos se borran.
+        store.Quotas.Clear();
+        keeper.Step();
+        Assert.Empty(store.Usage.Programs);
+    }
+
+    [Fact]
+    public Task Panel_CountsOnlyIfNobodyElseDoes() => OneThread.RunAsync(async () =>
+    {
+        var (background, front, clock, created) = (new FakeBackground(), new FakeFront { Id = 1 }, TimeSpan.Zero, 0);
+        var notifier = new FakeNotifier();
+        var panel = new QuotaPanel(new FakeReader(), new FakeJobs(), background, background, () => background.State == RecorderState.On, isAllowed: true, 4, TimeSpan.FromDays(1), () =>
+        {
+            created++;
+            return new(background, front, notifier, null, () => clock);
+        })
+        {
+            Confirm = (_, _) => true,
+        };
+        background.Usage = new(DateOnly.FromDateTime(DateTime.Now).AddDays(-1), new Dictionary<string, ProgramTime> { [Browser] = new(TimeSpan.FromMinutes(9), null, false) });
+        await panel.SampleAsync();
+
+        // Lo de ayer se borra.
+        Assert.Empty(background.Usage.Programs);
+        Assert.Equal(0, created);
+        panel.Selected = panel.Items.Single(item => item.Name == "editor");
+        panel.MinutesText = "2";
+        panel.SetCommand.Execute(null);
+        Assert.Contains("Cuota puesta: aviso 2 min", panel.Message);
+        for (var pass = 0; pass < 16; pass++)
+        {
+            await panel.SampleAsync();
+            clock += TimeSpan.FromSeconds(9);
+        }
+
+        Assert.Equal(1, created);
+        Assert.Single(notifier.Shown);
+        Assert.Contains("Aviso puesto", panel.Detail);
+        Assert.Contains("Hoy lleva 2 min", panel.Detail);
+
+        // Al guardarlas cuenta la otra copia, y aquí se ve lo que ella anota.
+        await panel.ToggleSavedAsync();
+        Assert.True(notifier.IsClosed);
+        Assert.Equal(135, background.Usage.Programs[Editor].Used.TotalSeconds);
+        background.Usage = new(background.Usage.Day, new Dictionary<string, ProgramTime> { [Editor] = new(TimeSpan.FromMinutes(7), null, true) });
+        await panel.SampleAsync();
+        Assert.Contains("Hoy lleva 7 min", panel.Detail);
+        Assert.Contains("No avisa más hoy", panel.Detail);
+        Assert.Equal(1, created);
+        panel.Close();
+    });
+
+    private sealed class FakeFront : IForegroundReader
+    {
+        public int? Id { get; set; }
+
+        public int? Read() => Id;
+    }
+
+    private sealed class FakeNotifier : IUsageNotifier
+    {
+        public List<(string Path, TimeSpan Used, Action Mute)> Shown { get; } = [];
+
+        public bool IsClosed { get; private set; }
+
+        public void Show(string path, TimeSpan used, Action mute) => Shown.Add((path, used, mute));
+
+        public void Close() => IsClosed = true;
+    }
+
+    [Fact]
     public void Memory_WaitsIfTheProgramAlreadyHasMore()
     {
         var jobs = new FakeJobs();
@@ -550,8 +764,8 @@ public class QuotaTests
 
         // Un grupo vacío, sin limitar a nadie: Windows rechazaría unas estructuras mal hechas.
         var job = jobs.Create();
-        jobs.Limit(job, 500, 100 * Megabyte);
-        jobs.Limit(job, null, null);
+        jobs.Limit(job, 500, 100 * Megabyte, 200 * 1024);
+        jobs.Limit(job, null, null, null);
         Assert.False(jobs.Add(job, new(Environment.ProcessId, 1, Editor, 0, 0, 0)));
         jobs.Close(job);
     }
@@ -589,6 +803,12 @@ public class QuotaTests
 
         public QuotaState LoadState() => Written;
 
+        public UsageDay? Usage { get; set; }
+
+        public UsageDay? LoadUsage() => Usage;
+
+        public void SaveUsage(UsageDay day) => Usage = day;
+
         public void SaveState(QuotaState state) => (Written, Writes) = (state, Writes + 1);
 
         public RecorderState Read() => State;
@@ -604,6 +824,8 @@ public class QuotaTests
         public SortedDictionary<nint, List<int>> Open { get; } = [];
 
         public Dictionary<nint, (int? Cpu, long? Memory)> Limits { get; } = [];
+
+        public SortedDictionary<nint, long?> Uploads { get; } = [];
 
         /// <summary>Los que solo entran en un grupo vacío.</summary>
         public int[] Alone { get; set; } = [];
@@ -636,8 +858,9 @@ public class QuotaTests
             return true;
         }
 
-        public void Limit(nint job, int? cpu, long? memory)
+        public void Limit(nint job, int? cpu, long? memory, long? upload)
         {
+            Uploads[job] = upload;
             if (BreaksAll || job == Broken)
             {
                 throw new InvalidOperationException("roto");
