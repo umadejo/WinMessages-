@@ -599,11 +599,11 @@ public partial class MainWindow : Window
     {
         if (model.Journal.ShowsPrograms)
         {
-            (JournalProgramsRow.MinHeight, JournalProgramsRow.Height) = (70, new GridLength(2, GridUnitType.Star));
+            (JournalProgramsRow.MinHeight, JournalProgramsRow.Height) = (110, new GridLength(2, GridUnitType.Star));
         }
         else
         {
-            (JournalProgramsRow.MinHeight, JournalProgramsRow.Height) = (0, new GridLength(0));
+            (JournalProgramsRow.MinHeight, JournalProgramsRow.Height) = (0, GridLength.Auto);
         }
     }
 

@@ -516,7 +516,7 @@ Lo que falte por traducir, o una línea que pierda un hueco, sale en inglés. Un
 Cada ZIP lleva `FIRMA.txt`, con la huella SHA-256 de todos sus archivos y la firma del autor. Si alguien cambia un archivo o la lista, la comprobación lo descubre, porque solo el autor puede firmar.
 
 - **En la ventana:** pulsa **Comprobar programa…**, abajo. Comprueba el que estás usando; con **Comprobar un ZIP…** y **Comprobar una carpeta…** miras otra copia, sin extraerla ni abrirla.
-- **En la consola:** `winmessages --verify` o `winmessages --verify WinMessages-3.43.2-64bits.zip`. El código de salida es 0 solo si todo está bien.
+- **En la consola:** `winmessages --verify` o `winmessages --verify WinMessages-3.43.3-64bits.zip`. El código de salida es 0 solo si todo está bien.
 
 Al recibir una versión nueva, comprueba su ZIP con la copia que ya tenías **antes de abrirla**. Un programa cambiado podría decir que él mismo está bien. Por eso, la primera copia tiene que venir de alguien de quien te fíes.
 

@@ -1716,8 +1716,7 @@
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="5*" MinHeight="90" />
                                     <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition x:Name="JournalProgramsRow" Height="2*" MinHeight="70" />
+                                    <RowDefinition x:Name="JournalProgramsRow" Height="2*" MinHeight="110" />
                                 </Grid.RowDefinitions>
                                 <Border Background="{DynamicResource ListBack}" BorderBrush="{DynamicResource ListBorder}" BorderThickness="1" Padding="4,4,0,0">
                                     <ScrollViewer x:Name="JournalScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
@@ -1729,13 +1728,15 @@
                                     </ScrollViewer>
                                 </Border>
                                 <GridSplitter x:Name="JournalSplitter" Grid.Row="1" Style="{StaticResource Splitter}" Visibility="{Binding ShowsPrograms, Converter={StaticResource VisibleWhenTrue}}" AutomationProperties.Name="{app:Tr 'Cambiar el tamaño de las gráficas'}" />
-                                <DockPanel Grid.Row="2" Margin="0,4,0,0">
+                                <!-- El título va en la misma fila que la lista: la barra cambia la fila que tiene justo debajo. -->
+                                <DockPanel Grid.Row="2">
+                                <DockPanel DockPanel.Dock="Top" Margin="0,4,0,0">
                                     <Button DockPanel.Dock="Right" Content="{Binding ProgramsLabel}" Command="{Binding ToggleProgramsCommand}" Margin="8,0,0,8" />
                                     <Button x:Name="JournalForgetButton" DockPanel.Dock="Right" Content="{app:Tr 'Q_uitar la elección'}" Command="{Binding ForgetCommand}" Margin="8,0,0,8" ToolTip="{app:Tr 'Quita el momento y el programa elegidos'}" />
                                     <TextBlock Style="{StaticResource StatusText}" Text="{Binding Title}" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" AutomationProperties.LiveSetting="Polite" />
                                 </DockPanel>
                                 <!-- Sin ScrollViewer ni StackPanel alrededor: anularían la virtualización. -->
-                                <DataGrid x:Name="JournalGrid" Grid.Row="3" Visibility="{Binding ShowsPrograms, Converter={StaticResource VisibleWhenTrue}}" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Programas por consumo'}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                                <DataGrid x:Name="JournalGrid" Visibility="{Binding ShowsPrograms, Converter={StaticResource VisibleWhenTrue}}" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Programas por consumo'}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
                                           PreviewKeyDown="OnJournalKeyDown" Sorting="OnNumbersSorting" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                           EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
                                           HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
@@ -1766,6 +1767,7 @@
                                         <DataGridTextColumn Header="{app:Tr 'RAM máxima'}" Binding="{Binding MaxMemoryText}" SortMemberPath="MaxMemory" Width="135" MinWidth="100" ElementStyle="{StaticResource Cell}" />
                                     </DataGrid.Columns>
                                 </DataGrid>
+                                </DockPanel>
                                 <TextBlock Grid.RowSpan="4" Text="{Binding Empty}" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryText}" IsHitTestVisible="False" />
                             </Grid>
                         </DockPanel>

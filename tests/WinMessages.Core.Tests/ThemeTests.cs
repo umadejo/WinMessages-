@@ -54,6 +54,23 @@ public class ThemeTests
             Contrast(colors[pair.Text], colors[pair.Back]) >= 4.5, $"{theme}: {pair.Text} sobre {pair.Back}"));
     }
 
+    /// <summary>La barra cambia las filas de encima y de debajo. Si una es del alto de su contenido, deja un hueco y la lista no crece: pasó en Registros.</summary>
+    [Fact]
+    public void Splitters_ResizeTheirNeighbours()
+    {
+        var splitters = XDocument.Load(Path.Combine(AppFolder, "MainWindow.xaml")).Descendants().Where(e => e.Name.LocalName == "GridSplitter").ToList();
+
+        Assert.NotEmpty(splitters);
+        Assert.All(splitters, splitter =>
+        {
+            var rows = splitter.Parent!.Elements().First(e => e.Name.LocalName == "Grid.RowDefinitions").Elements().Select(e => (string)e.Attribute("Height")!).ToList();
+            var row = (int)splitter.Attribute("Grid.Row")!;
+            Assert.Equal("Auto", rows[row]);
+            Assert.EndsWith("*", rows[row - 1]);
+            Assert.EndsWith("*", rows[row + 1]);
+        });
+    }
+
     /// <summary>Si WPF enseña la cabecera oculta de una fila, la fila se desplaza 10 puntos: pasó en el equipo de otra persona.</summary>
     [Fact]
     public void Lists_HaveNoRoomForRowHeaders()
@@ -122,7 +139,7 @@ public class ThemeTests
 
         var row = (RowDefinition)window.FindName("JournalProgramsRow");
         model.Journal.ShowsPrograms = false;
-        Assert.Equal((0, 0), (row.Height.Value, row.MinHeight));
+        Assert.True(row.Height.IsAuto && row.MinHeight == 0);
         model.Journal.ShowsPrograms = true;
         Assert.True(row.Height.IsStar && row.MinHeight > 0);
         window.Close();
