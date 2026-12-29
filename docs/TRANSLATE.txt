@@ -1,0 +1,78 @@
+ADDING A LANGUAGE TO WINMESSAGES                    (en español, más abajo)
+
+You don't need to know how to program: you copy a file and translate its texts.
+
+  1. In this same folder, make a copy of en.json and name it after the code of
+     your language: fr.json, de.json, it.json, pt-BR.json...
+  2. Open the copy with Notepad. In the "language" line, replace English with
+     the name of your language, written in that language: Français.
+  3. Each line below has two texts. Translate only the one on the RIGHT. Don't
+     touch the one on the left, in Spanish: the program uses it to find the line.
+
+       "Archivos más grandes": "Largest files",
+       "Archivos más grandes": "Fichiers les plus volumineux",
+
+  4. Save it. Close the program, open it again and choose your language in
+     Idioma / Language, at the bottom right. In the console: --lang fr
+
+WHAT TO KEEP IN EACH TEXT
+  {0} {1}    Data the program fills in. You can move them, but don't delete or
+             repeat any.
+  \n         New line.
+  \t         Column. There must be the same number of them.
+  \" and \\  A quotation mark and a backslash. Don't delete the first \.
+  _          In a button or label, the next letter works with the Alt key. Don't
+             repeat a letter within the same tab.
+  Spaces at the beginning or the end, which join one piece to another.
+
+GOOD TO KNOW
+  - You don't have to finish it: whatever is missing, or doesn't keep its {0},
+    appears in English.
+  - If the program says there is a mistake in a line, it is usually a missing
+    comma or quotation mark. The file must be saved as UTF-8, as Notepad does.
+  - Questions before deleting or changing something always appear in English or
+    Spanish. The administrator window doesn't use added languages either.
+  - Languages written from right to left can't be used.
+  - With a new version of WinMessages, copy your file to its idiomas folder. Its
+    new en.json brings the texts that are new.
+  - Only use language files from people you trust.
+
+
+AÑADIR UN IDIOMA A WINMESSAGES
+
+No hace falta saber programar: se copia un archivo y se traducen sus textos.
+
+  1. En esta misma carpeta, haz una copia de en.json y ponle como nombre el
+     código de tu idioma: fr.json, de.json, it.json, pt-BR.json...
+  2. Abre la copia con el Bloc de notas. En la línea "language", cambia English
+     por el nombre de tu idioma, escrito en ese idioma: Français.
+  3. Cada línea de debajo tiene dos textos. Traduce solo el de la DERECHA. No
+     toques el de la izquierda, en español: el programa busca la línea por él.
+
+       "Archivos más grandes": "Largest files",
+       "Archivos más grandes": "Fichiers les plus volumineux",
+
+  4. Guárdala. Cierra el programa, vuelve a abrirlo y elige tu idioma en
+     Idioma / Language, abajo a la derecha. En la consola: --lang fr
+
+QUÉ HAY QUE CONSERVAR EN CADA TEXTO
+  {0} {1}    Datos que pone el programa. Puedes cambiarlos de sitio, pero no
+             borres ni repitas ninguno.
+  \n         Línea nueva.
+  \t         Columna. Tiene que haber las mismas.
+  \" y \\    Una comilla y una barra. No borres la primera \.
+  _          En un botón o una etiqueta, la letra siguiente funciona con la
+             tecla Alt. No repitas letra dentro de la misma pestaña.
+  Los espacios del principio y del final, que unen un trozo con otro.
+
+CONVIENE SABER
+  - No hace falta terminarlo: lo que falte, o no conserve sus {0}, sale en
+    inglés.
+  - Si el programa avisa de un error en una línea, suele faltar una coma o una
+    comilla. El archivo se guarda en UTF-8, como hace el Bloc de notas.
+  - Las preguntas antes de borrar o cambiar algo salen siempre en español o en
+    inglés. La ventana de administrador tampoco usa los idiomas añadidos.
+  - No se pueden usar idiomas que se escriben de derecha a izquierda.
+  - Con una versión nueva de WinMessages, copia tu archivo en su carpeta
+    idiomas. El en.json nuevo trae los textos que se hayan añadido.
+  - Usa solo archivos de idioma de gente de confianza.

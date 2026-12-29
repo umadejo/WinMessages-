@@ -1,0 +1,10 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Sin esto, los .exe llevarían dentro las rutas del equipo donde se compilan, con el nombre del usuario. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/</PathMap>
+    <!-- .NET cargaría código de otros si lo pide una variable de entorno del usuario, también como administrador. -->
+    <StartupHookSupport>false</StartupHookSupport>
+  </PropertyGroup>
+
+</Project>

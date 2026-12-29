@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinMessages guide for everyone</title>
+<!-- Se imprime en Guide-WinMessages.pdf; el comando está en CLAUDE.md. -->
+<style>
+  @page { size: A4; margin: 18mm 18mm 20mm; @bottom-right { content: counter(page); font: 9pt "Segoe UI", sans-serif; color: #595f69; } }
+  body { font: 11pt/1.55 "Segoe UI", sans-serif; color: #1f2328; max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
+  h1 { font-size: 27pt; line-height: 1.15; margin: 0 0 .3em; }
+  h2 { font-size: 18pt; line-height: 1.25; color: #1f4e79; margin: 2em 0 .5em; break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 1.4em 0 .3em; break-after: avoid; }
+  p, ul, ol { margin: .5em 0; } li { margin: .3em 0; } li, tr, figure, .note { break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+  a { color: #1f4e79; }
+  .lead { font-size: 13pt; color: #444b54; }
+  .goal { font-weight: 600; margin-top: 0; }
+  figure { margin: 1em 0; } img { width: 100%; border: 1px solid #c9ced6; }
+  figcaption { font-size: 9.5pt; color: #595f69; margin-top: .3em; }
+  table { border-collapse: collapse; width: 100%; margin: .8em 0; font-size: 10.5pt; }
+  thead { display: table-header-group; }
+  th, td { text-align: left; vertical-align: top; padding: .45em .6em .45em 0; border-bottom: 1px solid #d5d9df; }
+  th { border-bottom: 2px solid #1f4e79; }
+  .note { background: #fff4d6; padding: .7em 1em; margin: 1em 0; } .note p { margin: 0; }
+  nav ol { columns: 2; padding-left: 1.4em; } nav { margin: 1.5em 0; }
+  @media print { body { max-width: none; padding: 0; } .page { break-before: page; } h2.page, h3.page { margin-top: 0; } }
+</style>
+</head>
+<body>
+
+<h1>WinMessages guide</h1>
+<p class="lead">What it is, what it is for and how to use it. No computer knowledge needed.</p>
+
+<p>Windows keeps a diary. It writes down almost everything that happens on the computer: when it turns on, what gets installed, which program closes suddenly, which device has trouble. The problem is that this diary is long, scattered across several places and hard to read.</p>
+<p><strong>WinMessages puts that diary into a single list, explains the most common entries in plain words and adds several tools to check your computer:</strong> internet, disk space, temperatures, updates and blue screens.</p>
+<p>It is a program for looking. It doesn't repair anything on its own and, except in the few cases explained <a href="#safe">later on</a>, it doesn't change anything either. You can open every tab without fear.</p>
+
+<nav aria-label="Contents">
+<h3>Contents</h3>
+<ol>
+  <li><a href="#open">Opening it for the first time</a></li>
+  <li><a href="#find">What is wrong? Where to look</a></li>
+  <li><a href="#common">What works the same everywhere</a></li>
+  <li><a href="#events">Events: the diary</a></li>
+  <li><a href="#network">Network: internet and wifi</a></li>
+  <li><a href="#components">Components: your devices</a></li>
+  <li><a href="#dumps">Dumps: blue screens</a></li>
+  <li><a href="#resources">Resources: why it is slow</a></li>
+  <li><a href="#temperatures">Temperatures</a></li>
+  <li><a href="#disk">Disk: what takes up the space</a></li>
+  <li><a href="#updates">Updates</a></li>
+  <li><a href="#recordings">Recordings: what happened and when</a></li>
+  <li><a href="#antivirus">Antivirus: when it blocks something by mistake</a></li>
+  <li><a href="#profiles">Profiles: speed or savings</a></li>
+  <li><a href="#quotas">Quotas: so that one program doesn't take it all</a></li>
+  <li><a href="#processes">Processes: programs that are stuck or half gone</a></li>
+  <li><a href="#safe">What it can and can't change</a></li>
+  <li><a href="#privacy">Your privacy</a></li>
+  <li><a href="#questions">Frequent questions</a></li>
+  <li><a href="#words">Words you will see</a></li>
+  <li><a href="#project">About the project</a></li>
+</ol>
+</nav>
+
+<h2 id="open" class="page">1. Opening it for the first time</h2>
+<p>You need a computer with Windows 10 or 11. There is nothing to install.</p>
+<p>There are two ZIP files. Almost every computer needs the one ending in <strong>64bits</strong>. The one ending in <strong>32bits</strong> is for some old computers with Windows 10. If you don't know which is yours, open <strong>Settings</strong>, go to <strong>System</strong> and then <strong>About</strong>: it says so in <strong>System type</strong>.</p>
+<ol>
+  <li>Right-click the ZIP file you received and choose <strong>Extract All</strong>. Choose a new folder, for example inside Documents.</li>
+  <li>Open that folder and double-click <strong>WinMessages.App.exe</strong>. The other one, <strong>winmessages.exe</strong>, is for technical people: you can ignore it.</li>
+  <li>The window opens and shows what happened in the last 24 hours.</li>
+</ol>
+<p>If it opens in another language, choose <strong>English</strong> at the bottom right, in <strong>Idioma / Language</strong>.</p>
+<div class="note"><p><strong>If Windows says it “protected your PC”:</strong> this appears because the program doesn't carry a paid signature that identifies its author. If you trust whoever gave it to you, click <strong>More info</strong> and then <strong>Run anyway</strong>. If you don't know where it came from, don't open it. On some computers, especially at work, Windows may block it without giving you that choice.</p></div>
+<h3 class="page">Is it the real program?</h3>
+<p>Someone could give you a copy that has been changed. Each copy carries a signature that only its author can make, and the program knows how to check it.</p>
+<figure><img src="en/comprobar.png" alt="Window checking a ZIP: it says Authentic and unchanged and shows each file with the word Good"></figure>
+<ol>
+  <li>Open the WinMessages you already had and click <strong>Check program</strong>, at the bottom.</li>
+  <li>Click <strong>Check a ZIP</strong> and choose the one you were sent.</li>
+  <li>If it says <strong>Authentic and unchanged</strong>, you can use it. If it says <strong>Don't use this copy</strong>, delete it.</li>
+</ol>
+<p>Do it before opening the new copy: a fake program could say that it is good. If it is your first copy, you have nothing to compare it with: ask someone you trust for it.</p>
+
+<h2 id="find" class="page">2. What is wrong? Where to look</h2>
+<p>If you came here with a particular problem, start with this table.</p>
+<table>
+  <thead><tr><th style="width:42%">What you notice</th><th>Where to look</th></tr></thead>
+  <tbody>
+  <tr><td>The computer is slow</td><td><a href="#resources">Resources</a>: which program works hardest or fills the memory</td></tr>
+  <tr><td>One program slows everything down, but I need it open</td><td><a href="#quotas">Quotas</a>: put a limit on it</td></tr>
+  <tr><td>A program has frozen</td><td><a href="#processes">Processes</a>: whether it is not responding or paused on purpose</td></tr>
+  <tr><td>It is slow at times and I don't know why</td><td><a href="#recordings">Recordings</a>: turn it on and look later at what was happening at that time</td></tr>
+  <tr><td>I'm running out of space</td><td><a href="#disk">Disk</a>: which folders and files take up the most</td></tr>
+  <tr><td>It turned off or restarted by itself</td><td><a href="#events">Events</a>, and then <a href="#dumps">Dumps</a></td></tr>
+  <tr><td>I got a blue screen</td><td><a href="#dumps">Dumps</a></td></tr>
+  <tr><td>A program closes by itself</td><td><a href="#events">Events</a> and <a href="#dumps">Dumps</a></td></tr>
+  <tr><td>The internet is slow</td><td><a href="#network">Network</a>, Usage section: which program is using it up</td></tr>
+  <tr><td>My online game has lag</td><td><a href="#network">Network</a>, Latency section</td></tr>
+  <tr><td>Who is connected to my wifi?</td><td><a href="#network">Network</a>, Devices section</td></tr>
+  <tr><td>The camera, the sound or another device doesn't work</td><td><a href="#components">Components</a></td></tr>
+  <tr><td>The computer gets hot</td><td><a href="#temperatures">Temperatures</a>: graphics card and disks</td></tr>
+  <tr><td>It is noisy, or uses a lot of power</td><td><a href="#profiles">Profiles</a>: how fast it runs and how much it saves</td></tr>
+  <tr><td>The antivirus blocks a program I trust</td><td><a href="#antivirus">Antivirus</a></td></tr>
+  <tr><td>Should I install this update?</td><td><a href="#updates">Updates</a></td></tr>
+  <tr><td>It started failing a few days ago and I don't know why</td><td><a href="#updates">Updates</a>, the list of installed ones, and <a href="#events">Events</a> from those days</td></tr>
+  </tbody>
+</table>
+
+<h2 id="common" class="page">3. What works the same everywhere</h2>
+<ul>
+  <li><strong>The tabs are at the top.</strong> Each one deals with one subject. Some, like Network and Components, have another row of sections below.</li>
+  <li><strong>Almost everything is a photo of the moment.</strong> To see new data, click the <strong>Refresh</strong> button of that tab. The time of the photo is at the bottom.</li>
+  <li><strong>Choose a row to learn more.</strong> In many lists, clicking a row shows its explanation below.</li>
+  <li><strong>A yellow background is a notice.</strong> It tells you something worth reading; it isn't always a fault.</li>
+  <li><strong>Copy</strong> takes what you see so you can paste it into an email or a message. It is useful for asking someone who knows more.</li>
+  <li><strong>Theme</strong>, at the bottom right, switches between a light and a dark background.</li>
+  <li><strong>Idioma / Language</strong>, next to it, switches the texts between English and Spanish. The window opens again in the same place.</li>
+</ul>
+
+<h2 id="events" class="page">4. Events: the diary</h2>
+<p class="goal">To find out what happened on the computer and when.</p>
+<figure><img src="en/ventana.png" alt="Events tab: the filters at the top, the list of entries in the middle and the explanation of the chosen one at the bottom"><figcaption>All the pictures in this guide use made-up data.</figcaption></figure>
+<p>Each line is one entry in the diary, with the most recent at the top. The <strong>Severity</strong> column says how much it matters according to Windows:</p>
+<table>
+  <thead><tr><th>It says</th><th>It means</th><th>What to do</th></tr></thead>
+  <tbody>
+  <tr><td><strong>CRIT</strong></td><td>Something serious, such as a power cut</td><td>Read it</td></tr>
+  <tr><td><strong>ERROR</strong></td><td>Something failed</td><td>Look at it if it repeats or if you notice a problem</td></tr>
+  <tr><td><strong>WARN</strong></td><td>A warning</td><td>Usually nothing</td></tr>
+  <tr><td><strong>INFO</strong>, <strong>DEBUG</strong></td><td>Routine entries</td><td>Nothing</td></tr>
+  </tbody>
+</table>
+<div class="note"><p><strong>Having errors is normal.</strong> A computer that works perfectly writes them down too. They only matter if they match something you noticed, or if the same one repeats a lot.</p></div>
+<h3 class="page">How to find the cause of a problem</h3>
+<ol>
+  <li>In <strong>Range</strong>, choose how far back you want to look. If you know the day, enter it in <strong>From</strong> and <strong>To</strong> with the calendar button.</li>
+  <li>In <strong>Severity</strong>, leave only CRIT and ERROR ticked.</li>
+  <li>Tick <strong>Group repeated</strong>, to see each thing only once with the number of times it happened.</li>
+  <li>Click <strong>Refresh</strong>. Until you click it, changes to dates and severity are not applied.</li>
+  <li>Click a line close to the time of the problem and open <strong>Explanation</strong>, in the lower part.</li>
+</ol>
+<p>The program comes with explanations for 51 common entries: what they mean, whether you should worry and what to check.</p>
+<p>For the others, that same part has a button, <strong>Ask the forums</strong>, and a link to search for it on the internet with your browser. Nobody has checked what you find, and it may not apply to your computer. Don't download “repair tools” or follow steps you don't understand.</p>
+<p>The message of each entry is written by Windows, in the language of your Windows. WinMessages doesn't translate it.</p>
+<h3>If something gets in the way</h3>
+<p>Right-click an entry you don't care about and choose <strong>Hide this event</strong>; then click <strong>Refresh</strong>. It only stops being shown: it stays in the Windows diary.</p>
+<h3>To send it to someone</h3>
+<p><strong>Export</strong> saves the list to a file, either as text or to open with Excel. Check it before sending it: it may contain your user name and the names of your folders.</p>
+
+<h2 id="network" class="page">5. Network: internet and wifi</h2>
+<p class="goal">To find out what is going on with your connection and who is using it.</p>
+<p>It has seven sections. The first three you will see here are the most useful at home.</p>
+
+<h3>Usage: which program is using up the internet</h3>
+<figure><img src="en/uso.png" alt="Usage section: two charts, for download and upload, and below them the list of programs with the percentage of each one"></figure>
+<p>The chart moves live. Below it is the list of programs, with the one using the most at the top. In the example, one of them is using 84% of everything the computer moves: if the internet is slow, now you know why.</p>
+<ul>
+  <li>If you do nothing, the list takes a minute or two to appear and changes once a minute.</li>
+  <li>To see it change every second, click <strong>Show live processes</strong>. Windows will ask for your permission.</li>
+  <li><strong>Last 24 hours</strong> and <strong>Last 7 days</strong> show what has already been used.</li>
+  <li>It only counts this computer: your phone or TV don't appear, even if they are using the same wifi.</li>
+</ul>
+
+<h3>Latency: whether the lag in a game is your connection's fault</h3>
+<figure><img src="en/latencia.png" alt="Latency section: a notice with the conclusion, the chart with the lag spike marked in red and the list of lag spikes"></figure>
+<ol>
+  <li>Click <strong>Start</strong>.</li>
+  <li>Play as usual. You can minimize the window.</li>
+  <li>When you have noticed the lag, come back and click <strong>Stop</strong>.</li>
+  <li>Read the box at the top: it says which part of the way the problem seems to be in.</li>
+</ol>
+<table>
+  <thead><tr><th>What fails</th><th>What to look at</th></tr></thead>
+  <tbody>
+  <tr><td>The router too</td><td>Your wifi, the cable or the router. Try moving closer or plugging in a cable</td></tr>
+  <tr><td>The router is fine, the internet isn't</td><td>Your internet company, or something downloading at the same time</td></tr>
+  <tr><td>Only the game server</td><td>It isn't your home: you will probably have to wait</td></tr>
+  <tr><td>Nothing</td><td>The connection doesn't seem to be the cause. Look at <a href="#resources">Resources</a> and <a href="#temperatures">Temperatures</a></td></tr>
+  </tbody>
+</table>
+<p>The measurements are not saved. If you want to keep them, click <strong>Copy</strong> before closing.</p>
+
+<h3>Devices: who is connected to your network</h3>
+<figure><img src="en/dispositivos.png" alt="Devices section: a list with the router, a printer, this computer, a device with no name, a tablet and a TV"></figure>
+<p>Click <strong>Find devices</strong> and wait a few seconds. You will see the connected devices, both by wifi and by cable.</p>
+<ul>
+  <li><strong>A device with no name isn't necessarily an intruder.</strong> Many phones don't say what they are called. To be sure, turn off the wifi on your devices one at a time and search again: the one that disappears from the list is the one you just turned off.</li>
+  <li><strong>Some devices may be missing.</strong> Those that are asleep don't answer. If a phone is missing, turn on its screen and try again.</li>
+  <li><strong>Use it only on your own network.</strong> At a company or a hotel it may set off an alarm.</li>
+</ul>
+
+<h3>The other four sections</h3>
+<p>They are more technical. Whoever is helping you may ask for them:</p>
+<ul>
+  <li><strong>Status:</strong> the details of your connection, with a notice if something isn't normal.</li>
+  <li><strong>Connections:</strong> which programs are connected to the internet or waiting for someone to connect.</li>
+  <li><strong>Tests:</strong> checks whether another computer or a website can be reached and, if not, how far you get.</li>
+  <li><strong>Firewall:</strong> the firewall is your computer's doorman, who decides who can come in from the network. Here you can give it instructions or turn it off. If you don't know why you need it, leave it alone, and never leave it turned off.</li>
+</ul>
+
+<h2 id="components" class="page">6. Components: your devices</h2>
+<p class="goal">To find out whether Windows has trouble with a part or an accessory.</p>
+<figure><img src="en/componentes.png" alt="Components tab with three devices: a graphics card with a failure, a camera that needs a restart and a disabled adapter"></figure>
+<p><strong>Problems</strong> only shows the devices that aren't working well right now, each with what is wrong and what to try. <strong>If there are none, good sign:</strong> Windows sees no problem. “This is not a fault” means that someone disabled it on purpose.</p>
+<p>A device that only fails now and then may not appear here. In that case, look in <a href="#events">Events</a> at the time it failed.</p>
+<h3>Drivers</h3>
+<p>A driver is the small program that lets Windows handle a part, such as the graphics card or the sound. This section shows whether Windows offers a newer one, and has buttons to go to the maker's official page. WinMessages doesn't download or install any.</p>
+<p>If everything works well, there is no need to update them. And download them only from the maker's page, never from programs that promise to “update all your drivers”.</p>
+
+<h2 id="dumps" class="page">7. Dumps: blue screens</h2>
+<p class="goal">To understand why you got a blue screen or a program closed.</p>
+<p>When Windows fails completely, it usually saves a file with what was going on at that moment, like the black box of a plane. That file is called a dump. This tab gathers them and explains them.</p>
+<figure><img src="en/volcados.png" alt="Dumps tab: the list of failures with their date and, below, the summary of the chosen one with what it means and what to check"></figure>
+<ol>
+  <li>Find the failure in the list by its date and click it.</li>
+  <li>In <strong>Summary</strong>, read the lines <strong>What it means</strong> and <strong>What to check</strong>. The rest is for technicians.</li>
+  <li>If you ask for help, click <strong>Copy summary</strong> and paste it into your message.</li>
+</ol>
+<ul>
+  <li>See whether several failures point to the same thing: a single one says little, three alike say a lot.</li>
+  <li>The name that appears is a clue, not a proven culprit.</li>
+  <li>If you see the <strong>Open as administrator</strong> button, there are dumps that Windows only shows with that permission.</li>
+  <li>Don't send the <strong>.dmp</strong> file to just anyone: it may contain personal things. The summary is almost always enough.</li>
+</ul>
+
+<h2 id="resources" class="page">8. Resources: why it is slow</h2>
+<p class="goal">To find out which program is making the computer work hardest.</p>
+<figure><img src="en/recursos-ahora.png" alt="Resources tab: processor bars, memory bars and, at the bottom, the list of programs"></figure>
+<p>Think of a kitchen. The <strong>processor</strong> is the cooks: they do the work. The <strong>RAM</strong>, the memory, is the worktop: whatever is being used has to fit on it. When it doesn't fit, someone has to go back and forth to the pantry, which is the disk, and everything slows down.</p>
+<p><strong>Start with the list at the bottom:</strong> those are the programs that use the most. If the computer is slow and one stands out, that is probably the one. Save your work and close it from the program itself. If you don't recognize the name, don't close it: it may be part of Windows.</p>
+<h3 class="page">How to read the bars</h3>
+<table>
+  <thead><tr><th>Bar</th><th>What it says</th><th>Is it bad if it is full?</th></tr></thead>
+  <tbody>
+  <tr><td>Processor</td><td>How hard each cook is working</td><td>Not for a while. Yes, if it stays like that when you aren't doing anything</td></tr>
+  <tr><td>In use</td><td>How much of the worktop is taken</td><td>If it spends a long time near 100%, yes: there isn't enough memory</td></tr>
+  <tr><td>Cache</td><td>Things Windows keeps at hand just in case</td><td>No, that's good. It empties itself when needed</td></tr>
+  <tr><td>Paged to disk</td><td>What was taken to the pantry for lack of room</td><td>Not by itself</td></tr>
+  <tr><td>Now reading from the disk…</td><td>Who is going to the pantry right now</td><td>Not for a few seconds. If it goes on and the memory is almost full, that is what slows you down</td></tr>
+  </tbody>
+</table>
+<h3>Seeing the last few days</h3>
+<p>Windows doesn't keep this history. If you want it, click <strong>Turn on recording</strong>: it will note down which programs were using the most, and the temperatures. The chart starts empty and fills up over time. When you notice the computer is slow, you can come back later and see who it was.</p>
+<p>The notes stay on your computer, take up very little space and are deleted after a week. You stop it with <strong>Turn off recording</strong> and remove the notes with <strong>Delete history</strong>. The same button also turns on the <a href="#recordings">Recordings</a>, with much more detail.</p>
+
+<h2 id="temperatures" class="page">9. Temperatures</h2>
+<p class="goal">To find out whether the graphics card or the disks are getting too hot.</p>
+<figure><img src="en/temperaturas.png" alt="Temperatures tab: a table with the graphics card and two disks, and below it the chart of the week"></figure>
+<p>Just look at the <strong>Status</strong> column. It compares each part with the limit given by its own maker:</p>
+<ul>
+  <li><strong>Below its limit:</strong> all good.</li>
+  <li><strong>Close to its limit</strong> or <strong>It has reached its limit:</strong> check that the vents aren't blocked or dusty, and that the laptop isn't on a bed or a cushion.</li>
+</ul>
+<p>It is normal for it to go up when you play or copy large files, and to come down afterwards. If the column is empty, the maker doesn't give that limit.</p>
+<p><strong>The processor temperature doesn't appear.</strong> Windows doesn't give it without installing something else, and this program installs nothing.</p>
+
+<h2 id="disk" class="page">10. Disk: what takes up the space</h2>
+<p class="goal">To get space back when the disk is full.</p>
+<figure><img src="en/disco.png" alt="Disk tab: a map with one rectangle per folder, larger the more space it takes up, and below it the same information as a list"></figure>
+<ol>
+  <li>At the top left, choose the disk. It is usually <strong>C:</strong>.</li>
+  <li>Click <strong>Analyze</strong> and wait a few seconds.</li>
+  <li>Look at the drawing: each rectangle is a folder, and the larger it is, the more space it takes up. Double-click to go into it, and click <strong>Up</strong> to go back.</li>
+  <li>To get straight to the point, click <strong>Largest files</strong>.</li>
+</ol>
+<h3>If you want to delete a folder</h3>
+<ul>
+  <li>First, click <strong>Open in File Explorer</strong> and check what is inside.</li>
+  <li><strong>Move to the Recycle Bin</strong> is the recommended choice: if you make a mistake, you can get it back. The space is freed when you empty the Recycle Bin.</li>
+  <li><strong>Delete permanently</strong> can't be undone.</li>
+</ul>
+<p>Both ask first, and neither lets you delete the folders of Windows, those of installed programs or the main ones of your user, such as Documents. To remove a program or a game, uninstall it from Windows instead of deleting its folder.</p>
+<div class="note"><p><strong>The program protects Windows, but it doesn't know what matters to you.</strong> If you don't recognize a folder, don't delete it.</p></div>
+
+<h2 id="updates" class="page">11. Updates</h2>
+<p class="goal">To find out what Windows is missing and whether to install it now.</p>
+<figure><img src="en/actualizaciones.png" alt="Updates tab: the pending ones at the top, with the column Is it stable, and the installed ones below"></figure>
+<p>The list at the top shows the pending ones. The <strong>Is it stable?</strong> column guides you:</p>
+<table>
+  <thead><tr><th>It says</th><th>What to do</th></tr></thead>
+  <tbody>
+  <tr><td><strong>Final version</strong></td><td>Install it. If the type is “Security”, better not to put it off</td></tr>
+  <tr><td><strong>Better to wait</strong></td><td>It is optional or a preview. You can skip it: the important parts usually reach everyone later</td></tr>
+  <tr><td><strong>No: it is a test version</strong></td><td>Don't install it, unless you take part in Microsoft's testing</td></tr>
+  </tbody>
+</table>
+<p>“Final version” means that Microsoft has released it to everyone, not that it can't fail. The problems Microsoft admits to are in <strong>Known issues in Windows</strong>.</p>
+<p>WinMessages installs nothing. To do that, click <strong>Open Windows Update</strong>.</p>
+<p>The list at the bottom shows the ones already installed, with their date. It is useful if something started failing: see whether one was installed that day.</p>
+
+<h2 id="recordings" class="page">12. Recordings: what happened and when</h2>
+<p class="goal">To find out why the computer was slow a while ago, or yesterday.</p>
+<figure><img src="en/registros.png" alt="Recordings tab: charts of a whole day with the processor, the memory, the disk and the network, and below them the list of programs"></figure>
+<p>It is like a camera that records how hard the computer works: one picture per second. It doesn't record what you do or type, only how much each part is working and which programs are running.</p>
+<ol>
+  <li>In <strong>Recording and folder</strong>, click <strong>Turn on recording</strong>.</li>
+  <li>Use the computer as usual. You can close WinMessages: it keeps recording without being seen.</li>
+  <li>When you notice something strange, write down the time.</li>
+  <li>Go back to <strong>Summary</strong> and click <strong>Refresh recording</strong>. Drag with the mouse over that time to see it up close, or use <strong>Zoom in</strong> and the arrows.</li>
+  <li>Look at the list below: those are the programs of that stretch, with the busiest at the top. If you click a point on the chart, you will see only that second.</li>
+  <li>Do you want to see one part in more detail? It has its own tab next to <strong>Summary</strong>: the processor, the memory, the disk, the network… The time you were looking at is kept.</li>
+</ol>
+<p>If a chart reaches the top right when the problem happened, there is your clue: the processor, the memory or the disk. A single peak is normal.</p>
+<h3 class="page">Where it is saved</h3>
+<p>On your computer, one file per day. They take up very little, like a couple of photos each, and those older than 30 days are deleted by themselves. If you have another disk or a NAS, which is a disk connected to your network, you can ask for them to be copied there too. Click <strong>Test folder</strong> and the program will tell you whether it works and, if not, which step fails. If a password is needed, Windows asks for it, not WinMessages.</p>
+<div class="note"><p><strong>Are you going to replace WinMessages with a new version?</strong> Click <strong>Turn off recording</strong> first. While it records it is running, and Windows doesn't allow replacing it.</p></div>
+
+<h2 id="antivirus" class="page">13. Antivirus: when it blocks something by mistake</h2>
+<p class="goal">To make the Windows antivirus leave a program you trust alone.</p>
+<figure><img src="en/antivirus.png" alt="Antivirus tab: at the top, the field for choosing a folder or a file; below, the list of exclusions with what is worth knowing about each one"></figure>
+<p>Windows comes with its own antivirus, Microsoft Defender. Sometimes it is wrong and blocks a good program. An <strong>exclusion</strong> is telling it: “don't look at this”. If you use another antivirus, this tab can't help and will say so.</p>
+<div class="note"><p><strong>Think first.</strong> If a virus gets into an excluded folder, the antivirus won't see it. Do it only if you know where the program came from. If you downloaded it from a website you don't know, or the website itself asks you to turn off the antivirus, don't do it.</p></div>
+<h3>Adding an exclusion</h3>
+<ol>
+  <li>Click <strong>Choose file</strong> and find the program. If that isn't enough, use <strong>Choose folder</strong> and choose only the one of that program.</li>
+  <li>Click <strong>Add exclusion</strong>. Windows will ask for permission.</li>
+  <li>A question appears with the full name of what you chose. Read it and, if it is what you wanted, answer <strong>Yes</strong>.</li>
+</ol>
+<p>The program doesn't let you choose a whole disk, the downloads or the Windows folders, because it would be too dangerous.</p>
+<h3>Checking the ones you have</h3>
+<p>Click <strong>Show exclusions</strong> and accept the permission. If you don't recognize one, ask whoever helps you with the computer: some viruses add themselves. To delete one, choose it and click <strong>Remove exclusion</strong>. The antivirus will look there again.</p>
+
+<h2 id="profiles" class="page">14. Profiles: speed or savings</h2>
+<p class="goal">To make the computer faster, quieter or less power-hungry, depending on what you need.</p>
+<figure><img src="en/perfiles.png" alt="Profiles tab: a table with one setting per row and one power plan per column, and below it the explanation of the chosen setting"></figure>
+<p>Windows keeps several <strong>power plans</strong>. Each one is a list of decisions: how far the processor can slow down when there is no work, when the screen turns off, when the computer goes to sleep. Only one is in use at a time, the <strong>active</strong> one.</p>
+<h3>Your plans</h3>
+<p>Each column is a plan, and the first is the one you are using. What is different in the others is in <strong>bold</strong>. Click a row and the text below says what that setting does.</p>
+<h3>Apply a profile</h3>
+<figure><img src="en/perfiles-aplicar.png" alt="Apply a profile: the three profiles at the top, the table with each setting now and with the profile, and the buttons to apply it and undo it"></figure>
+<ol>
+  <li>Choose <strong>Quiet</strong>, <strong>Balanced</strong> or <strong>Gaming</strong>. The table shows how your computer is set now, how it would be and what each change means.</li>
+  <li>Click <strong>Apply profile</strong>. A question appears with the list of changes: read it and answer <strong>Yes</strong>.</li>
+  <li>If you don't like it, click <strong>Go back to the previous plan</strong> and everything is as it was.</li>
+</ol>
+<p>The program doesn't touch your plans: it creates a separate one and puts it to work. If you ever delete WinMessages, click <strong>Remove the WinMessages plan</strong> first.</p>
+<div class="note"><p><strong>Don't expect miracles.</strong> Going faster almost always means more heat and more noise, and a game won't necessarily run better. On a laptop, profiles only count with the charger connected.</p></div>
+<h3>Network card</h3>
+<p>The <strong>network card</strong> is the part that connects the computer to the internet, by cable or by wifi. To use less power, it sometimes does less or goes to sleep for a moment. It almost always works well that way. If your connection drops now and then, you can try turning a saving off.</p>
+<figure><img src="en/tarjeta-de-red.png" alt="Network card: a table with each saving, how it is now, how it came from the factory and how it was before the change, and the buttons below"></figure>
+<ol>
+  <li>Choose your card at the top and click a saving. The text below says what it does.</li>
+  <li>Finish downloads, calls and games: the connection may be cut for a few seconds.</li>
+  <li>Click <strong>Turn saving off</strong> or <strong>Turn saving on</strong>, answer <strong>Yes</strong> and accept the Windows permission.</li>
+  <li>If you notice no improvement, click <strong>Go back to the previous value</strong>.</li>
+</ol>
+<p>Change only one at a time. That way you will know which one it was.</p>
+
+<h2 id="quotas" class="page">15. Quotas: so that one program doesn't take it all</h2>
+<p class="goal">To put a limit on a program that slows down the computer, without closing it.</p>
+<figure><img src="en/cuotas.png" alt="Quotas tab: the list of open programs with their quota and what they use now, and below it the two limits and the buttons"></figure>
+<p>Sometimes a program does a long job, such as converting a video or making a backup, and everything else becomes jerky. With a <strong>quota</strong> you tell it how much it can use at most. It will take longer to finish, but you can carry on with your things.</p>
+<h3>Setting a quota</h3>
+<ol>
+  <li>Choose the program in the list. The <strong>CPU now</strong> column shows how much work it gives the processor at this moment.</li>
+  <li>In <strong>Processor</strong>, type a number, for example 25: it won't go over a quarter of the computer.</li>
+  <li>Click <strong>Set quota</strong>, read the question and answer <strong>Yes</strong>.</li>
+</ol>
+<p>To undo it, click <strong>Remove quota</strong>. Closing WinMessages removes them all; if you only minimize it, they stay on.</p>
+<p><strong>To have them set by themselves</strong> each time you open the program, click <strong>Save quotas</strong>. WinMessages will keep running without you seeing it, even after you turn the computer off and on. <strong>Stop saving quotas</strong> removes it.</p>
+<div class="note"><p><strong>Be careful with the memory limit.</strong> A program that runs out of memory may close and lose what you haven't saved. Leave that field empty if you aren't sure. And don't put quotas on online games with an anti-cheat system: it might think you are cheating.</p></div>
+<p>Windows programs, antivirus programs and those opened as administrator are not in the list. What a program downloads from the internet can't be limited either.</p>
+
+<h2 id="processes" class="page">16. Processes: programs that are stuck or half gone</h2>
+<p class="goal">To find out whether a program is stuck, or whether another one leaves remains behind when it closes.</p>
+<figure><img src="en/procesos.png" alt="Processes tab: at the top, ended processes that are still there; in the middle, programs paused or not responding; below, the explanation of the chosen row"></figure>
+<p>When a program closes, Windows removes it from its list. Sometimes another program is still “holding its hand”, and an empty record remains: it no longer works or uses the processor. On other computers this is called a <strong>zombie process</strong>.</p>
+<h3>Ended but still there</h3>
+<p>A few dozen are normal: you don't have to do anything. If a number is in color, a program is piling them up by mistake. Look at <strong>Who keeps them</strong>: when you close that program they all disappear at once. If it says “can't be known”, it is almost always a part of Windows, and they go away when you restart.</p>
+<h3>Paused or not responding</h3>
+<ul>
+  <li><strong>Not responding:</strong> it may be busy. Wait a minute and click <strong>Refresh list</strong>. If it stays the same, it is stuck.</li>
+  <li><strong>Suspended:</strong> it is paused. This is normal for Windows Store apps.</li>
+  <li><strong>Half closed:</strong> it has ended, but Windows hasn't let go of it. If it doesn't go away by itself, restart when you can.</li>
+</ul>
+<div class="note"><p><strong>Nothing is closed here.</strong> This tab only looks. To close a program that is stuck, use the Windows Task Manager, and remember that you will lose anything you haven't saved in it.</p></div>
+
+<h2 id="safe" class="page">17. What it can and can't change</h2>
+<p>Looking changes nothing. These are the only things the program can do on your computer, and all of them start because you click a button:</p>
+<table>
+  <thead><tr><th>What</th><th>Where</th><th>How to undo it</th></tr></thead>
+  <tbody>
+  <tr><td>Delete a folder, after asking you</td><td>Disk</td><td>From the Recycle Bin. If it was permanent, you can't</td></tr>
+  <tr><td>Block or allow connections, or turn off the firewall, after asking you</td><td>Network, Firewall</td><td>In the same place</td></tr>
+  <tr><td>Add or remove antivirus exclusions, after asking you</td><td>Antivirus</td><td>In the same place</td></tr>
+  <tr><td>Create a power plan and put it to work, after asking you</td><td>Profiles</td><td>With <strong>Go back to the previous plan</strong> and <strong>Remove the WinMessages plan</strong></td></tr>
+  <tr><td>Turn a network card saving on or off, after asking you</td><td>Profiles, Network card</td><td>With <strong>Go back to the previous value</strong></td></tr>
+  <tr><td>Put a limit on an open program, after asking you</td><td>Quotas</td><td>With <strong>Remove quota</strong>, or by closing the window. If you saved them, with <strong>Stop saving quotas</strong></td></tr>
+  <tr><td>Note down the usage, the programs and the temperatures, after asking you</td><td>Recordings, Resources and Temperatures</td><td>With <strong>Turn off recording</strong></td></tr>
+  <tr><td>Save a list to a file</td><td>Events, Export</td><td>By deleting that file</td></tr>
+  </tbody>
+</table>
+<p>The program never changes or deletes the Windows diary. Each version leaves about 8 MB of temporary files, which is very little; the README file explains how to delete them.</p>
+<h3>When Windows asks for permission</h3>
+<p>Sometimes Windows asks whether you let the app make changes, even if it is only going to read. It should only appear <strong>right after you click</strong> one of these buttons:</p>
+<ul>
+  <li><strong>Show live processes</strong>, in Network. It only looks.</li>
+  <li><strong>See who uses the cache</strong>, in Resources. It only looks. The 32-bit version can't do it.</li>
+  <li><strong>Turn saving on</strong>, <strong>Turn saving off</strong> and <strong>Go back to the previous value</strong>, in Profiles, Network card.</li>
+  <li><strong>Open as administrator</strong>, in Events and Dumps, to read what is protected.</li>
+  <li>Changes to the firewall.</li>
+  <li><strong>Show exclusions</strong>, <strong>Add exclusion</strong> and <strong>Remove exclusion</strong>, in Antivirus.</li>
+</ul>
+<p>If it appears at any other time, answer no. Saying no never breaks anything.</p>
+
+<h2 id="privacy" class="page">18. Your privacy</h2>
+<p>The program has no accounts, no advertising and no usage statistics, and it doesn't send what it sees on your computer to anyone. It only goes out to the network in these cases:</p>
+<ul>
+  <li><strong>When looking for an explanation.</strong> Only if you click <strong>Ask the forums</strong>: it asks two computer websites and shows the answer as text. It sends the technical name and the number of the entry, never its text. Those websites also see your internet address, like any page you visit.</li>
+  <li><strong>When testing the connection.</strong> In Tests, Latency and Devices it sends messages with none of your data, only when you click the button. Latency asks your router and a public server on the internet, 1.1.1.1, run by the company Cloudflare.</li>
+  <li><strong>When copying the recordings to another computer.</strong> Only if you choose a folder on your network yourself. They include the name of the computer and of your programs.</li>
+  <li><strong>When opening a page.</strong> Some buttons open websites from Microsoft, Google or the makers in your browser.</li>
+</ul>
+<p>What you do need to take care of is what you share. Anything you copy or export may contain your user name, your folders or details of your network. Read it before posting it on a forum.</p>
+
+<h2 id="questions">19. Frequent questions</h2>
+<h3>I see many errors in red. Is my computer broken?</h3>
+<p>Almost certainly not. If you don't notice anything strange, you can ignore them.</p>
+<h3>Can it fix the problem?</h3>
+<p>No. It tells you what happened and what to check, so that you can decide or explain it to whoever helps you.</p>
+<h3>Is it an antivirus?</h3>
+<p>No. It doesn't look for viruses or protect against them. The <a href="#antivirus">Antivirus</a> tab only changes what the one in Windows stops looking at.</p>
+<h3>Does it slow down the computer?</h3>
+<p>It only works while it is open, and very little. If you turn on recording, it keeps running without you seeing it and uses little: less than a hundredth of a current computer. If you still want it to use less, choose one sample every minute.</p>
+<h3>Can I use it to look at another computer?</h3>
+<p>Not live: it only sees the computer you open it on. To look at another one, copy the ZIP there. If someone sends you a Recordings file from another computer, you can see it with <strong>Open file</strong>.</p>
+<h3>The window shows nothing</h3>
+<p>The reason is in the middle. Most often the filters are too strict: choose a longer range or tick more severities, and click <strong>Refresh</strong>.</p>
+<h3>I've asked for help. What do I send that person?</h3>
+<p>The approximate time of the problem and what you noticed; then, the text from the <strong>Copy</strong> button of the right tab. If it was a blue screen, the one from <strong>Copy summary</strong>, in Dumps.</p>
+<h3>How do I remove it?</h3>
+<p>If you saved quotas, first click <strong>Stop saving quotas</strong>, in Quotas. If you turned on recording, click <strong>Turn off recording</strong> and <strong>Delete history</strong>, in Resources, and <strong>Delete recordings</strong>, in Recordings. Then close the program and delete its folder. Any rules you created in Firewall and any exclusions in Antivirus stay active: delete them first too, if you no longer want them.</p>
+
+<h2 id="words">20. Words you will see</h2>
+<table>
+  <tbody>
+  <tr><td><strong>Administrator</strong></td><td>Special permission to see or change protected parts of Windows</td></tr>
+  <tr><td><strong>Channel</strong></td><td>Each of the notebooks Windows splits its diary into</td></tr>
+  <tr><td><strong>Driver</strong></td><td>Small program that lets Windows handle a part</td></tr>
+  <tr><td><strong>Dump</strong></td><td>The “black box” Windows saves when something fails</td></tr>
+  <tr><td><strong>Event</strong></td><td>An entry in the Windows diary</td></tr>
+  <tr><td><strong>Exclusion</strong></td><td>Something the antivirus stops looking at because you told it to</td></tr>
+  <tr><td><strong>Firewall</strong></td><td>The doorman who decides who can come in from the network</td></tr>
+  <tr><td><strong>ID</strong></td><td>Number that identifies each kind of entry</td></tr>
+  <tr><td><strong>IP</strong></td><td>The address of a device within a network</td></tr>
+  <tr><td><strong>KB</strong> and a number</td><td>The name of a Windows update</td></tr>
+  <tr><td><strong>MAC</strong></td><td>The number plate of a device on the network. Many phones make one up for safety</td></tr>
+  <tr><td><strong>Ping</strong></td><td>Asking another device “are you there?” and measuring how long it takes to answer</td></tr>
+  <tr><td><strong>Port</strong></td><td>One of the numbered doors a program uses to talk to the network</td></tr>
+  <tr><td><strong>Process</strong></td><td>A program that is running. Some programs use several</td></tr>
+  <tr><td><strong>Provider</strong></td><td>Who wrote the entry: a part of Windows or a program</td></tr>
+  <tr><td><strong>Quota</strong></td><td>The most you let a program use</td></tr>
+  <tr><td><strong>Router</strong></td><td>The device from your internet company that brings the internet into your home</td></tr>
+  </tbody>
+</table>
+
+<h2 id="project">21. About the project</h2>
+<p>WinMessages was created to answer a simple question, “what happened on my computer?”, without fighting with Event Viewer, the tool that comes with Windows. The other tabs were added over time, so that you don't need a different program for each case.</p>
+<h3>The ideas behind it</h3>
+<ul>
+  <li><strong>Look before you touch.</strong> You decide the few changes it can make.</li>
+  <li><strong>Nothing to install.</strong> It is a file you open and, if you don't like it, delete.</li>
+  <li><strong>What is yours stays with you.</strong> There are no accounts and no data is collected.</li>
+  <li><strong>Say what it doesn't know.</strong> If Windows doesn't give a piece of data, or it isn't reliable, the program says so instead of making it up.</li>
+</ul>
+<h3>What is in the package</h3>
+<table>
+  <tbody>
+  <tr><td><strong>WinMessages.App.exe</strong></td><td>The window this guide explains</td></tr>
+  <tr><td><strong>winmessages.exe</strong></td><td>The version for typing commands, with events only</td></tr>
+  <tr><td><strong>FIRMA.txt</strong></td><td>The author's signature. Don't delete it: it is used to check the program</td></tr>
+  <tr><td><strong>README.txt</strong> and <strong>LEEME.txt</strong></td><td>The basic instructions, in English and in Spanish</td></tr>
+  <tr><td><strong>Guide-WinMessages.pdf</strong> and <strong>Guia-WinMessages.pdf</strong></td><td>This guide, in English and in Spanish</td></tr>
+  <tr><td><strong>idiomas</strong></td><td>Folder for adding other languages. You can ignore it</td></tr>
+  <tr><td><strong>perfiles</strong></td><td>Folder for creating your own power profiles. You can ignore it</td></tr>
+  </tbody>
+</table>
+<h3>What it doesn't do</h3>
+<p>It doesn't repair, clean or speed up the computer, it doesn't alert you on its own and it doesn't see other computers.</p>
+<p>This guide is for version 3.42.0, from December 2026.</p>
+
+</body>
+</html>

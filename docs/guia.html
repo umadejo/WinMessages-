@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de WinMessages para todos</title>
+<!-- Se imprime en Guia-WinMessages.pdf; el comando está en CLAUDE.md. -->
+<style>
+  @page { size: A4; margin: 18mm 18mm 20mm; @bottom-right { content: counter(page); font: 9pt "Segoe UI", sans-serif; color: #595f69; } }
+  body { font: 11pt/1.55 "Segoe UI", sans-serif; color: #1f2328; max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
+  h1 { font-size: 27pt; line-height: 1.15; margin: 0 0 .3em; }
+  h2 { font-size: 18pt; line-height: 1.25; color: #1f4e79; margin: 2em 0 .5em; break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 1.4em 0 .3em; break-after: avoid; }
+  p, ul, ol { margin: .5em 0; } li { margin: .3em 0; } li, tr, figure, .note { break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+  a { color: #1f4e79; }
+  .lead { font-size: 13pt; color: #444b54; }
+  .goal { font-weight: 600; margin-top: 0; }
+  figure { margin: 1em 0; } img { width: 100%; border: 1px solid #c9ced6; }
+  figcaption { font-size: 9.5pt; color: #595f69; margin-top: .3em; }
+  table { border-collapse: collapse; width: 100%; margin: .8em 0; font-size: 10.5pt; }
+  thead { display: table-header-group; }
+  th, td { text-align: left; vertical-align: top; padding: .45em .6em .45em 0; border-bottom: 1px solid #d5d9df; }
+  th { border-bottom: 2px solid #1f4e79; }
+  .note { background: #fff4d6; padding: .7em 1em; margin: 1em 0; } .note p { margin: 0; }
+  nav ol { columns: 2; padding-left: 1.4em; } nav { margin: 1.5em 0; }
+  @media print { body { max-width: none; padding: 0; } .page { break-before: page; } h2.page, h3.page { margin-top: 0; } }
+</style>
+</head>
+<body>
+
+<h1>Guía de WinMessages</h1>
+<p class="lead">Qué es, para qué sirve y cómo usarlo, sin necesidad de saber de informática.</p>
+
+<p>Windows lleva un diario. En él apunta casi todo lo que pasa en el ordenador: cuándo se enciende, qué se instala, qué programa se cierra de golpe, qué aparato da problemas. El problema es que ese diario es largo, está repartido en varios sitios y se lee mal.</p>
+<p><strong>WinMessages junta ese diario en una sola lista, explica en español las anotaciones más habituales y añade varias herramientas para revisar el ordenador:</strong> internet, espacio en disco, temperaturas, actualizaciones y pantallazos azules.</p>
+<p>Es un programa para mirar. No repara nada por su cuenta y, salvo en los casos contados que se explican <a href="#seguro">más adelante</a>, tampoco cambia nada. Puedes abrir todas las pestañas sin miedo.</p>
+
+<nav aria-label="Contenido">
+<h3>Contenido</h3>
+<ol>
+  <li><a href="#abrir">Abrirlo por primera vez</a></li>
+  <li><a href="#buscar">¿Qué te pasa? Dónde mirar</a></li>
+  <li><a href="#comun">Lo que funciona igual en todas partes</a></li>
+  <li><a href="#eventos">Eventos: el diario</a></li>
+  <li><a href="#red">Red: internet y la wifi</a></li>
+  <li><a href="#componentes">Componentes: los aparatos</a></li>
+  <li><a href="#volcados">Volcados: los pantallazos azules</a></li>
+  <li><a href="#recursos">Recursos: por qué va lento</a></li>
+  <li><a href="#temperaturas">Temperaturas</a></li>
+  <li><a href="#disco">Disco: qué ocupa el espacio</a></li>
+  <li><a href="#actualizaciones">Actualizaciones</a></li>
+  <li><a href="#registros">Registros: qué pasó y a qué hora</a></li>
+  <li><a href="#antivirus">Antivirus: cuando bloquea algo por error</a></li>
+  <li><a href="#perfiles">Perfiles: rapidez o ahorro</a></li>
+  <li><a href="#cuotas">Cuotas: que un programa no lo acapare todo</a></li>
+  <li><a href="#procesos">Procesos: programas atascados o a medio irse</a></li>
+  <li><a href="#seguro">Qué puede cambiar y qué no</a></li>
+  <li><a href="#privacidad">Tu privacidad</a></li>
+  <li><a href="#preguntas">Preguntas frecuentes</a></li>
+  <li><a href="#palabras">Palabras que verás</a></li>
+  <li><a href="#proyecto">Sobre el proyecto</a></li>
+</ol>
+</nav>
+
+<h2 id="abrir" class="page">1. Abrirlo por primera vez</h2>
+<p>Necesitas un ordenador con Windows 10 u 11. No hay que instalar nada.</p>
+<p>Hay dos archivos ZIP. Casi todos los ordenadores necesitan el que acaba en <strong>64bits</strong>. El que acaba en <strong>32bits</strong> es para algunos ordenadores antiguos con Windows 10. Si no sabes cuál es el tuyo, abre <strong>Configuración</strong>, entra en <strong>Sistema</strong> y después en <strong>Acerca de</strong> (en Windows 11 se llama <strong>Información</strong>): lo pone en <strong>Tipo de sistema</strong>.</p>
+<ol>
+  <li>Haz clic derecho en el archivo ZIP que has recibido y elige <strong>Extraer todo</strong>. Elige una carpeta nueva, por ejemplo dentro de Documentos.</li>
+  <li>Entra en esa carpeta y haz doble clic en <strong>WinMessages.App.exe</strong>. El otro, <strong>winmessages.exe</strong>, es para personas técnicas: puedes ignorarlo.</li>
+  <li>Se abre la ventana, con lo que ha pasado en las últimas 24 horas.</li>
+</ol>
+<p>Si se abre en otro idioma, elige <strong>Español</strong> abajo a la derecha, en <strong>Idioma / Language</strong>.</p>
+<div class="note"><p><strong>Si Windows dice que «protegió su PC»:</strong> sale porque el programa no lleva una firma de pago que identifique a su autor. Si te fías de quien te lo ha dado, pulsa <strong>Más información</strong> y después <strong>Ejecutar de todas formas</strong>. Si no sabes de dónde viene, no lo abras. En algunos ordenadores, sobre todo de empresa, Windows puede bloquearlo sin dar esa opción.</p></div>
+<h3 class="page">¿Es el programa de verdad?</h3>
+<p>Alguien podría darte una copia cambiada. Cada copia lleva una firma que solo puede hacer su autor, y el programa sabe comprobarla.</p>
+<figure><img src="comprobar.png" alt="Ventana de comprobación de un ZIP: dice Auténtico y sin cambios y enseña cada archivo con la palabra Bien"></figure>
+<ol>
+  <li>Abre el WinMessages que ya tenías y pulsa <strong>Comprobar programa</strong>, abajo.</li>
+  <li>Pulsa <strong>Comprobar un ZIP</strong> y elige el que te han enviado.</li>
+  <li>Si pone <strong>Auténtico y sin cambios</strong>, puedes usarlo. Si pone <strong>No uses esta copia</strong>, bórrala.</li>
+</ol>
+<p>Hazlo antes de abrir la copia nueva: un programa falso podría decir que es bueno. Si es tu primera copia, no tienes con qué comparar: pídesela a alguien de quien te fíes.</p>
+
+<h2 id="buscar" class="page">2. ¿Qué te pasa? Dónde mirar</h2>
+<p>Si has llegado aquí con un problema concreto, empieza por esta tabla.</p>
+<table>
+  <thead><tr><th style="width:42%">Lo que notas</th><th>Dónde mirar</th></tr></thead>
+  <tbody>
+  <tr><td>El ordenador va lento</td><td><a href="#recursos">Recursos</a>: qué programa trabaja más o llena la memoria</td></tr>
+  <tr><td>Un programa lo frena todo, pero lo necesito abierto</td><td><a href="#cuotas">Cuotas</a>: ponle un tope</td></tr>
+  <tr><td>Un programa se ha quedado congelado</td><td><a href="#procesos">Procesos</a>: si no responde o está parado a propósito</td></tr>
+  <tr><td>A ratos va lento y no sé por qué</td><td><a href="#registros">Registros</a>: actívalo y mira después qué pasaba a esa hora</td></tr>
+  <tr><td>No me queda espacio</td><td><a href="#disco">Disco</a>: qué carpetas y archivos ocupan más</td></tr>
+  <tr><td>Se ha apagado o reiniciado solo</td><td><a href="#eventos">Eventos</a>, y después <a href="#volcados">Volcados</a></td></tr>
+  <tr><td>Ha salido una pantalla azul</td><td><a href="#volcados">Volcados</a></td></tr>
+  <tr><td>Un programa se cierra solo</td><td><a href="#eventos">Eventos</a> y <a href="#volcados">Volcados</a></td></tr>
+  <tr><td>Internet va lento</td><td><a href="#red">Red</a>, apartado Uso: qué programa lo está gastando</td></tr>
+  <tr><td>El juego online da tirones</td><td><a href="#red">Red</a>, apartado Latencia</td></tr>
+  <tr><td>¿Quién está conectado a mi wifi?</td><td><a href="#red">Red</a>, apartado Dispositivos</td></tr>
+  <tr><td>La cámara, el sonido u otro aparato no funciona</td><td><a href="#componentes">Componentes</a></td></tr>
+  <tr><td>El ordenador se calienta</td><td><a href="#temperaturas">Temperaturas</a>: gráfica y discos</td></tr>
+  <tr><td>Hace mucho ruido, o gasta mucho</td><td><a href="#perfiles">Perfiles</a>: cuánto corre y cuánto ahorra</td></tr>
+  <tr><td>El antivirus bloquea un programa del que me fío</td><td><a href="#antivirus">Antivirus</a></td></tr>
+  <tr><td>¿Instalo esta actualización?</td><td><a href="#actualizaciones">Actualizaciones</a></td></tr>
+  <tr><td>Empezó a fallar hace unos días y no sé por qué</td><td><a href="#actualizaciones">Actualizaciones</a>, lista de instaladas, y <a href="#eventos">Eventos</a> de esas fechas</td></tr>
+  </tbody>
+</table>
+
+<h2 id="comun" class="page">3. Lo que funciona igual en todas partes</h2>
+<ul>
+  <li><strong>Arriba están las pestañas.</strong> Cada una trata un tema. Algunas, como Red y Componentes, tienen otra fila de apartados debajo.</li>
+  <li><strong>Casi todo es una foto del momento.</strong> Para ver datos nuevos, pulsa el botón <strong>Actualizar</strong> de esa pestaña. Abajo pone a qué hora se hizo la foto.</li>
+  <li><strong>Elige una fila para saber más.</strong> En muchas listas, al hacer clic en una fila aparece debajo su explicación.</li>
+  <li><strong>El fondo amarillo es un aviso.</strong> Cuenta algo que conviene leer; no siempre es una avería.</li>
+  <li><strong>Copiar</strong> guarda lo que ves para pegarlo en un correo o un mensaje. Sirve para pedir ayuda a alguien que sepa más.</li>
+  <li><strong>Tema</strong>, abajo a la derecha, cambia entre fondo claro y oscuro.</li>
+  <li><strong>Idioma / Language</strong>, al lado, cambia los textos a inglés o a español. La ventana se vuelve a abrir en el mismo sitio.</li>
+</ul>
+
+<h2 id="eventos" class="page">4. Eventos: el diario</h2>
+<p class="goal">Para saber qué ha pasado en el ordenador y cuándo.</p>
+<figure><img src="ventana.png" alt="Pestaña Eventos: arriba los filtros, en el centro la lista de anotaciones y abajo la explicación de la elegida"><figcaption>Todas las imágenes de esta guía usan datos inventados.</figcaption></figure>
+<p>Cada línea es una anotación del diario, con lo más reciente arriba. La columna <strong>Severidad</strong> dice cuánto importa según Windows:</p>
+<table>
+  <thead><tr><th>Pone</th><th>Significa</th><th>Qué hacer</th></tr></thead>
+  <tbody>
+  <tr><td><strong>CRIT</strong></td><td>Algo grave, como un apagón</td><td>Léelo</td></tr>
+  <tr><td><strong>ERROR</strong></td><td>Algo ha fallado</td><td>Míralo si se repite o si notas un problema</td></tr>
+  <tr><td><strong>WARN</strong></td><td>Un aviso</td><td>Normalmente, nada</td></tr>
+  <tr><td><strong>INFO</strong>, <strong>DEBUG</strong></td><td>Anotaciones de rutina</td><td>Nada</td></tr>
+  </tbody>
+</table>
+<div class="note"><p><strong>Es normal que haya errores.</strong> Un ordenador que funciona perfectamente también los anota. Solo importan si coinciden con algo que has notado, o si el mismo se repite mucho.</p></div>
+<h3 class="page">Cómo buscar la causa de un problema</h3>
+<ol>
+  <li>En <strong>Rango</strong>, elige cuánto tiempo atrás quieres mirar. Si sabes el día, ponlo en <strong>Desde</strong> y <strong>Hasta</strong> con el botón del calendario.</li>
+  <li>En <strong>Severidad</strong>, deja marcados solo CRIT y ERROR.</li>
+  <li>Marca <strong>Agrupar repetidos</strong>, para ver cada cosa una sola vez con las veces que ha pasado.</li>
+  <li>Pulsa <strong>Actualizar</strong>. Hasta que no lo pulses, los cambios de fechas y severidad no se aplican.</li>
+  <li>Haz clic en una línea cercana a la hora del problema y abre <strong>Explicación</strong>, en la parte de abajo.</li>
+</ol>
+<p>El programa trae escrita la explicación de 51 anotaciones habituales: qué significan, si conviene preocuparse y qué comprobar.</p>
+<p>Para las demás, esa misma parte tiene un botón, <strong>Consultar en foros</strong>, y un enlace para buscarla en internet con tu navegador. Lo que salga no lo ha comprobado nadie y puede no servir para tu ordenador. No descargues «reparadores» ni sigas pasos que no entiendas.</p>
+<h3>Si hay algo que molesta</h3>
+<p>Haz clic derecho en una anotación que no te interese y elige <strong>Ocultar este evento</strong>; después, pulsa <strong>Actualizar</strong>. Solo deja de verse: sigue en el diario de Windows.</p>
+<h3>Para enviárselo a alguien</h3>
+<p><strong>Exportar</strong> guarda la lista en un archivo, que puede ser de texto o para abrir con Excel. Revísalo antes de enviarlo: puede llevar tu nombre de usuario y el de tus carpetas.</p>
+
+<h2 id="red" class="page">5. Red: internet y la wifi</h2>
+<p class="goal">Para saber qué pasa con la conexión y quién la usa.</p>
+<p>Tiene siete apartados. Los tres primeros que verás aquí son los que más se usan en casa.</p>
+
+<h3>Uso: qué programa está gastando internet</h3>
+<figure><img src="uso.png" alt="Apartado Uso: dos gráficas, de descarga y subida, y debajo la lista de programas con el porcentaje de cada uno"></figure>
+<p>La gráfica se mueve en directo. Debajo está la lista de programas, con el que más gasta arriba. En el ejemplo, uno está usando el 84 % de todo lo que mueve el ordenador: si internet va lento, ya sabes por qué.</p>
+<ul>
+  <li>Sin hacer nada, la lista tarda uno o dos minutos en salir y cambia una vez por minuto.</li>
+  <li>Para verla cambiar cada segundo, pulsa <strong>Ver procesos en directo</strong>. Windows te pedirá permiso.</li>
+  <li><strong>Últimas 24 horas</strong> y <strong>Últimos 7 días</strong> enseñan lo que ya se ha gastado.</li>
+  <li>Solo cuenta este ordenador: el móvil o la tele no aparecen, aunque estén usando la misma wifi.</li>
+</ul>
+
+<h3>Latencia: si los tirones de un juego son culpa de internet</h3>
+<figure><img src="latencia.png" alt="Apartado Latencia: un aviso con la conclusión, la gráfica con el tirón marcado en rojo y la lista de tirones"></figure>
+<ol>
+  <li>Pulsa <strong>Empezar</strong>.</li>
+  <li>Juega con normalidad. Puedes minimizar la ventana.</li>
+  <li>Cuando hayas notado los tirones, vuelve y pulsa <strong>Parar</strong>.</li>
+  <li>Lee el recuadro de arriba: dice en qué parte del camino parece estar el problema.</li>
+</ol>
+<table>
+  <thead><tr><th>Lo que falla</th><th>Lo que conviene mirar</th></tr></thead>
+  <tbody>
+  <tr><td>El router también</td><td>Tu wifi, el cable o el router. Prueba a acercarte o a conectar un cable</td></tr>
+  <tr><td>El router va bien, internet no</td><td>Tu compañía, o algo que está descargando a la vez</td></tr>
+  <tr><td>Solo el servidor del juego</td><td>No es de tu casa: probablemente toca esperar</td></tr>
+  <tr><td>Nada</td><td>La conexión no parece la causa. Mira <a href="#recursos">Recursos</a> y <a href="#temperaturas">Temperaturas</a></td></tr>
+  </tbody>
+</table>
+<p>Las medidas no se guardan. Si quieres conservarlas, pulsa <strong>Copiar</strong> antes de cerrar.</p>
+
+<h3>Dispositivos: quién está conectado a tu red</h3>
+<figure><img src="dispositivos.png" alt="Apartado Dispositivos: lista con el router, una impresora, este equipo, un aparato sin nombre, una tableta y un televisor"></figure>
+<p>Pulsa <strong>Buscar dispositivos</strong> y espera unos segundos. Salen los aparatos conectados, tanto por wifi como por cable.</p>
+<ul>
+  <li><strong>Un aparato sin nombre no es un intruso por fuerza.</strong> Muchos móviles no dicen cómo se llaman. Para salir de dudas, apaga el wifi de tus aparatos de uno en uno y vuelve a buscar: el que desaparezca de la lista es ese.</li>
+  <li><strong>Pueden faltar aparatos.</strong> Los que están dormidos no contestan. Si falta un móvil, enciende su pantalla y repite.</li>
+  <li><strong>Úsalo solo en tu red.</strong> En la de una empresa o un hotel puede hacer saltar una alarma.</li>
+</ul>
+
+<h3>Los otros cuatro apartados</h3>
+<p>Son más técnicos. Te los puede pedir quien te esté ayudando:</p>
+<ul>
+  <li><strong>Estado:</strong> los datos de tu conexión, con un aviso si alguno no es normal.</li>
+  <li><strong>Conexiones:</strong> qué programas están conectados a internet o esperando que alguien se conecte.</li>
+  <li><strong>Pruebas:</strong> comprueba si se llega hasta otro ordenador o una página, y hasta dónde llega si falla.</li>
+  <li><strong>Cortafuegos:</strong> el cortafuegos es el portero de tu ordenador, que decide quién puede entrar desde la red. Aquí se le pueden dar instrucciones o apagarlo. Si no sabes para qué lo necesitas, no lo toques, y nunca lo dejes apagado.</li>
+</ul>
+
+<h2 id="componentes" class="page">6. Componentes: los aparatos</h2>
+<p class="goal">Para saber si Windows tiene problemas con alguna pieza o accesorio.</p>
+<figure><img src="componentes.png" alt="Pestaña Componentes con tres aparatos: una gráfica con un fallo, una cámara que pide reiniciar y un adaptador desactivado"></figure>
+<p>En <strong>Problemas</strong> solo salen los aparatos que no van bien ahora mismo, cada uno con lo que le pasa y qué probar. <strong>Si no sale ninguno, buena señal:</strong> Windows no ve ningún problema. «No es una avería» quiere decir que alguien lo desactivó a propósito.</p>
+<p>Un aparato que falla solo a ratos puede no salir aquí. En ese caso, busca en <a href="#eventos">Eventos</a> a la hora en que falló.</p>
+<h3>Controladores</h3>
+<p>Un controlador es el pequeño programa que permite a Windows manejar una pieza, como la tarjeta gráfica o el sonido. En este apartado se ve si Windows ofrece uno más nuevo, y hay botones para ir a la página oficial del fabricante. WinMessages no descarga ni instala ninguno.</p>
+<p>Si todo funciona bien, no hace falta actualizarlos. Y descárgalos solo de la página del fabricante, nunca de programas que prometen «actualizar todos tus controladores».</p>
+
+<h2 id="volcados" class="page">7. Volcados: los pantallazos azules</h2>
+<p class="goal">Para entender por qué salió una pantalla azul o se cerró un programa.</p>
+<p>Cuando Windows falla del todo, suele guardar un archivo con lo que estaba pasando en ese instante, como la caja negra de un avión. Ese archivo se llama volcado. Esta pestaña los reúne y los explica.</p>
+<figure><img src="volcados.png" alt="Pestaña Volcados: la lista de fallos con su fecha y, debajo, el resumen del elegido con qué significa y qué mirar"></figure>
+<ol>
+  <li>Busca en la lista el fallo por su fecha y haz clic en él.</li>
+  <li>En <strong>Resumen</strong>, lee las líneas <strong>Qué significa</strong> y <strong>Qué mirar</strong>. El resto es para técnicos.</li>
+  <li>Si pides ayuda, pulsa <strong>Copiar resumen</strong> y pégalo en el mensaje.</li>
+</ol>
+<ul>
+  <li>Fíjate en si varios fallos señalan a lo mismo: uno suelto dice poco, tres iguales dicen mucho.</li>
+  <li>El nombre que aparece es una pista, no un culpable demostrado.</li>
+  <li>Si sale el botón <strong>Abrir como administrador</strong>, es que hay volcados que Windows solo enseña con ese permiso.</li>
+  <li>No envíes el archivo <strong>.dmp</strong> a cualquiera: puede contener cosas personales. El resumen es suficiente casi siempre.</li>
+</ul>
+
+<h2 id="recursos" class="page">8. Recursos: por qué va lento</h2>
+<p class="goal">Para saber qué programa hace trabajar más al ordenador.</p>
+<figure><img src="recursos-ahora.png" alt="Pestaña Recursos: barras del procesador, barras de la memoria y, abajo, la lista de programas"></figure>
+<p>Piensa en una cocina. El <strong>procesador</strong> son los cocineros: hacen el trabajo. La <strong>memoria RAM</strong> es la encimera: lo que se está usando tiene que caber en ella. Cuando no cabe, hay que ir y venir a la despensa, que es el disco, y todo se vuelve lento.</p>
+<p><strong>Empieza por la lista de abajo:</strong> son los programas que más gastan. Si el ordenador va lento y uno destaca mucho, probablemente sea ese. Guarda tu trabajo y ciérralo desde el propio programa. Si no conoces el nombre, no lo cierres: puede ser una parte de Windows.</p>
+<h3 class="page">Cómo leer las barras</h3>
+<table>
+  <thead><tr><th>Barra</th><th>Qué dice</th><th>¿Es malo que esté llena?</th></tr></thead>
+  <tbody>
+  <tr><td>Procesador</td><td>Cuánto trabaja cada cocinero</td><td>No, si es un rato. Sí, si sigue así sin que estés haciendo nada</td></tr>
+  <tr><td>Memoria en uso</td><td>Cuánta encimera está ocupada</td><td>Si pasa mucho tiempo casi al 100 %, sí: falta memoria</td></tr>
+  <tr><td>Caché</td><td>Cosas que Windows deja a mano por si acaso</td><td>No, es bueno. Se vacía sola cuando hace falta</td></tr>
+  <tr><td>Paginado en disco</td><td>Lo que se ha llevado a la despensa por falta de sitio</td><td>No por sí solo</td></tr>
+  <tr><td>Leen ahora del disco…</td><td>Quién está yendo a la despensa ahora mismo</td><td>Unos segundos, no. Si sigue y la memoria está casi llena, eso es lo que te frena</td></tr>
+  </tbody>
+</table>
+<h3>Ver los últimos días</h3>
+<p>Windows no guarda este historial. Si lo quieres, pulsa <strong>Activar registro</strong>: se irá anotando qué programas gastaban más y las temperaturas. La gráfica empieza vacía y se va llenando. Cuando notes que el ordenador va lento, podrás volver después y ver quién era.</p>
+<p>Las anotaciones se quedan en tu ordenador, ocupan muy poco y las de hace más de una semana se borran. Se para con <strong>Desactivar registro</strong> y se eliminan con <strong>Borrar historial</strong>. El mismo botón activa también los <a href="#registros">Registros</a>, con mucho más detalle.</p>
+
+<h2 id="temperaturas" class="page">9. Temperaturas</h2>
+<p class="goal">Para saber si la tarjeta gráfica o los discos se calientan demasiado.</p>
+<figure><img src="temperaturas.png" alt="Pestaña Temperaturas: tabla con la gráfica y dos discos, y debajo la gráfica de la semana"></figure>
+<p>Mira solo la columna <strong>Estado</strong>. Compara cada pieza con el límite que da su propio fabricante:</p>
+<ul>
+  <li><strong>Por debajo de su límite:</strong> todo bien.</li>
+  <li><strong>Cerca de su límite</strong> o <strong>Ha llegado a su límite:</strong> comprueba que las rejillas no estén tapadas ni con polvo, y que el portátil no esté sobre una cama o un cojín.</li>
+</ul>
+<p>Es normal que suba al jugar o al copiar archivos grandes, y que baje después. Si no aparece la columna rellena, es que el fabricante no da ese límite.</p>
+<p><strong>No sale la temperatura del procesador.</strong> Windows no la da sin instalar algo más, y este programa no instala nada.</p>
+
+<h2 id="disco" class="page">10. Disco: qué ocupa el espacio</h2>
+<p class="goal">Para recuperar sitio cuando el disco está lleno.</p>
+<figure><img src="disco.png" alt="Pestaña Disco: un mapa con un rectángulo por carpeta, más grande cuanto más ocupa, y debajo la misma información en una lista"></figure>
+<ol>
+  <li>Arriba a la izquierda, elige el disco. Normalmente es <strong>C:</strong>.</li>
+  <li>Pulsa <strong>Analizar</strong> y espera unos segundos.</li>
+  <li>Mira el dibujo: cada rectángulo es una carpeta, y cuanto más grande, más ocupa. Con doble clic entras en ella y con <strong>Subir</strong> vuelves atrás.</li>
+  <li>Para ir directo al grano, pulsa <strong>Archivos más grandes</strong>.</li>
+</ol>
+<h3>Si quieres borrar una carpeta</h3>
+<ul>
+  <li>Antes, pulsa <strong>Abrir en el Explorador</strong> y comprueba qué hay dentro.</li>
+  <li><strong>Mover a la Papelera</strong> es la opción recomendable: si te equivocas, la recuperas. El sitio queda libre cuando vacías la Papelera.</li>
+  <li><strong>Borrar definitivamente</strong> no tiene vuelta atrás.</li>
+</ul>
+<p>Los dos preguntan antes, y no dejan borrar las carpetas de Windows, las de los programas instalados ni las principales de tu usuario, como Documentos. Para quitar un programa o un juego, desinstálalo desde Windows en vez de borrar su carpeta.</p>
+<div class="note"><p><strong>El programa protege Windows, pero no sabe qué es importante para ti.</strong> Si no reconoces una carpeta, no la borres.</p></div>
+
+<h2 id="actualizaciones" class="page">11. Actualizaciones</h2>
+<p class="goal">Para saber qué le falta a Windows y si conviene instalarlo ya.</p>
+<figure><img src="actualizaciones.png" alt="Pestaña Actualizaciones: arriba las pendientes, con la columna Es estable, y debajo las ya instaladas"></figure>
+<p>En la lista de arriba están las pendientes. La columna <strong>¿Es estable?</strong> te orienta:</p>
+<table>
+  <thead><tr><th>Pone</th><th>Qué hacer</th></tr></thead>
+  <tbody>
+  <tr><td><strong>Versión final</strong></td><td>Instálala. Si el tipo es «De seguridad», mejor no retrasarla</td></tr>
+  <tr><td><strong>Mejor esperar</strong></td><td>Es opcional o un adelanto. Puedes dejarla pasar: lo importante suele llegar a todo el mundo más tarde</td></tr>
+  <tr><td><strong>No: es de prueba</strong></td><td>No la instales, salvo que participes en las pruebas de Microsoft</td></tr>
+  </tbody>
+</table>
+<p>«Versión final» quiere decir que Microsoft la ha publicado para todos, no que sea imposible que falle. Los problemas que Microsoft reconoce están en <strong>Problemas conocidos de Windows</strong>.</p>
+<p>WinMessages no instala nada. Para hacerlo, pulsa <strong>Abrir Windows Update</strong>.</p>
+<p>En la lista de abajo están las ya instaladas, con su fecha. Es útil si algo empezó a fallar: mira si ese día se instaló una.</p>
+
+<h2 id="registros" class="page">12. Registros: qué pasó y a qué hora</h2>
+<p class="goal">Para averiguar por qué el ordenador fue lento hace un rato, o ayer.</p>
+<figure><img src="registros.png" alt="Pestaña Registros: gráficas de un día entero con el procesador, la memoria, el disco y la red, y debajo la lista de programas"></figure>
+<p>Es como una cámara que graba el trabajo del ordenador: una foto por segundo. No graba lo que haces ni lo que escribes, solo cuánto trabaja cada pieza y qué programas están en marcha.</p>
+<ol>
+  <li>En <strong>Registro y carpeta</strong>, pulsa <strong>Activar registro</strong>.</li>
+  <li>Usa el ordenador como siempre. Puedes cerrar WinMessages: sigue grabando sin que se vea.</li>
+  <li>Cuando notes algo raro, apunta la hora.</li>
+  <li>Vuelve a <strong>Resumen</strong> y pulsa <strong>Actualizar registro</strong>. Arrastra con el ratón sobre esa hora para verla de cerca, o usa <strong>Acercar</strong> y las flechas.</li>
+  <li>Mira la lista de abajo: son los programas de ese rato, con los que más trabajaban arriba. Si pulsas en un punto de la gráfica, verás solo ese segundo.</li>
+  <li>¿Quieres ver una pieza con más detalle? Tiene su propia pestaña al lado de <strong>Resumen</strong>: el procesador, la memoria, el disco, la red… Se conserva la hora que estabas mirando.</li>
+</ol>
+<p>Si una gráfica llega arriba justo en el momento del problema, ahí tienes una pista: el procesador, la memoria o el disco. Un pico suelto es normal.</p>
+<h3 class="page">Dónde se guarda</h3>
+<p>En tu ordenador, un archivo por día. Ocupan muy poco, como un par de fotos cada uno, y los de hace más de 30 días se borran solos. Si tienes otro disco o un NAS, que es un disco conectado a tu red, puedes pedir que se copien también allí. Pulsa <strong>Probar carpeta</strong> y el programa te dirá si funciona y, si no, qué paso falla. Si hace falta una contraseña, la pide Windows, no WinMessages.</p>
+<div class="note"><p><strong>¿Vas a cambiar WinMessages por una versión nueva?</strong> Pulsa antes <strong>Desactivar registro</strong>. Mientras graba está en marcha, y Windows no deja sustituirlo.</p></div>
+
+<h2 id="antivirus" class="page">13. Antivirus: cuando bloquea algo por error</h2>
+<p class="goal">Para que el antivirus de Windows deje en paz un programa del que te fías.</p>
+<figure><img src="antivirus.png" alt="Pestaña Antivirus: arriba, el campo para elegir una carpeta o un archivo; debajo, la lista de excepciones con lo que conviene saber de cada una"></figure>
+<p>Windows trae su propio antivirus, Microsoft Defender. A veces se equivoca y bloquea un programa bueno. Una <strong>excepción</strong> es decirle: «esto no lo mires». Si usas otro antivirus, esta pestaña no sirve y te lo dirá.</p>
+<div class="note"><p><strong>Piénsalo antes.</strong> Si un virus entra en una carpeta con excepción, el antivirus no lo verá. Hazlo solo si sabes de dónde viene el programa. Si lo has descargado de una web que no conoces, o la propia web te pide apagar el antivirus, no lo hagas.</p></div>
+<h3>Añadir una excepción</h3>
+<ol>
+  <li>Pulsa <strong>Elegir archivo</strong> y busca el programa. Si no basta, usa <strong>Elegir carpeta</strong> y elige solo la de ese programa.</li>
+  <li>Pulsa <strong>Añadir excepción</strong>. Windows te pedirá permiso.</li>
+  <li>Sale una pregunta con el nombre completo de lo elegido. Léelo y, si es lo que querías, contesta <strong>Sí</strong>.</li>
+</ol>
+<p>El programa no deja elegir un disco entero, las descargas ni las carpetas de Windows, porque sería demasiado peligroso.</p>
+<h3>Revisar las que hay</h3>
+<p>Pulsa <strong>Ver excepciones</strong> y acepta el permiso. Si alguna no te suena, pregunta a quien te ayude con el ordenador: algunos virus se añaden ellos mismos. Para borrar una, elígela y pulsa <strong>Quitar excepción</strong>. El antivirus volverá a mirar ahí.</p>
+
+<h2 id="perfiles" class="page">14. Perfiles: rapidez o ahorro</h2>
+<p class="goal">Para que el ordenador vaya más rápido, haga menos ruido o gaste menos, según lo que necesites.</p>
+<figure><img src="perfiles.png" alt="Pestaña Perfiles: una tabla con un ajuste por fila y un plan de energía por columna, y debajo la explicación del ajuste elegido"></figure>
+<p>Windows guarda varios <strong>planes de energía</strong>. Cada uno es una lista de decisiones: cuánto puede bajar el ritmo el procesador cuando no hay trabajo, cuándo se apaga la pantalla, cuándo se duerme el ordenador. Solo hay uno en uso cada vez, el <strong>activo</strong>.</p>
+<h3>Tus planes</h3>
+<p>Cada columna es un plan y la primera es el que estás usando. En <strong>negrita</strong> está lo que cambia en los demás. Haz clic en una fila y debajo pone qué hace ese ajuste.</p>
+<h3>Aplicar un perfil</h3>
+<figure><img src="perfiles-aplicar.png" alt="Aplicar un perfil: los tres perfiles arriba, la tabla con cada ajuste ahora y con el perfil, y los botones para aplicarlo y deshacerlo"></figure>
+<ol>
+  <li>Elige <strong>Silencioso</strong>, <strong>Equilibrado</strong> o <strong>Juego</strong>. La tabla enseña cómo está ahora tu ordenador, cómo quedaría y qué supone cada cambio.</li>
+  <li>Pulsa <strong>Aplicar perfil</strong>. Sale una pregunta con la lista de cambios: léela y contesta <strong>Sí</strong>.</li>
+  <li>Si no te convence, pulsa <strong>Volver al plan anterior</strong> y todo queda como antes.</li>
+</ol>
+<p>El programa no toca tus planes: crea uno aparte y lo pone en marcha. Si algún día borras WinMessages, pulsa antes <strong>Quitar el plan de WinMessages</strong>.</p>
+<div class="note"><p><strong>No esperes milagros.</strong> Ir más rápido casi siempre significa más calor y más ruido, y un juego no tiene por qué ir mejor. En un portátil, los perfiles solo cuentan con el cargador puesto.</p></div>
+<h3>Tarjeta de red</h3>
+<p>La <strong>tarjeta de red</strong> es la pieza que conecta el ordenador a internet, por cable o por wifi. Para gastar menos, a veces reduce su actividad o se duerme un momento. Casi siempre va bien así. Si la conexión se te corta a ratos, puedes probar a quitarle un ahorro.</p>
+<figure><img src="tarjeta-de-red.png" alt="Tarjeta de red: una tabla con cada ahorro, cómo está ahora, cómo venía de fábrica y cómo estaba antes del cambio, y debajo los botones"></figure>
+<ol>
+  <li>Elige tu tarjeta arriba y haz clic en un ahorro. Debajo pone qué hace.</li>
+  <li>Termina las descargas, las llamadas y las partidas: la conexión puede cortarse unos segundos.</li>
+  <li>Pulsa <strong>Desactivar ahorro</strong> o <strong>Activar ahorro</strong>, contesta <strong>Sí</strong> y acepta el permiso de Windows.</li>
+  <li>Si no notas mejora, pulsa <strong>Volver al valor anterior</strong>.</li>
+</ol>
+<p>Cambia solo uno cada vez. Así sabrás cuál era.</p>
+
+<h2 id="cuotas" class="page">15. Cuotas: que un programa no lo acapare todo</h2>
+<p class="goal">Para poner un tope a un programa que frena el ordenador, sin cerrarlo.</p>
+<figure><img src="cuotas.png" alt="Pestaña Cuotas: la lista de programas abiertos con su cuota y lo que usan ahora, y debajo los dos topes y los botones"></figure>
+<p>A veces un programa hace un trabajo largo, como convertir un vídeo o guardar una copia, y todo lo demás va a tirones. Con una <strong>cuota</strong> le dices cuánto puede usar como mucho. Tardará más en acabar, pero podrás seguir con lo tuyo.</p>
+<h3>Poner una cuota</h3>
+<ol>
+  <li>Elige el programa en la lista. La columna <strong>CPU ahora</strong> enseña cuánto trabajo da al procesador en este momento.</li>
+  <li>En <strong>Procesador</strong>, escribe un número, por ejemplo 25: no pasará de una cuarta parte del ordenador.</li>
+  <li>Pulsa <strong>Poner cuota</strong>, lee la pregunta y contesta <strong>Sí</strong>.</li>
+</ol>
+<p>Para deshacerlo, pulsa <strong>Quitar cuota</strong>. Al cerrar WinMessages se quitan todas; si solo lo minimizas, siguen puestas.</p>
+<p><strong>Para que se pongan solas</strong> cada vez que abras el programa, pulsa <strong>Guardar cuotas</strong>. WinMessages seguirá en marcha sin que lo veas, también después de apagar y encender. Se quita con <strong>Dejar de guardar cuotas</strong>.</p>
+<div class="note"><p><strong>Cuidado con el tope de memoria.</strong> Un programa que se queda sin memoria puede cerrarse y perder lo que no hayas guardado. Deja ese campo vacío si no lo tienes claro. Y no pongas cuotas a juegos en línea con sistema antitrampas: podría pensar que haces trampas.</p></div>
+<p>No están en la lista los programas de Windows, los antivirus ni los que se abrieron como administrador. Tampoco se puede limitar lo que un programa descarga de internet.</p>
+
+<h2 id="procesos" class="page">16. Procesos: programas atascados o a medio irse</h2>
+<p class="goal">Para saber si un programa está bloqueado, o si otro va dejando restos al cerrarse.</p>
+<figure><img src="procesos.png" alt="Pestaña Procesos: arriba, los procesos terminados que siguen ahí; en medio, los programas parados o sin responder; debajo, la explicación de la fila elegida"></figure>
+<p>Cuando un programa se cierra, Windows lo borra de su lista. A veces otro programa todavía «lo tiene cogido de la mano», y queda una ficha vacía: ya no trabaja ni gasta procesador. En otros ordenadores a esto se le llama <strong>proceso zombi</strong>.</p>
+<h3>Terminados que siguen ahí</h3>
+<p>Que haya unas decenas es normal: no tienes que hacer nada. Si un número sale en color, un programa los está acumulando por error. Mira <strong>Quién los retiene</strong>: al cerrar ese programa desaparecen todos de golpe. Si pone «no se puede saber», casi siempre es una parte de Windows, y se van al reiniciar.</p>
+<h3>Parados o sin responder</h3>
+<ul>
+  <li><strong>No responde:</strong> puede estar ocupado. Espera un minuto y pulsa <strong>Actualizar lista</strong>. Si sigue igual, está bloqueado.</li>
+  <li><strong>Suspendido:</strong> está en pausa. En las aplicaciones de la Tienda de Windows es normal.</li>
+  <li><strong>A medio cerrar:</strong> ha terminado, pero Windows no lo ha soltado. Si no se va solo, reinicia cuando puedas.</li>
+</ul>
+<div class="note"><p><strong>Aquí no se cierra nada.</strong> Esta pestaña solo mira. Para cerrar un programa bloqueado, usa el Administrador de tareas de Windows, y recuerda que perderás lo que no hayas guardado en él.</p></div>
+
+<h2 id="seguro" class="page">17. Qué puede cambiar y qué no</h2>
+<p>Mirar no cambia nada. Estas son las únicas cosas que el programa puede hacer en tu ordenador, y todas empiezan porque tú pulsas un botón:</p>
+<table>
+  <thead><tr><th>Qué</th><th>Dónde</th><th>Cómo se deshace</th></tr></thead>
+  <tbody>
+  <tr><td>Borrar una carpeta, tras preguntarte</td><td>Disco</td><td>Desde la Papelera. Si fue definitivo, no se puede</td></tr>
+  <tr><td>Bloquear o permitir conexiones, o apagar el cortafuegos, tras preguntarte</td><td>Red, Cortafuegos</td><td>En el mismo sitio</td></tr>
+  <tr><td>Añadir o quitar excepciones del antivirus, tras preguntarte</td><td>Antivirus</td><td>En el mismo sitio</td></tr>
+  <tr><td>Crear un plan de energía y ponerlo en marcha, tras preguntarte</td><td>Perfiles</td><td>Con <strong>Volver al plan anterior</strong> y <strong>Quitar el plan de WinMessages</strong></td></tr>
+  <tr><td>Activar o desactivar un ahorro de la tarjeta de red, tras preguntarte</td><td>Perfiles, Tarjeta de red</td><td>Con <strong>Volver al valor anterior</strong></td></tr>
+  <tr><td>Poner un tope a un programa abierto, tras preguntarte</td><td>Cuotas</td><td>Con <strong>Quitar cuota</strong>, o al cerrar la ventana. Si las guardaste, con <strong>Dejar de guardar cuotas</strong></td></tr>
+  <tr><td>Anotar el consumo, los programas y las temperaturas, tras preguntarte</td><td>Registros, Recursos y Temperaturas</td><td>Con <strong>Desactivar registro</strong></td></tr>
+  <tr><td>Guardar una lista en un archivo</td><td>Eventos, Exportar</td><td>Borrando ese archivo</td></tr>
+  </tbody>
+</table>
+<p>El programa nunca modifica ni borra el diario de Windows. Cada versión deja unos 8 MB de archivos temporales, muy poco; el archivo LEEME explica cómo borrarlos.</p>
+<h3>Cuando Windows pide permiso</h3>
+<p>A veces Windows pregunta si dejas que la aplicación haga cambios, aunque solo vaya a leer. Solo debe salir <strong>justo después de pulsar</strong> uno de estos botones:</p>
+<ul>
+  <li><strong>Ver procesos en directo</strong>, en Red. Solo mira.</li>
+  <li><strong>Ver quién ocupa la caché</strong>, en Recursos. Solo mira. La versión de 32 bits no puede hacerlo.</li>
+  <li><strong>Activar ahorro</strong>, <strong>Desactivar ahorro</strong> y <strong>Volver al valor anterior</strong>, en Perfiles, Tarjeta de red.</li>
+  <li><strong>Abrir como administrador</strong>, en Eventos y Volcados, para leer lo que está protegido.</li>
+  <li>Los cambios del cortafuegos.</li>
+  <li><strong>Ver excepciones</strong>, <strong>Añadir excepción</strong> y <strong>Quitar excepción</strong>, en Antivirus.</li>
+</ul>
+<p>Si sale en otro momento, contesta que no. Decir que no nunca estropea nada.</p>
+
+<h2 id="privacidad" class="page">18. Tu privacidad</h2>
+<p>El programa no tiene cuentas, publicidad ni estadísticas de uso, y no envía a nadie lo que ve en tu ordenador. Solo sale a la red en estos casos:</p>
+<ul>
+  <li><strong>Al buscar una explicación.</strong> Solo si pulsas <strong>Consultar en foros</strong>: pregunta en dos webs de informática y muestra la respuesta como texto. Envía el nombre técnico y el número de la anotación, nunca su texto. Esas webs ven también tu dirección de internet, como cualquier página que visitas.</li>
+  <li><strong>Al probar la conexión.</strong> En Pruebas, Latencia y Dispositivos envía mensajes sin datos tuyos, solo cuando pulsas el botón. Latencia pregunta a tu router y a un servidor público de internet, el 1.1.1.1 de la empresa Cloudflare.</li>
+  <li><strong>Al copiar los registros a otro equipo.</strong> Solo si eliges tú una carpeta de tu red. Llevan el nombre del ordenador y los de tus programas.</li>
+  <li><strong>Al abrir una página.</strong> Algunos botones abren en tu navegador webs de Microsoft, de Google o de los fabricantes.</li>
+</ul>
+<p>Lo que sí debes cuidar es lo que compartes tú. Lo que copies o exportes puede llevar tu nombre de usuario, tus carpetas o los datos de tu red. Léelo antes de publicarlo en un foro.</p>
+
+<h2 id="preguntas">19. Preguntas frecuentes</h2>
+<h3>Veo muchos errores en rojo. ¿Mi ordenador está roto?</h3>
+<p>Casi seguro que no. Si no notas nada raro, puedes ignorarlos.</p>
+<h3>¿Puede arreglar el problema?</h3>
+<p>No. Te dice qué ha pasado y qué comprobar, para que decidas tú o para que se lo cuentes a quien te ayude.</p>
+<h3>¿Es un antivirus?</h3>
+<p>No. No busca virus ni protege de ellos. La pestaña <a href="#antivirus">Antivirus</a> solo cambia qué deja de mirar el que trae Windows.</p>
+<h3>¿Hace más lento el ordenador?</h3>
+<p>Solo trabaja mientras está abierto, y muy poco. Si activas el registro, sigue en marcha sin que lo veas y gasta poco: menos de una centésima parte de un ordenador actual. Si aun así quieres que gaste menos, elige una muestra cada minuto.</p>
+<h3>¿Puedo ver con él otro ordenador?</h3>
+<p>En directo, no: solo ve el ordenador donde lo abres. Para mirar otro, copia allí el ZIP. Si te mandan un archivo de Registros de otro ordenador, sí puedes verlo con <strong>Abrir archivo</strong>.</p>
+<h3>La ventana no enseña nada</h3>
+<p>En el centro pone el motivo. Lo más habitual es que los filtros sean muy estrictos: elige un rango más largo o marca más severidades, y pulsa <strong>Actualizar</strong>.</p>
+<h3>He pedido ayuda. ¿Qué le mando a esa persona?</h3>
+<p>La hora aproximada del problema y lo que notaste; después, el texto que da el botón <strong>Copiar</strong> de la pestaña que corresponda. Si fue una pantalla azul, el de <strong>Copiar resumen</strong>, en Volcados.</p>
+<h3>¿Cómo lo quito?</h3>
+<p>Si guardaste cuotas, pulsa antes <strong>Dejar de guardar cuotas</strong>, en Cuotas. Si activaste el registro, pulsa <strong>Desactivar registro</strong> y <strong>Borrar historial</strong>, en Recursos, y <strong>Borrar registros</strong>, en Registros. Después cierra el programa y borra su carpeta. Las reglas que hayas creado en Cortafuegos y las excepciones de Antivirus siguen activas: bórralas también antes, si ya no las quieres.</p>
+
+<h2 id="palabras">20. Palabras que verás</h2>
+<table>
+  <tbody>
+  <tr><td><strong>Administrador</strong></td><td>Permiso especial para ver o cambiar partes protegidas de Windows</td></tr>
+  <tr><td><strong>Canal</strong></td><td>Cada uno de los cuadernos en los que Windows reparte su diario</td></tr>
+  <tr><td><strong>Controlador</strong></td><td>Programa pequeño que permite a Windows manejar una pieza</td></tr>
+  <tr><td><strong>Cortafuegos</strong></td><td>El portero que decide quién puede entrar desde la red</td></tr>
+  <tr><td><strong>Cuota</strong></td><td>Lo máximo que dejas usar a un programa</td></tr>
+  <tr><td><strong>Evento</strong></td><td>Una anotación del diario de Windows</td></tr>
+  <tr><td><strong>Excepción</strong></td><td>Algo que el antivirus deja de mirar porque tú se lo has dicho</td></tr>
+  <tr><td><strong>ID</strong></td><td>Número que identifica cada clase de anotación</td></tr>
+  <tr><td><strong>IP</strong></td><td>La dirección de un aparato dentro de una red</td></tr>
+  <tr><td><strong>KB</strong> y un número</td><td>El nombre de una actualización de Windows</td></tr>
+  <tr><td><strong>MAC</strong></td><td>La matrícula de un aparato en la red. Muchos móviles se inventan una por seguridad</td></tr>
+  <tr><td><strong>Ping</strong></td><td>Preguntar a otro aparato «¿estás ahí?» y medir cuánto tarda en contestar</td></tr>
+  <tr><td><strong>Proceso</strong></td><td>Un programa en marcha. Algunos programas usan varios</td></tr>
+  <tr><td><strong>Proveedor</strong></td><td>Quién ha escrito la anotación: una parte de Windows o un programa</td></tr>
+  <tr><td><strong>Puerto</strong></td><td>Una de las puertas numeradas por las que un programa se comunica con la red</td></tr>
+  <tr><td><strong>Router</strong></td><td>El aparato de tu compañía que da internet a la casa</td></tr>
+  <tr><td><strong>Volcado</strong></td><td>La «caja negra» que guarda Windows cuando algo falla</td></tr>
+  </tbody>
+</table>
+
+<h2 id="proyecto">21. Sobre el proyecto</h2>
+<p>WinMessages nació para responder a una pregunta sencilla, «¿qué ha pasado en mi ordenador?», sin pelearse con el Visor de eventos, la herramienta que trae Windows. Con el tiempo se le añadieron las demás pestañas, para no necesitar un programa distinto en cada caso.</p>
+<h3>Las ideas que lo guían</h3>
+<ul>
+  <li><strong>Mirar antes que tocar.</strong> Los pocos cambios que puede hacer los decides tú.</li>
+  <li><strong>Nada que instalar.</strong> Es un archivo que se abre y, si no te convence, se borra.</li>
+  <li><strong>Lo tuyo se queda contigo.</strong> No hay cuentas ni se recogen datos.</li>
+  <li><strong>Decir lo que no sabe.</strong> Si Windows no da un dato, o no es fiable, el programa lo dice en vez de inventarlo.</li>
+</ul>
+<h3>Qué hay en el paquete</h3>
+<table>
+  <tbody>
+  <tr><td><strong>WinMessages.App.exe</strong></td><td>La ventana que explica esta guía</td></tr>
+  <tr><td><strong>winmessages.exe</strong></td><td>La versión para escribir órdenes, solo con los eventos</td></tr>
+  <tr><td><strong>FIRMA.txt</strong></td><td>La firma del autor. No lo borres: sirve para comprobar el programa</td></tr>
+  <tr><td><strong>LEEME.txt</strong> y <strong>README.txt</strong></td><td>Las instrucciones mínimas, en español y en inglés</td></tr>
+  <tr><td><strong>Guia-WinMessages.pdf</strong> y <strong>Guide-WinMessages.pdf</strong></td><td>Esta guía, en español y en inglés</td></tr>
+  <tr><td><strong>idiomas</strong></td><td>Carpeta para añadir otros idiomas. Puedes ignorarla</td></tr>
+  <tr><td><strong>perfiles</strong></td><td>Carpeta para crear tus perfiles de energía. Puedes ignorarla</td></tr>
+  </tbody>
+</table>
+<h3>Lo que no hace</h3>
+<p>No repara, no limpia, no acelera el ordenador, no avisa por su cuenta y no ve otros ordenadores.</p>
+<p>Esta guía corresponde a la versión 3.42.0, de diciembre de 2026.</p>
+
+</body>
+</html>

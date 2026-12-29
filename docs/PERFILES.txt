@@ -1,0 +1,97 @@
+CREAR TUS PERFILES DE ENERGÍA                       (in English, further down)
+
+Un perfil es un archivo de texto con los ajustes de energía que quieres. No
+hace falta saber programar.
+
+  1. Abre el Bloc de notas y copia el ejemplo de abajo.
+  2. Cambia el nombre y los valores. Borra las líneas que no te interesen: lo
+     que no pongas se queda como en tu plan de Windows.
+  3. Guárdalo en esta misma carpeta con un nombre acabado en .conf, como
+     lectura.conf. En "Tipo", elige "Todos los archivos".
+  4. En WinMessages, abre Perfiles, Aplicar un perfil, y pulsa Actualizar. Tu
+     perfil sale detrás de los demás.
+
+EJEMPLO
+
+  [perfil]
+  nombre = Lectura
+  descripcion = Silencio para leer por la noche
+
+  [procesador]
+  minimo = 5
+  maximo = 70
+  preferencia = 80
+
+  [pantalla]
+  apagar = 5 min
+
+QUÉ SE PUEDE PONER
+  [perfil]       nombre        Obligatorio, hasta 40 letras
+                 descripcion   Hasta 200 letras
+  [procesador]   minimo        De 0 a 100, en % de su velocidad
+                 maximo        De 50 a 100
+                 preferencia   0 es rapidez y 100, ahorro
+  [disco]        apagar        nunca, o de 1 min a 24 h
+  [pci]          ahorro        ninguno, moderado o maximo
+  [usb]          ahorro        si o no
+  [wifi]         ahorro        ninguno, bajo, medio o maximo
+  [pantalla]     apagar        nunca, o de 1 min a 24 h
+  [equipo]       suspender     nunca, o de 5 min a 24 h
+
+CONVIENE SABER
+  - Los tiempos llevan su unidad: 90 s, 10 min o 2 h.
+  - Las líneas que empiezan por # son notas y no cuentan.
+  - Si hay un error, el archivo no se usa y la pestaña dice en qué línea está.
+  - Guardar el archivo no cambia nada. Los cambios se hacen al pulsar Aplicar
+    perfil y decir que sí.
+  - Caben 20 perfiles.
+
+
+CREATING YOUR OWN POWER PROFILES
+
+A profile is a text file with the power settings you want. You don't need to
+know how to program.
+
+  1. Open Notepad and copy the example below.
+  2. Change the name and the values. Delete the lines you don't need: whatever
+     you leave out stays as it is in your Windows plan.
+  3. Save it in this same folder with a name ending in .conf, such as
+     reading.conf. In "Save as type", choose "All files".
+  4. In WinMessages, open Profiles, Apply a profile, and click Refresh. Your
+     profile appears after the others.
+
+EXAMPLE
+
+  [profile]
+  name = Reading
+  description = Silence for reading at night
+
+  [processor]
+  minimum = 5
+  maximum = 70
+  preference = 80
+
+  [screen]
+  turn-off = 5 min
+
+WHAT YOU CAN SET
+  [profile]      name          Required, up to 40 letters
+                 description   Up to 200 letters
+  [processor]    minimum       From 0 to 100, in % of its speed
+                 maximum       From 50 to 100
+                 preference    0 is speed and 100 is saving power
+  [disk]         turn-off      never, or from 1 min to 24 h
+  [pci]          saving        none, moderate or maximum
+  [usb]          saving        yes or no
+  [wifi]         saving        none, low, medium or maximum
+  [screen]       turn-off      never, or from 1 min to 24 h
+  [computer]     sleep         never, or from 5 min to 24 h
+
+GOOD TO KNOW
+  - Times carry their unit: 90 s, 10 min or 2 h.
+  - Lines starting with # are notes and don't count.
+  - If there is a mistake, the file isn't used and the tab says which line it
+    is on.
+  - Saving the file changes nothing. Changes are made when you click Apply
+    profile and say yes.
+  - There is room for 20 profiles.

@@ -1,0 +1,53 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Mismas claves que en Dark.xaml: ThemeTests lo comprueba. -->
+    <SolidColorBrush x:Key="WindowBack" Color="#F5F6F8" />
+    <SolidColorBrush x:Key="WindowText" Color="Black" />
+    <SolidColorBrush x:Key="ListBack" Color="White" />
+    <SolidColorBrush x:Key="ListBorder" Color="#D3D7DD" />
+    <SolidColorBrush x:Key="ListLine" Color="#ECEEF1" />
+    <SolidColorBrush x:Key="ListText" Color="#1D2126" />
+    <SolidColorBrush x:Key="SecondaryText" Color="#444A52" />
+    <SolidColorBrush x:Key="ChildRow" Color="#F1F4F8" />
+    <!-- Claro, para que el color de la severidad se lea también en la fila elegida. -->
+    <SolidColorBrush x:Key="SelectedRow" Color="#D6E8FA" />
+    <SolidColorBrush x:Key="NoticeBack" Color="#FFF4D6" />
+    <SolidColorBrush x:Key="NoticeBorder" Color="#E0B84C" />
+    <SolidColorBrush x:Key="NoticeText" Color="#4A3500" />
+    <SolidColorBrush x:Key="SeverityCrit" Color="#7A0C2E" />
+    <SolidColorBrush x:Key="SeverityError" Color="#B3261E" />
+    <SolidColorBrush x:Key="SeverityWarn" Color="#855000" />
+    <SolidColorBrush x:Key="SeverityInfo" Color="#2F5D8A" />
+    <SolidColorBrush x:Key="SeverityDebug" Color="#5A6068" />
+    <SolidColorBrush x:Key="LoadUser" Color="#257DE0" />
+    <SolidColorBrush x:Key="LoadSystem" Color="#F47230" />
+    <SolidColorBrush x:Key="LoadMemory" Color="#00B894" />
+    <SolidColorBrush x:Key="LoadPaging" Color="#6A4CE2" />
+
+    <Style TargetType="Label">
+        <Setter Property="Padding" Value="0,0,0,3" />
+        <Setter Property="Foreground" Value="{StaticResource SecondaryText}" />
+    </Style>
+    <Style TargetType="TextBox">
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="DetailText" TargetType="TextBox">
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="6" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+    </Style>
+    <Style TargetType="Button">
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+    <Style x:Key="ColumnHeader" TargetType="DataGridColumnHeader">
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+</ResourceDictionary>

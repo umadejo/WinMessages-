@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Los textos para el usuario se escriben con Tr. -->
+    <Using Include="WinMessages.Core.Texts" Static="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="en.json" LogicalName="WinMessages.Core.en.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Diagnostics.EventLog" Version="10.0.16" />
+  </ItemGroup>
+
+</Project>

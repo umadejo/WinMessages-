@@ -1,0 +1,181 @@
+WINMESSAGES
+
+Muestra los registros de eventos de Windows en una sola lista, fácil de leer
+y de filtrar. No cambia ni borra nada de los registros.
+
+QUÉ NECESITAS
+  - Windows 10 (1809 o posterior) u 11. Hay un ZIP para Windows de 64 bits y
+    otro para los de 32. Para saber cuál es el tuyo, mira Tipo de sistema en
+    Configuración > Sistema > Acerca de (en Windows 11, Información).
+  - La versión de 32 bits no puede decir quién ocupa la caché.
+  - No hay que instalar nada ni ser administrador.
+
+CÓMO SE USA
+  1. Extrae todo el ZIP en una carpeta nueva, por ejemplo en Documentos. Mejor
+     no en Descargas, donde pueden colarse otros ficheros.
+  2. Abre WinMessages.App.exe.
+
+  En Guia-WinMessages.pdf está todo explicado paso a paso, con imágenes y sin
+  palabras técnicas.
+
+  winmessages.exe lee los eventos desde la línea de comandos. Para ver sus
+  opciones, abre PowerShell en esa carpeta y escribe:
+
+      .\winmessages.exe --help
+
+  Los dos se abren en español si Windows está en español, y en inglés en los
+  demás casos. En la ventana se cambia abajo a la derecha, en Idioma / Language.
+  En la línea de comandos, añadiendo --lang es o --lang en.
+  Para añadir otro idioma, lee idiomas\TRANSLATE.txt.
+
+LA PESTAÑA RED
+  Muestra la configuración y el estado de la red de este equipo, con avisos
+  si algo se sale de lo normal. En Conexiones se ve qué
+  programa usa cada puerto. En Dispositivos, quién está conectado a tu
+  red, por wifi o por cable; solo busca al pulsar el botón. En Pruebas puedes
+  hacer un ping, ver la ruta hasta otro equipo o comprobar sus puertos; solo
+  envía al pulsar Probar.
+  En Uso se ve en vivo cuánto se descarga y se sube, y qué parte es de cada
+  proceso. Sin permiso, los procesos cambian una vez por minuto; para verlos
+  cada segundo, pulsa Ver procesos en directo y acepta el permiso de Windows.
+  También se ve el uso de los últimos 7 días. En Latencia puedes comprobar si los tirones de un juego son de tu red:
+  pulsa Empezar, juega y pulsa Parar. Envía un ping por segundo a tu router y a
+  1.1.1.1 (Cloudflare), y no guarda las medidas.
+  En Cortafuegos puedes crear reglas para bloquear o permitir puertos, y
+  encender o apagar el cortafuegos de Windows. Siempre pregunta
+  antes y pide permiso de administrador.
+
+LA PESTAÑA COMPONENTES
+  Lista los dispositivos en los que Windows marca un problema, con lo que
+  significa y qué mirar. No cambia nada en ellos.
+  En Controladores se ve si Windows Update ofrece uno más nuevo, y hay botones
+  para ir a la página oficial del fabricante. No descarga ni instala nada.
+
+LA PESTAÑA VOLCADOS
+  Reúne los ficheros .dmp que guarda Windows con cada pantallazo azul o
+  cierre de un programa, y explica el error. No hay que instalar nada.
+  Algunos solo se leen como administrador: la pestaña lo avisa. Un .dmp
+  puede llevar datos personales: no lo compartas con cualquiera.
+
+LA PESTAÑA RECURSOS
+  Muestra en directo una barra por cada núcleo del procesador y otra de la
+  memoria, y dice qué programas usan más. Ver quién ocupa la caché pide
+  permiso de administrador, lee una vez y no cambia nada. Para la gráfica de
+  los últimos 7 días hay que pulsar Activar registro. Se quita con Desactivar
+  registro.
+
+LA PESTAÑA TEMPERATURAS
+  Muestra la temperatura actual, media, máxima y mínima de la gráfica y de los
+  discos. Usa el mismo registro que Recursos para los últimos 7 días. No salen
+  el procesador, la memoria ni la placa base: Windows no la da sin instalar
+  un controlador, y este programa no instala ninguno.
+
+LA PESTAÑA DISCO
+  Dice qué carpetas y archivos ocupan más. Puede mover una carpeta a la
+  Papelera o borrarla del todo: siempre pregunta antes, y no deja borrar las
+  de Windows ni las de los programas. Lee bien la pregunta: lo que se borra
+  definitivamente no se puede recuperar.
+
+LA PESTAÑA ACTUALIZACIONES
+  Dice qué actualizaciones de Windows faltan, cuáles son versiones finales y
+  cuáles preliminares o de prueba, y las últimas instaladas. No busca, descarga
+  ni instala nada: eso se hace en Windows Update, que se abre con un botón.
+
+LA PESTAÑA REGISTROS
+  Guarda qué hacía el equipo en cada segundo, para verlo después en gráficas y
+  ampliar cualquier rato. Se activa con Activar registro. Mientras lo está,
+  WinMessages sigue en marcha sin ventana, con muy poco consumo.
+  Guarda un archivo comprimido por día, de unos 7 MB, durante 30 días, en:
+    %LOCALAPPDATA%\WinMessages\Registros
+  Puedes copiarlos además a otra carpeta, a un NAS o a una carpeta compartida.
+  Probar carpeta comprueba si funciona y dice qué falla. Si pide contraseña, se
+  escribe en el cuadro de Windows: WinMessages no la ve ni la guarda.
+  Los archivos de otro equipo se ven con Abrir archivo. Llevan el nombre del
+  equipo y los de sus programas.
+
+LA PESTAÑA ANTIVIRUS
+  Enseña, añade y quita las excepciones de Microsoft Defender: lo que deja de
+  vigilar. Pide permiso de administrador cada vez y pregunta antes de cambiar
+  nada. No apaga el antivirus. Añade una solo si te fías del programa que
+  bloquea. Con otro antivirus no sirve.
+
+LA PESTAÑA PERFILES
+  Enseña los planes de energía de Windows, explica cada ajuste y los compara
+  con tres perfiles: Silencioso, Equilibrado y Juego. Aplicar perfil crea un
+  plan aparte y lo pone en marcha, tras preguntarte; los tuyos no se modifican.
+  Volver al plan anterior lo deshace. Antes de borrar el programa, pulsa Quitar
+  el plan de WinMessages. Para crear tus perfiles, lee perfiles\PERFILES.txt.
+
+  Tarjeta de red enseña sus ahorros de energía y los activa o desactiva de uno
+  en uno. Pregunta antes y pide permiso de administrador. La conexión puede
+  cortarse unos segundos. Volver al valor anterior lo deshace.
+
+LA PESTAÑA CUOTAS
+  Pone un tope de procesador o de memoria al programa abierto que elijas, tras
+  preguntarte. Nunca lo cierra. Quitar cuota lo deshace, y al cerrar la ventana
+  se quitan todas. Con un tope de memoria, el programa puede fallar al llegar a
+  él: guarda antes tu trabajo. No la uses en juegos con sistema antitrampas.
+  Con Guardar cuotas se ponen solas cada vez que abras el programa. Para eso
+  WinMessages sigue en marcha sin ventana, hasta que pulses Dejar de guardar
+  cuotas. La lista queda en %LOCALAPPDATA%\WinMessages\Cuotas.
+
+LA PESTAÑA PROCESOS
+  Enseña los procesos que ya han terminado, pero que otro programa no suelta,
+  como los defunct de Linux, y los programas que no responden. Solo mira: no
+  cierra nada. Unas decenas de procesos terminados son normales.
+
+PARA CAMBIAR A UNA VERSIÓN NUEVA
+  Si tienes el registro activado, pulsa antes Desactivar registro. Si guardaste
+  cuotas, pulsa Dejar de guardar cuotas. Después cierra el programa: Windows no
+  deja sustituir uno en marcha. Sustituye los archivos y vuelve a activar lo que
+  tenías. Lo anotado y la lista de cuotas se conservan.
+
+COMPROBAR QUE ES AUTÉNTICO
+  FIRMA.txt lleva la firma del autor. No lo cambies ni lo borres. Pulsa
+  Comprobar programa, abajo en la ventana, para saber si algún archivo ha
+  cambiado. Si recibes una versión nueva, comprueba su ZIP desde la copia que
+  ya tenías, antes de abrirla. En la línea de comandos:
+
+      .\winmessages.exe --verify "C:\ruta\del\archivo.zip"
+
+SI WINDOWS MUESTRA UNA ADVERTENCIA
+  El programa no lleva una firma de pago, así que Windows puede decir que ha protegido
+  tu PC. Si te fías de quien te lo ha enviado, pulsa "Más información" y
+  "Ejecutar de todas formas". Si el equipo tiene activado el Control
+  inteligente de aplicaciones, o es de una empresa que lo restringe, puede
+  bloquearlo sin dar esa opción.
+
+CONEXIÓN A INTERNET
+  El programa no se conecta por su cuenta. En la pestaña Explicación puedes
+  consultar dos foros con un botón: les envía el nombre del proveedor y el
+  número del evento, nunca el mensaje. La respuesta se muestra como texto y no
+  está verificada. El enlace de búsqueda se abre en tu navegador.
+
+  Las pruebas de red envían paquetes al equipo que escribes, sin datos tuyos.
+  La de ruta pregunta además a tu servidor DNS el nombre de cada salto.
+  Buscar dispositivos envía un ping a cada dirección de tu red y pregunta a tu
+  DNS el nombre de cada uno. Hazlo solo en tu red o si tienes permiso.
+
+  Si eliges una carpeta de la red para los registros, se conecta a ella para
+  probarla, copiarlos y leerlos.
+
+ANTES DE COMPARTIR UNA EXPORTACIÓN
+  Los eventos pueden contener nombres de usuario, equipos y rutas. Revisa el
+  archivo antes de enviarlo.
+
+PARA QUITARLO
+  Si aplicaste un perfil, pulsa antes Quitar el plan de WinMessages, en Perfiles.
+  Si cambiaste un ahorro de la tarjeta de red, pulsa Volver al valor anterior.
+  Si guardaste cuotas, pulsa antes Dejar de guardar cuotas; la lista se borra
+  con la carpeta %LOCALAPPDATA%\WinMessages\Cuotas.
+  Si activaste el registro, pulsa antes Desactivar registro y Borrar historial
+  en Recursos, y Borrar registros en Registros. Después cierra el programa y
+  borra la carpeta. Los registros copiados a otra carpeta los borras tú.
+
+  Al abrirse, la ventana copia unas bibliotecas de Windows en la carpeta
+  temporal de tu usuario, y cada versión deja unos 8 MB. Con el programa
+  cerrado, puedes borrar esta carpeta (se vuelve a crear si hace falta):
+    %TEMP%\.net\WinMessages.App
+
+  Si un cierre inesperado deja más restos, están en esa misma carpeta temporal,
+  en carpetas cuyo nombre empieza por WinMessages-.

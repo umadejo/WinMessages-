@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WinMessages.App/WinMessages.App.csproj" />
+    <Project Path="src/WinMessages.Cli/WinMessages.Cli.csproj" />
+    <Project Path="src/WinMessages.Core/WinMessages.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WinMessages.Core.Tests/WinMessages.Core.Tests.csproj" />
+  </Folder>
+</Solution>
