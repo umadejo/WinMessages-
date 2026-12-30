@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using WinMessages.Core;
 
 namespace WinMessages.App;
@@ -7,18 +6,6 @@ namespace WinMessages.App;
 public sealed record UsagePeriod(string Label, int Hours, int Count);
 
 public sealed record UsageSnapshot(DateTime Time, UsagePeriod Period, IReadOnlyList<TrafficSlice> Slices);
-
-/// <summary>Fila de la lista. Cambia por dentro con cada medida, para que la lista no pierda la elección ni el teclado.</summary>
-public sealed class TrafficItem(TrafficRow row) : Observable
-{
-    private TrafficRow row = row;
-
-    public TrafficRow Row
-    {
-        get => row;
-        set => Set(ref row, value);
-    }
-}
 
 /// <summary>Cuánto usa la red cada proceso: ahora, con la pestaña a la vista, y en los últimos días, según Windows.</summary>
 public sealed class UsagePanel : SnapshotPanel<UsageSnapshot>, IInputWarning
@@ -47,10 +34,9 @@ public sealed class UsagePanel : SnapshotPanel<UsageSnapshot>, IInputWarning
     private readonly List<TrafficSlice> livePrograms = [];
     private UsagePeriod period;
     private bool isVisible;
-    private bool isRebuilding;
     private CancellationTokenSource? watching;
     private TrafficSlice? moment;
-    private TrafficItem? selectedItem;
+    private LiveItem<TrafficRow>? selectedItem;
     private string? program;
     private string liveProblem = "";
     private string speedText = "";
@@ -148,15 +134,15 @@ public sealed class UsagePanel : SnapshotPanel<UsageSnapshot>, IInputWarning
     public string? Program => program;
 
     /// <remarks>Es siempre la misma lista, para que la ventana conserve el orden por columnas.</remarks>
-    public ObservableCollection<TrafficItem> Items { get; } = [];
+    public LiveList<TrafficRow> Items { get; } = new(row => row.Name);
 
-    public TrafficItem? SelectedItem
+    public LiveItem<TrafficRow>? SelectedItem
     {
         get => selectedItem;
         set
         {
             // Al cambiar las filas, la lista quita la elección, que decide Build.
-            if (!isRebuilding && value is not null && !ReferenceEquals(value, selectedItem))
+            if (!Items.IsPlacing && value is not null && !ReferenceEquals(value, selectedItem))
             {
                 Set(ref selectedItem, value);
                 program = value.Row.Name;
@@ -166,9 +152,6 @@ public sealed class UsagePanel : SnapshotPanel<UsageSnapshot>, IInputWarning
             }
         }
     }
-
-    /// <summary>Con el ratón encima, las filas cambian de valor pero no de sitio: si no, se pulsaría en otra.</summary>
-    public bool HoldsOrder { get; set; }
 
     /// <summary>Velocidad contratada de bajada, en megabits por segundo. Vacía, se usa la del adaptador.</summary>
     public string SpeedText
@@ -376,11 +359,11 @@ public sealed class UsagePanel : SnapshotPanel<UsageSnapshot>, IInputWarning
             : processes.IsMeasuring ? [.. processes.Slices.Where(slice => slice.End > DateTime.UtcNow - Shown)]
             : [.. livePrograms];
         moment = moment is null ? null : Details.FirstOrDefault(slice => slice.Start == moment.Start);
-        Place(moment is not null ? TrafficReport.Create([moment])
+        Items.Place(moment is not null ? TrafficReport.Create([moment])
             : !IsLive ? TrafficReport.Create(Details)
             : processes.IsMeasuring ? TrafficReport.CreateNow(Details, Average, Recent)
             : TrafficReport.CreateNow([.. Details.TakeLast(1).Where(slice => slice.End > DateTime.UtcNow - ProgramsAge)], Recent, Recent));
-        Set(ref selectedItem, Items.FirstOrDefault(item => item.Row.Name.Equals(program, StringComparison.OrdinalIgnoreCase)), nameof(SelectedItem));
+        Set(ref selectedItem, Items.Find(program), nameof(SelectedItem));
         foreach (var name in (string[])
         [
             nameof(Period), nameof(IsLive), nameof(Slices), nameof(Details), nameof(Start), nameof(End), nameof(ShowsChart), nameof(Moment), nameof(Program),
@@ -391,48 +374,6 @@ public sealed class UsagePanel : SnapshotPanel<UsageSnapshot>, IInputWarning
         }
 
         ShowAllCommand.Refresh();
-    }
-
-    /// <summary>Mueve las filas en vez de cambiarlas por otras.</summary>
-    private void Place(IReadOnlyList<TrafficRow> rows)
-    {
-        isRebuilding = true;
-        var names = rows.Select(row => row.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        for (var index = Items.Count - 1; index >= 0; index--)
-        {
-            if (!names.Contains(Items[index].Row.Name))
-            {
-                Items.RemoveAt(index);
-            }
-        }
-
-        for (var index = 0; index < rows.Count; index++)
-        {
-            var row = rows[index];
-            var place = 0;
-            while (place < Items.Count && !Items[place].Row.Name.Equals(row.Name, StringComparison.OrdinalIgnoreCase))
-            {
-                place++;
-            }
-
-            if (place == Items.Count)
-            {
-                Items.Insert(HoldsOrder ? place : index, new TrafficItem(row));
-                continue;
-            }
-
-            if (Items[place].Row != row)
-            {
-                Items[place].Row = row;
-            }
-
-            if (place != index && !HoldsOrder)
-            {
-                Items.Move(place, index);
-            }
-        }
-
-        isRebuilding = false;
     }
 
     private string DescribeNow()

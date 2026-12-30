@@ -53,8 +53,10 @@ public partial class MainWindow : Window
         };
         JournalGraph.RangeSelected += model.Journal.Show;
         JournalGraph.ZoomRequested += (time, isCloser) => model.Journal.Zoom(time, isCloser ? 0.7 : 1 / 0.7);
-        UsageGrid.MouseEnter += (_, _) => model.Usage.HoldsOrder = true;
-        UsageGrid.MouseLeave += (_, _) => model.Usage.HoldsOrder = false;
+        DiskActivityGrid.MouseEnter += (_, _) => model.DiskActivity.Items.HoldsOrder = true;
+        DiskActivityGrid.MouseLeave += (_, _) => model.DiskActivity.Items.HoldsOrder = false;
+        UsageGrid.MouseEnter += (_, _) => model.Usage.Items.HoldsOrder = true;
+        UsageGrid.MouseLeave += (_, _) => model.Usage.Items.HoldsOrder = false;
         ShowPeriodColumns();
         ShowGroupColumns();
         Loaded += async (_, _) => await model.RefreshAsync();
@@ -78,6 +80,7 @@ public partial class MainWindow : Window
             model.Resources.Watch(false);
             model.Temperatures.Watch(false);
             model.Disk.CancelCommand.Execute(null);
+            model.DiskActivity.Watch(false);
             model.Updates.CancelCommand.Execute(null);
             model.Processes.CancelCommand.Execute(null);
             model.Journal.CancelCommand.Execute(null);
@@ -145,6 +148,7 @@ public partial class MainWindow : Window
             Refit(ResourceProgramColumn);
             Refit(TemperatureNameColumn);
             Refit(DiskNameColumn);
+            Refit(DiskActivityNameColumn);
             Refit(JournalProgramColumn);
         });
     }
@@ -221,7 +225,7 @@ public partial class MainWindow : Window
     // Lo que se busca es quién usa más: el primer clic en un número ordena de mayor a menor.
     private void OnNumbersSorting(object sender, DataGridSortingEventArgs e)
     {
-        if (e.Column.SortMemberPath is "Row.Percent" or "Row.Received" or "Row.Sent" or "Row.Total" or "Cpu" or "Memory" or "MaxCpu" or "MaxMemory" or "Bytes" or "Paging.Value" or "Count" or "Size" or "FileCount" or "Received" or "Sent" or "Total" or "Worst" or "Seconds" && e.Column.SortDirection is null)
+        if (e.Column.SortMemberPath is "Row.Percent" or "Row.Received" or "Row.Sent" or "Row.Total" or "Row.Written" or "Row.Read" or "Row.TotalWritten" or "Row.TotalRead" or "Cpu" or "Memory" or "MaxCpu" or "MaxMemory" or "Bytes" or "Paging.Value" or "Count" or "Size" or "FileCount" or "Received" or "Sent" or "Total" or "Worst" or "Seconds" && e.Column.SortDirection is null)
         {
             e.Column.SortDirection = ListSortDirection.Ascending;
         }
@@ -364,6 +368,8 @@ public partial class MainWindow : Window
     private void OnFirewallKeyDown(object sender, KeyEventArgs e) => LeaveGrid(e, FirewallProgramBox, ThemeBox);
 
     private void OnUsageKeyDown(object sender, KeyEventArgs e) => LeaveGrid(e, model.Usage.ShowsChart ? UsageGraph : CopyUsageButton, ThemeBox);
+
+    private void OnDiskActivityKeyDown(object sender, KeyEventArgs e) => LeaveGrid(e, model.DiskActivity.ShowsChart ? DiskActivityGraph : CopyDiskActivityButton, ThemeBox);
 
     private void OnLatencyKeyDown(object sender, KeyEventArgs e) => LeaveGrid(e, model.Latency.HasResult ? LatencyGraph : CopyLatencyButton, ThemeBox);
 
@@ -541,6 +547,8 @@ public partial class MainWindow : Window
             await model.Dumps.OpenFileAsync(dialog.FileName);
         }
     }
+
+    private void OnCopyDiskActivityClick(object sender, RoutedEventArgs e) => Copy(model.DiskActivity.Text);
 
     private void OnCopyDiskClick(object sender, RoutedEventArgs e) => Copy(model.Disk.Text);
 

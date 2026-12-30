@@ -77,6 +77,8 @@ THE DISK TAB
   the Recycle Bin or delete it for good: it always asks first, and doesn't let
   you delete those of Windows or of installed programs. Read the question
   carefully: what is deleted permanently can't be recovered.
+  Who is writing shows, live, which programs write to the disk and read from
+  it. It is a guide: Windows counts what they ask for, not what gets there.
 
 THE UPDATES TAB
   Says which Windows updates are missing, which are final versions and which are

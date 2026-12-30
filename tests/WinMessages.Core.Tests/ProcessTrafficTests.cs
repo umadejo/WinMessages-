@@ -198,7 +198,7 @@ public class ProcessTrafficTests
         Assert.Contains("Ahora mismo", panel.Title);
 
         // El orden solo se conserva mientras el ratón está encima.
-        panel.HoldsOrder = true;
+        panel.Items.HoldsOrder = true;
         var first = panel.Items[0].Row.Name;
         source.Bytes = first == "juego" ? 1 : 10_000_000_000;
         await Task.Delay(100);

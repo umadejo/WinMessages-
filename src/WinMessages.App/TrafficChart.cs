@@ -6,7 +6,7 @@ using WinMessages.Core;
 namespace WinMessages.App;
 
 /// <summary>
-/// Dos gráficas de barras, de descarga y de subida, con el mismo tiempo debajo. En gris, todo; en azul, el programa elegido.
+/// Dos gráficas de barras, de descarga y de subida o de escritura y lectura, con el mismo tiempo debajo. En gris, todo; en azul, el programa elegido.
 /// Con el ratón o con las flechas se elige un tramo.
 /// </summary>
 public sealed class TrafficChart : TimeChart
@@ -17,6 +17,7 @@ public sealed class TrafficChart : TimeChart
     public static readonly DependencyProperty DetailsProperty = Register<IReadOnlyList<TrafficSlice>>(nameof(Details), []);
     public static readonly DependencyProperty ProgramProperty = Register<string?>(nameof(Program), null);
     public static readonly DependencyProperty ShowsRateProperty = Register(nameof(ShowsRate), false);
+    public static readonly DependencyProperty IsDiskProperty = Register(nameof(IsDisk), false);
     public static readonly DependencyProperty TotalBrushProperty = Register<Brush>(nameof(TotalBrush), Brushes.Gray);
     public static readonly DependencyProperty ProgramBrushProperty = Register<Brush>(nameof(ProgramBrush), Brushes.Blue);
 
@@ -54,6 +55,13 @@ public sealed class TrafficChart : TimeChart
         set => SetValue(ShowsRateProperty, value);
     }
 
+    /// <summary>Es el uso del disco: arriba lo escrito, que son los bytes enviados, y debajo lo leído.</summary>
+    public bool IsDisk
+    {
+        get => (bool)GetValue(IsDiskProperty);
+        set => SetValue(IsDiskProperty, value);
+    }
+
     public Brush TotalBrush
     {
         get => (Brush)GetValue(TotalBrushProperty);
@@ -73,15 +81,15 @@ public sealed class TrafficChart : TimeChart
     }
 
     // En una ventana muy baja solo cabe una.
-    private bool ShowsSent => ActualHeight >= 150;
+    private bool ShowsSecond => ActualHeight >= 150;
 
-    private double PlotHeight => Math.Max(1, ShowsSent ? (ActualHeight - Bottom - Gap - (2 * Heading)) / 2 : ActualHeight - Bottom - Heading);
+    private double PlotHeight => Math.Max(1, ShowsSecond ? (ActualHeight - Bottom - Gap - (2 * Heading)) / 2 : ActualHeight - Bottom - Heading);
 
-    private Rect ReceivedArea => new(Left, Heading, PlotWidth, PlotHeight);
+    private Rect FirstArea => new(Left, Heading, PlotWidth, PlotHeight);
 
-    private Rect SentArea => new(Left, (2 * Heading) + Gap + PlotHeight, PlotWidth, PlotHeight);
+    private Rect SecondArea => new(Left, (2 * Heading) + Gap + PlotHeight, PlotWidth, PlotHeight);
 
-    private Rect[] Areas => ShowsSent ? [ReceivedArea, SentArea] : [ReceivedArea];
+    private Rect[] Areas => ShowsSecond ? [FirstArea, SecondArea] : [FirstArea];
 
     protected override void OnRender(DrawingContext context)
     {
@@ -90,10 +98,10 @@ public sealed class TrafficChart : TimeChart
         if (Slices.Count > 0 && End > Start)
         {
             DrawTimes(context, Areas);
-            DrawChart(context, ReceivedArea, Tr("Descarga"), slice => slice.Received, program => program.Received);
-            if (ShowsSent)
+            DrawChart(context, FirstArea, isSent: IsDisk);
+            if (ShowsSecond)
             {
-                DrawChart(context, SentArea, Tr("Subida"), slice => slice.Sent, program => program.Sent);
+                DrawChart(context, SecondArea, isSent: !IsDisk);
             }
         }
 
@@ -162,6 +170,12 @@ public sealed class TrafficChart : TimeChart
         }
 
         DrawFrame(context, slice, 1);
+        if (IsDisk)
+        {
+            DrawNote(context, slice.Start, DescribeDisk(slice), TotalBrush);
+            return;
+        }
+
         var seconds = ShowsRate && slice.Seconds < 60;
         var (start, end) = (slice.Start.ToLocalTime(), slice.End.ToLocalTime());
         var lines = Tr($"{ResourceReport.Day(start)}, {(seconds ? $"{end:HH:mm:ss}" : $"{start:HH:mm} a {end:HH:mm}")}\nDescarga {Describe(slice.Received, slice)}\nSubida {Describe(slice.Sent, slice)}");
@@ -184,30 +198,50 @@ public sealed class TrafficChart : TimeChart
     private static ProgramTraffic? Find(TrafficSlice slice, string? program) =>
         slice.Programs.FirstOrDefault(item => item.Name.Equals(program, StringComparison.OrdinalIgnoreCase));
 
-    private string Describe(double bytes, TrafficSlice slice) => ShowsRate ? TrafficReport.Rate(bytes / slice.Seconds) : TrafficReport.Size(bytes);
+    private string Describe(double bytes, TrafficSlice slice) => IsDisk ? DiskActivityReport.Rate(bytes / slice.Seconds) : ShowsRate ? TrafficReport.Rate(bytes / slice.Seconds) : TrafficReport.Size(bytes);
+
+    private string DescribeDisk(TrafficSlice slice)
+    {
+        var time = slice.End.ToLocalTime();
+        var use = Program is null ? null : Find(slice, Program) ?? new(Program, 0, 0);
+        return Tr($"{ResourceReport.Day(time)}, {time:HH:mm:ss}\nEl disco escribe {Describe(slice.Sent, slice)}\nEl disco lee {Describe(slice.Received, slice)}")
+            + (use is null ? "" : Tr($"\n{use.Name} pide escribir {Describe(use.Sent, slice)} y leer {Describe(use.Received, slice)}"))
+            + Tr("\nPulsa para ver los programas");
+    }
 
     private double GetHeight(double bytes, TrafficSlice slice) => ShowsRate ? bytes / slice.Seconds : bytes;
 
-    private void DrawChart(DrawingContext context, Rect area, string title, Func<TrafficSlice, double> getTotal, Func<ProgramTraffic, double> getUse)
+    private void DrawChart(DrawingContext context, Rect area, bool isSent)
     {
+        var title = (IsDisk, isSent) switch
+        {
+            (true, true) => Tr("Escritura"),
+            (true, false) => Tr("Lectura"),
+            (false, true) => Tr("Subida"),
+            (false, false) => Tr("Descarga"),
+        };
+        double GetTotal(TrafficSlice slice) => isSent ? slice.Sent : slice.Received;
+        double GetUse(TrafficSlice slice) => Find(slice, Program) is { } use ? isSent ? use.Sent : use.Received : 0;
+
         var heading = CreateText(title, FontWeights.SemiBold);
         context.DrawText(heading, new Point(area.Left, area.Top - Heading));
-        var x = DrawLegend(context, area.Left + heading.Width + 16, area.Top - Heading, Tr("Todo el equipo"), TotalBrush);
+        var x = DrawLegend(context, area.Left + heading.Width + 16, area.Top - Heading, IsDisk ? Tr("Lo que mueve el disco") : Tr("Todo el equipo"), TotalBrush);
         if (Program is not null)
         {
-            DrawLegend(context, x, area.Top - Heading, Program, ProgramBrush);
+            DrawLegend(context, x, area.Top - Heading, IsDisk ? Tr($"{Program} (lo que pide)") : Program, ProgramBrush);
         }
 
         // El tope se redondea en la unidad que se lee: megabits, o MB y GB.
-        var highest = Slices.Max(slice => GetHeight(getTotal(slice), slice));
-        var unit = ShowsRate ? 1_000_000 / 8.0 : highest >= 1 << 30 ? 1 << 30 : 1 << 20;
+        // Un programa puede pedir más de lo que el disco escribe en ese momento.
+        var highest = Slices.Max(slice => GetHeight(IsDisk ? Math.Max(GetTotal(slice), GetUse(slice)) : GetTotal(slice), slice));
+        var unit = ShowsRate && !IsDisk ? 1_000_000 / 8.0 : highest >= 1 << 30 ? 1 << 30 : 1 << 20;
         var max = TrafficReport.RoundUp(Math.Max(1, highest / unit)) * unit;
-        DrawScale(context, area, 0, max, value => value == 0 ? "0" : ShowsRate ? TrafficReport.Rate(value).Replace("/s", "", StringComparison.Ordinal) : TrafficReport.Size(value));
+        DrawScale(context, area, 0, max, value => value == 0 ? "0" : ShowsRate && !IsDisk ? TrafficReport.Rate(value).Replace("/s", "", StringComparison.Ordinal) : TrafficReport.Size(value));
 
-        DrawBars(context, area, max, Slices.Select(slice => (slice, getTotal(slice))), TotalBrush, 0.55);
+        DrawBars(context, area, max, Slices.Select(slice => (slice, GetTotal(slice))), TotalBrush, 0.55);
         if (Program is not null)
         {
-            DrawBars(context, area, max, Details.Select(slice => (slice, Find(slice, Program) is { } use ? getUse(use) : 0)), ProgramBrush, 1);
+            DrawBars(context, area, max, Details.Select(slice => (slice, GetUse(slice))), ProgramBrush, 1);
         }
     }
 

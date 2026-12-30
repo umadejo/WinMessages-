@@ -18,8 +18,8 @@ public class PagingTests
     {
         var data = Build(pointerSize, address, (0, 0, "", 0, 0), (4, 5, "System", 7, 90), (812, 9, "Juego.EXE", 3_000_000_000, 4_000_000_000), (813, 9, "a\nb.exe", 1, 2));
         var counters = PagingParser.Parse(data, address, pointerSize);
-        Assert.Equal(new PagingCounter(4, 5, "System", 7, 90), counters[0]);
-        Assert.Equal(new PagingCounter(812, 9, "Juego", 3_000_000_000, 4_000_000_000), counters[1]);
+        Assert.Equal(new PagingCounter(4, 5, "System", 7, 90, Read: 40, Written: 40_000_000_000), counters[0]);
+        Assert.Equal(new PagingCounter(812, 9, "Juego", 3_000_000_000, 4_000_000_000, Read: 8120, Written: 8_120_000_000_000), counters[1]);
         Assert.DoesNotContain('\n', counters[2].Name);
     }
 
@@ -153,7 +153,7 @@ public class PagingTests
 
     private static byte[] Build(int pointerSize, long address, params (int Id, long Start, string Name, uint DiskReads, uint Faults)[] items)
     {
-        var (nameAt, idAt, faultsAt) = pointerSize == 8 ? (0x40, 0x50, 0x80) : (0x3C, 0x44, 0x60);
+        var (nameAt, idAt, faultsAt, readAt, writtenAt) = pointerSize == 8 ? (0x40, 0x50, 0x80, 0xE8, 0xF0) : (0x3C, 0x44, 0x60, 0xA0, 0xA8);
         void WritePointer(byte[] item, int offset, long value)
         {
             if (pointerSize == 8)
@@ -179,6 +179,8 @@ public class PagingTests
             WritePointer(item, nameAt, text.Length == 0 ? 0 : address + data.Count + 0x100);
             WritePointer(item, idAt, id);
             BinaryPrimitives.WriteUInt32LittleEndian(item.AsSpan(faultsAt), faults);
+            BinaryPrimitives.WriteInt64LittleEndian(item.AsSpan(readAt), id * 10L);
+            BinaryPrimitives.WriteInt64LittleEndian(item.AsSpan(writtenAt), id * 10_000_000_000L);
             text.CopyTo(item, 0x100);
             data.AddRange(item);
         }

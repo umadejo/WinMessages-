@@ -75,6 +75,8 @@ LA PESTAÑA DISCO
   Papelera o borrarla del todo: siempre pregunta antes, y no deja borrar las
   de Windows ni las de los programas. Lee bien la pregunta: lo que se borra
   definitivamente no se puede recuperar.
+  En Quién escribe se ve, en directo, qué programas escriben y leen en el
+  disco. Es orientativo: Windows cuenta lo que piden, no lo que llega al disco.
 
 LA PESTAÑA ACTUALIZACIONES
   Dice qué actualizaciones de Windows faltan, cuáles son versiones finales y

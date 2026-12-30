@@ -54,6 +54,7 @@ public sealed class MainViewModel : Observable
     private const int LatencyTab = 6;
     private const int DriversTab = 1;
     private const int AdaptersTab = 2;
+    private const int ActivityTab = 1;
 
     // Los que se leen si el campo está vacío.
     private static readonly string[] DefaultChannels = ["System", "Application"];
@@ -63,6 +64,7 @@ public sealed class MainViewModel : Observable
     private static readonly TimeSpan LoadInterval = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan TemperatureInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan UsageInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan ActivityInterval = TimeSpan.FromSeconds(1);
 
     // Windows actualiza el uso por programas una vez por minuto. Preguntar gasta procesador, y puede haber un juego en marcha.
     private static readonly TimeSpan ProgramsInterval = TimeSpan.FromSeconds(20);
@@ -92,6 +94,7 @@ public sealed class MainViewModel : Observable
     private bool isMinimized;
     private int networkTab;
     private int devicesTab;
+    private int diskTab;
     private string status = "";
     private string notice = "";
     private bool hasTake;
@@ -137,7 +140,8 @@ public sealed class MainViewModel : Observable
         IQuotaJobs? quotaJobs = null,
         IProcessStateReader? processStates = null,
         IQuotaStore? quotaStore = null,
-        IRecorderTask? quotaTask = null)
+        IRecorderTask? quotaTask = null,
+        IDiskActivityReader? diskActivity = null)
     {
         this.source = source;
         this.elevation = elevation;
@@ -166,6 +170,7 @@ public sealed class MainViewModel : Observable
         Temperatures = new TemperaturePanel(temperatures ?? new TemperatureReader(), history, recorder, !elevation.IsElevated, TemperatureInterval);
         Updates = new UpdatePanel(updates ?? new SystemUpdateReader(), browser, elevation.IsElevated);
         Disk = new DiskPanel(disk ?? new DiskReader(), remover ?? new FolderRemover(), browser, !elevation.IsElevated);
+        DiskActivity = new DiskActivityPanel(diskActivity ?? new DiskActivityReader(), ActivityInterval);
         Journal = new JournalPanel(journal ?? new JournalStore(), recorder, probe ?? new NetworkProbe(), browser, !elevation.IsElevated);
         Defender = new DefenderPanel(defender ?? new DefenderStore(), admin);
         Power = new PowerPanel(
@@ -278,7 +283,7 @@ public sealed class MainViewModel : Observable
         Quotas.TakeFrom(previous.Quotas);
         (Journal.Tab, Journal.Setup.FolderText) = (previous.Journal.Tab, previous.Journal.Setup.FolderText);
         (Journal.Core, Journal.ShowsPrograms) = (previous.Journal.Core, previous.Journal.ShowsPrograms);
-        (NetworkTab, DevicesTab, View) = (previous.NetworkTab, previous.DevicesTab, previous.View);
+        (NetworkTab, DevicesTab, DiskTab, View) = (previous.NetworkTab, previous.DevicesTab, previous.DiskTab, previous.View);
     }
 
     public RangeOption Range
@@ -432,6 +437,8 @@ public sealed class MainViewModel : Observable
 
     public DiskPanel Disk { get; }
 
+    public DiskActivityPanel DiskActivity { get; }
+
     public UpdatePanel Updates { get; }
 
     public JournalPanel Journal { get; }
@@ -518,6 +525,19 @@ public sealed class MainViewModel : Observable
     }
 
     private bool ShowsDrivers => view == DevicesView && devicesTab == DriversTab;
+
+    /// <summary>Pestaña abierta dentro de Disco: 0, qué ocupa el espacio; 1, quién escribe.</summary>
+    public int DiskTab
+    {
+        get => diskTab;
+        set
+        {
+            Set(ref diskTab, value);
+            WatchPanels();
+        }
+    }
+
+    private bool ShowsActivity => view == DiskView && diskTab == ActivityTab;
 
     /// <summary>Filas de la última toma, con lo más reciente arriba.</summary>
     /// <remarks>Es siempre la misma lista, para que la ventana conserve el orden por columnas.</remarks>
@@ -609,6 +629,7 @@ public sealed class MainViewModel : Observable
         Temperatures.Watch(view == TemperaturesView && !isMinimized);
         Usage.Watch(ShowsUsage && !isMinimized);
         Latency.Watch(ShowsLatency && !isMinimized);
+        DiskActivity.Watch(ShowsActivity && !isMinimized);
         Quotas.Watch(view == QuotaView && !isMinimized);
     }
 
@@ -623,6 +644,7 @@ public sealed class MainViewModel : Observable
         DumpsView => Dumps.RefreshCommand,
         ResourcesView => Resources.RefreshCommand,
         TemperaturesView => Temperatures.RefreshCommand,
+        DiskView when ShowsActivity => DiskActivity.RefreshCommand,
         DiskView => Disk.RefreshCommand,
         UpdatesView => Updates.RefreshCommand,
         JournalView => Journal.RefreshCommand,

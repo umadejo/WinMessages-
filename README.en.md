@@ -296,7 +296,7 @@ The recordings include the name of the computer and of your programs. They don't
 
 ![Disk tab with a made-up folder](docs/en/disco.png)
 
-**Disk** says which folders and files take up the most space. Choose a drive and click **Analyze**, or **Analyze a folder…**. It doesn't open any file: it only adds up sizes.
+The tab has two sections. **Space** says which folders and files take up the most space. Choose a drive and click **Analyze**, or **Analyze a folder…**. It doesn't open any file: it only adds up sizes.
 
 - **The map** has one rectangle for each thing in the folder, as large as the space it takes up. One click chooses it and two go into the folder. **Up** goes back.
 - **The list** shows the contents of the folder, the largest folders or the largest files, at any depth. It skips folders that are almost entirely another one inside.
@@ -310,6 +310,17 @@ To free up space, choose a folder. Both buttons ask first, with the path, the si
 Only folders are deleted, and not all of them: those of Windows, installed programs, whole drives, those of other users and the main ones of your user, such as Documents or Desktop, are excluded, although the ones inside them are allowed. Links to other folders are not followed. As administrator nothing is deleted.
 
 The total may differ from the one in Windows: some folders are only visible to an administrator, and some Windows files are counted more than once. What OneDrive has only in the cloud isn't counted.
+
+#### Who is writing
+
+![Who is writing section with made-up programs](docs/en/quien-escribe.png)
+
+**Who is writing** says, second by second, which programs write to the disk and read from it. It asks for no permission, only measures while you are looking at it and saves nothing.
+
+- **The chart** shows in gray what the disk really writes and reads over the last 5 minutes. When you choose a program in the list, its part appears in blue. Click a moment to see who was writing in that second, and **Show all** to go back.
+- **Asks to write** is the average of the last 3 seconds, with its share of what all programs ask for. **Total asked to write** counts from when you opened the section, and **Set the totals to zero** starts again.
+
+**The programs can add up to more than the disk.** Windows keeps in memory part of what they send to be saved, and also counts what programs pass to each other. On the other hand, it doesn't count files that a program opens directly in memory. Take it as a hint of who is writing, not as an exact measure. It doesn't say into which files.
 
 ### The Updates tab
 
@@ -516,7 +527,7 @@ Anything left untranslated, or a line that loses one of its slots, appears in En
 Each ZIP carries `FIRMA.txt`, with the SHA-256 hash of all its files and the author's signature. If someone changes a file or the list, the check finds out, because only the author can sign.
 
 - **In the window:** click **Check program…**, at the bottom. It checks the one you are using; **Check a ZIP…** and **Check a folder…** look at another copy, without extracting or opening it.
-- **On the console:** `winmessages --verify` or `winmessages --verify WinMessages-3.43.4-64bits.zip`. The exit code is 0 only if everything is right.
+- **On the console:** `winmessages --verify` or `winmessages --verify WinMessages-3.44.0-64bits.zip`. The exit code is 0 only if everything is right.
 
 When you receive a new version, check its ZIP with the copy you already had **before opening it**. A changed program could say that it is fine itself. That is why the first copy has to come from someone you trust.
 

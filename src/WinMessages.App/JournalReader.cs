@@ -43,9 +43,7 @@ public sealed class JournalReader : IJournalReader
         var (available, free) = WmiReader.Query(
             Scope, "SELECT AvailableBytes, FreeAndZeroPageListBytes FROM Win32_PerfRawData_PerfOS_Memory",
             item => (Convert.ToInt64(item("AvailableBytes")), Convert.ToInt64(item("FreeAndZeroPageListBytes")))).Single();
-        var disk = WmiReader.Query(
-            Scope, "SELECT DiskReadBytesPersec, DiskWriteBytesPersec, Timestamp_Sys100NS FROM Win32_PerfRawData_PerfDisk_PhysicalDisk WHERE Name = '_Total'",
-            item => (Read: ToLong(item("DiskReadBytesPersec")), Written: ToLong(item("DiskWriteBytesPersec")), Time: ToLong(item("Timestamp_Sys100NS")))).FirstOrDefault();
+        var disk = DiskActivityReader.ReadDisks() ?? default;
         return new(
             time,
             new(coresTime, cores, new(memory.Total, available, Math.Min(free, available), memory.PageTotal, memory.PageUsed)),
@@ -70,6 +68,4 @@ public sealed class JournalReader : IJournalReader
         var (total, _, pageTotal, pageFree) = LoadReader.ReadSystem();
         memory = (total, pageTotal, Math.Max(0, pageTotal - pageFree), time);
     }
-
-    private static long ToLong(object? value) => unchecked((long)Convert.ToUInt64(value));
 }

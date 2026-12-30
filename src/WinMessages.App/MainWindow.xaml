@@ -210,6 +210,13 @@
                             <DataTrigger Binding="{Binding View}" Value="6">
                                 <Setter Property="Text" Value="{Binding Disk.Status}" />
                             </DataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding View}" Value="6" />
+                                    <Condition Binding="{Binding DiskTab}" Value="1" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Text" Value="{Binding DiskActivity.Status}" />
+                            </MultiDataTrigger>
                             <DataTrigger Binding="{Binding View}" Value="7">
                                 <Setter Property="Text" Value="{Binding Updates.Status}" />
                             </DataTrigger>
@@ -1474,84 +1481,152 @@
                 </DockPanel>
             </TabItem>
             <TabItem Header="{app:Tr 'Disco'}">
-                <DockPanel DataContext="{Binding Disk}">
-                    <WrapPanel DockPanel.Dock="Top">
-                        <ComboBox ItemsSource="{Binding Drives}" DisplayMemberPath="Label" SelectedItem="{Binding Drive}" IsEnabled="{Binding CanChoose}" Width="290" Height="28" VerticalContentAlignment="Center"
-                                  Margin="0,0,8,8" AutomationProperties.Name="{app:Tr 'Unidad'}" />
-                        <Button Content="{app:Tr 'Ana_lizar'}" Command="{Binding ScanCommand}" ToolTip="{app:Tr 'Suma lo que ocupa cada carpeta de la unidad. No abre ningún archivo'}" Margin="0,0,8,8" />
-                        <Button Content="{app:Tr 'Analizar una _carpeta…'}" Click="OnChooseFolderClick" IsEnabled="{Binding CanChoose}" Margin="0,0,8,8" />
-                        <Button Content="{app:Tr 'Actuali_zar'}" Command="{Binding RefreshCommand}" ToolTip="{app:Tr 'Repite el último análisis'}" Margin="0,0,8,8" />
-                        <Button Content="{app:Tr 'Ca_ncelar'}" Command="{Binding CancelCommand}" Margin="0,0,8,8" />
-                        <Button Content="{app:Tr 'C_opiar'}" Click="OnCopyDiskClick" IsEnabled="{Binding HasReport}" Margin="0,0,8,8" ToolTip="{app:Tr 'Lleva nombres de carpetas y archivos: revísalo antes de compartirlo'}" />
-                    </WrapPanel>
-                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource StatusText}" Text="{Binding Message}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryText}" AutomationProperties.LiveSetting="Polite" />
-                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="{Binding HasReport, Converter={StaticResource VisibleWhenTrue}}">
-                        <Button x:Name="UpButton" DockPanel.Dock="Left" Content="{app:Tr '_Subir'}" Command="{Binding UpCommand}" ToolTip="{app:Tr 'Vuelve a la carpeta que contiene a esta'}" />
-                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" AutomationProperties.LiveSetting="Polite" />
-                    </DockPanel>
-                    <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                        <Button x:Name="EnterButton" Content="{app:Tr '_Entrar'}" Command="{Binding EnterCommand}" ToolTip="{app:Tr 'Muestra lo que hay dentro de la carpeta elegida'}" />
-                        <Button Content="{app:Tr 'Abrir en el E_xplorador'}" Command="{Binding ExploreCommand}" ToolTip="{app:Tr 'Muestra lo elegido en el Explorador de Windows'}" />
-                        <Button Content="{app:Tr 'Mover a la _Papelera…'}" Command="{Binding RecycleCommand}" ToolTip="{app:Tr 'Pregunta antes. La carpeta se puede recuperar'}" />
-                        <Button Content="{app:Tr '_Borrar definitivamente…'}" Command="{Binding DeleteCommand}" ToolTip="{app:Tr 'Pregunta antes. La carpeta NO se puede recuperar'}" />
-                    </WrapPanel>
-                    <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" Text="{Binding Detail}" TextWrapping="Wrap" MinHeight="52" Foreground="{DynamicResource SecondaryText}" AutomationProperties.LiveSetting="Polite" />
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition>
-                                <RowDefinition.Style>
-                                    <Style TargetType="RowDefinition">
-                                        <Setter Property="Height" Value="0" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding HasReport}" Value="True">
-                                                <Setter Property="Height" Value="*" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </RowDefinition.Style>
-                            </RowDefinition>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" MinHeight="70" />
-                        </Grid.RowDefinitions>
-                        <app:DiskMap x:Name="DiskView" Rows="{Binding Contents}" Selected="{Binding MapRow}" Margin="0,0,0,8"
-                                     Background="{DynamicResource WindowBack}" TextBrush="{DynamicResource ListText}" FolderBrush="{DynamicResource SelectedRow}"
-                                     FileBrush="{DynamicResource ListBorder}" AccentBrush="{DynamicResource SeverityInfo}"
-                                     AutomationProperties.Name="{app:Tr 'Mapa de lo que ocupa cada elemento. La lista dice lo mismo en texto'}" />
-                        <DockPanel Grid.Row="1" Visibility="{Binding HasReport, Converter={StaticResource VisibleWhenTrue}}">
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,8" VerticalAlignment="Center">
-                                <Border Width="12" Height="12" CornerRadius="2" Background="{DynamicResource SelectedRow}" />
-                                <TextBlock Text="{app:Tr 'Carpeta'}" Margin="6,0,14,0" Foreground="{DynamicResource SecondaryText}" />
-                                <Border Width="12" Height="12" CornerRadius="2" Background="{DynamicResource ListBorder}" />
-                                <TextBlock Text="{app:Tr 'Archivo'}" Margin="6,0,0,0" Foreground="{DynamicResource SecondaryText}" />
-                            </StackPanel>
-                            <ListBox Style="{StaticResource Choices}" ItemsSource="{Binding Lists}" SelectedItem="{Binding List}" AutomationProperties.Name="{app:Tr 'Qué muestra la lista'}" />
+                <TabControl SelectedIndex="{Binding DiskTab}" Background="Transparent" BorderBrush="{DynamicResource ListBorder}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+                    <TabItem Header="{app:Tr 'Espacio'}">
+                        <DockPanel DataContext="{Binding Disk}">
+                            <WrapPanel DockPanel.Dock="Top">
+                                <ComboBox ItemsSource="{Binding Drives}" DisplayMemberPath="Label" SelectedItem="{Binding Drive}" IsEnabled="{Binding CanChoose}" Width="290" Height="28" VerticalContentAlignment="Center"
+                                          Margin="0,0,8,8" AutomationProperties.Name="{app:Tr 'Unidad'}" />
+                                <Button Content="{app:Tr 'Ana_lizar'}" Command="{Binding ScanCommand}" ToolTip="{app:Tr 'Suma lo que ocupa cada carpeta de la unidad. No abre ningún archivo'}" Margin="0,0,8,8" />
+                                <Button Content="{app:Tr 'Analizar una _carpeta…'}" Click="OnChooseFolderClick" IsEnabled="{Binding CanChoose}" Margin="0,0,8,8" />
+                                <Button Content="{app:Tr 'Actuali_zar'}" Command="{Binding RefreshCommand}" ToolTip="{app:Tr 'Repite el último análisis'}" Margin="0,0,8,8" />
+                                <Button Content="{app:Tr 'Ca_ncelar'}" Command="{Binding CancelCommand}" Margin="0,0,8,8" />
+                                <Button Content="{app:Tr 'C_opiar'}" Click="OnCopyDiskClick" IsEnabled="{Binding HasReport}" Margin="0,0,8,8" ToolTip="{app:Tr 'Lleva nombres de carpetas y archivos: revísalo antes de compartirlo'}" />
+                            </WrapPanel>
+                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource StatusText}" Text="{Binding Message}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryText}" AutomationProperties.LiveSetting="Polite" />
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="{Binding HasReport, Converter={StaticResource VisibleWhenTrue}}">
+                                <Button x:Name="UpButton" DockPanel.Dock="Left" Content="{app:Tr '_Subir'}" Command="{Binding UpCommand}" ToolTip="{app:Tr 'Vuelve a la carpeta que contiene a esta'}" />
+                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" AutomationProperties.LiveSetting="Polite" />
+                            </DockPanel>
+                            <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                                <Button x:Name="EnterButton" Content="{app:Tr '_Entrar'}" Command="{Binding EnterCommand}" ToolTip="{app:Tr 'Muestra lo que hay dentro de la carpeta elegida'}" />
+                                <Button Content="{app:Tr 'Abrir en el E_xplorador'}" Command="{Binding ExploreCommand}" ToolTip="{app:Tr 'Muestra lo elegido en el Explorador de Windows'}" />
+                                <Button Content="{app:Tr 'Mover a la _Papelera…'}" Command="{Binding RecycleCommand}" ToolTip="{app:Tr 'Pregunta antes. La carpeta se puede recuperar'}" />
+                                <Button Content="{app:Tr '_Borrar definitivamente…'}" Command="{Binding DeleteCommand}" ToolTip="{app:Tr 'Pregunta antes. La carpeta NO se puede recuperar'}" />
+                            </WrapPanel>
+                            <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" Text="{Binding Detail}" TextWrapping="Wrap" MinHeight="52" Foreground="{DynamicResource SecondaryText}" AutomationProperties.LiveSetting="Polite" />
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition>
+                                        <RowDefinition.Style>
+                                            <Style TargetType="RowDefinition">
+                                                <Setter Property="Height" Value="0" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasReport}" Value="True">
+                                                        <Setter Property="Height" Value="*" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </RowDefinition.Style>
+                                    </RowDefinition>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" MinHeight="70" />
+                                </Grid.RowDefinitions>
+                                <app:DiskMap x:Name="DiskView" Rows="{Binding Contents}" Selected="{Binding MapRow}" Margin="0,0,0,8"
+                                             Background="{DynamicResource WindowBack}" TextBrush="{DynamicResource ListText}" FolderBrush="{DynamicResource SelectedRow}"
+                                             FileBrush="{DynamicResource ListBorder}" AccentBrush="{DynamicResource SeverityInfo}"
+                                             AutomationProperties.Name="{app:Tr 'Mapa de lo que ocupa cada elemento. La lista dice lo mismo en texto'}" />
+                                <DockPanel Grid.Row="1" Visibility="{Binding HasReport, Converter={StaticResource VisibleWhenTrue}}">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,8" VerticalAlignment="Center">
+                                        <Border Width="12" Height="12" CornerRadius="2" Background="{DynamicResource SelectedRow}" />
+                                        <TextBlock Text="{app:Tr 'Carpeta'}" Margin="6,0,14,0" Foreground="{DynamicResource SecondaryText}" />
+                                        <Border Width="12" Height="12" CornerRadius="2" Background="{DynamicResource ListBorder}" />
+                                        <TextBlock Text="{app:Tr 'Archivo'}" Margin="6,0,0,0" Foreground="{DynamicResource SecondaryText}" />
+                                    </StackPanel>
+                                    <ListBox Style="{StaticResource Choices}" ItemsSource="{Binding Lists}" SelectedItem="{Binding List}" AutomationProperties.Name="{app:Tr 'Qué muestra la lista'}" />
+                                </DockPanel>
+                                <!-- Sin ScrollViewer ni StackPanel alrededor: anularían la virtualización. -->
+                                <DataGrid x:Name="DiskGrid" Grid.Row="2" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Carpetas y archivos por tamaño'}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                                          PreviewKeyDown="OnDiskKeyDown" MouseDoubleClick="OnDiskDoubleClick" Sorting="OnNumbersSorting" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
+                                          EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                                          HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                          Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn x:Name="DiskNameColumn" Header="{app:Tr 'Nombre'}" Binding="{Binding Name}" Width="*" MinWidth="200" ElementStyle="{StaticResource Cell}" />
+                                        <DataGridTemplateColumn Header="{app:Tr 'Tamaño'}" SortMemberPath="Size" Width="260" MinWidth="140">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="8,0">
+                                                        <TextBlock DockPanel.Dock="Left" Text="{Binding SizeText}" Width="62" TextAlignment="Right" VerticalAlignment="Center" />
+                                                        <TextBlock DockPanel.Dock="Left" Text="{Binding ShareText}" Width="56" TextAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                        <app:ShareBar Share="{Binding Share}" Fill="{DynamicResource SeverityInfo}" />
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="{app:Tr 'Archivos'}" Binding="{Binding FileCount, StringFormat=N0}" SortMemberPath="FileCount" Width="95" MinWidth="80" ElementStyle="{StaticResource Cell}" />
+                                        <DataGridTextColumn Header="{app:Tr 'Tipo'}" Binding="{Binding Kind}" Width="90" MinWidth="80" ElementStyle="{StaticResource Cell}" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <TextBlock Grid.Row="2" Text="{Binding Empty}" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryText}" IsHitTestVisible="False" />
+                            </Grid>
                         </DockPanel>
-                        <!-- Sin ScrollViewer ni StackPanel alrededor: anularían la virtualización. -->
-                        <DataGrid x:Name="DiskGrid" Grid.Row="2" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Carpetas y archivos por tamaño'}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
-                                  PreviewKeyDown="OnDiskKeyDown" MouseDoubleClick="OnDiskDoubleClick" Sorting="OnNumbersSorting" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
-                                  EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                                  HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
-                                  Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn x:Name="DiskNameColumn" Header="{app:Tr 'Nombre'}" Binding="{Binding Name}" Width="*" MinWidth="200" ElementStyle="{StaticResource Cell}" />
-                                <DataGridTemplateColumn Header="{app:Tr 'Tamaño'}" SortMemberPath="Size" Width="260" MinWidth="140">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <DockPanel Margin="8,0">
-                                                <TextBlock DockPanel.Dock="Left" Text="{Binding SizeText}" Width="62" TextAlignment="Right" VerticalAlignment="Center" />
-                                                <TextBlock DockPanel.Dock="Left" Text="{Binding ShareText}" Width="56" TextAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                                <app:ShareBar Share="{Binding Share}" Fill="{DynamicResource SeverityInfo}" />
-                                            </DockPanel>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="{app:Tr 'Archivos'}" Binding="{Binding FileCount, StringFormat=N0}" SortMemberPath="FileCount" Width="95" MinWidth="80" ElementStyle="{StaticResource Cell}" />
-                                <DataGridTextColumn Header="{app:Tr 'Tipo'}" Binding="{Binding Kind}" Width="90" MinWidth="80" ElementStyle="{StaticResource Cell}" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                        <TextBlock Grid.Row="2" Text="{Binding Empty}" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryText}" IsHitTestVisible="False" />
-                    </Grid>
-                </DockPanel>
+                    </TabItem>
+                    <TabItem Header="{app:Tr 'Quién escribe'}">
+                        <DockPanel DataContext="{Binding DiskActivity}">
+                            <WrapPanel DockPanel.Dock="Top">
+                                <Button Content="{app:Tr '_Ver todos'}" Command="{Binding ShowAllCommand}" Margin="0,0,8,8" ToolTip="{app:Tr 'Quita el momento y el programa elegidos'}" />
+                                <Button Content="{app:Tr 'Poner los totales a _cero'}" Command="{Binding ForgetCommand}" Margin="0,0,8,8" ToolTip="{app:Tr 'Vuelve a contar desde ahora. No cambia nada en el disco'}" />
+                                <Button x:Name="CopyDiskActivityButton" Content="{app:Tr 'C_opiar'}" Click="OnCopyDiskActivityClick" IsEnabled="{Binding ShowsChart}" Margin="0,0,8,8" ToolTip="{app:Tr 'Lleva los nombres de tus programas: revísalo antes de compartirlo'}" />
+                            </WrapPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding Notice}" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" Style="{StaticResource StatusText}" />
+                            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Note}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource SecondaryText}" />
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition>
+                                        <RowDefinition.Style>
+                                            <Style TargetType="RowDefinition">
+                                                <Setter Property="Height" Value="0" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ShowsChart}" Value="True">
+                                                        <Setter Property="Height" Value="*" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </RowDefinition.Style>
+                                    </RowDefinition>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" MinHeight="70" />
+                                </Grid.RowDefinitions>
+                                <Border Background="{DynamicResource ListBack}" BorderBrush="{DynamicResource ListBorder}" BorderThickness="1" Padding="8,6,0,4" Margin="0,0,0,8"
+                                        Visibility="{Binding ShowsChart, Converter={StaticResource VisibleWhenTrue}}">
+                                    <app:TrafficChart x:Name="DiskActivityGraph" IsDisk="True" ShowsRate="True" Slices="{Binding Slices}" Details="{Binding Slices}" Start="{Binding Start}" End="{Binding End}"
+                                                      Program="{Binding Program}" Moment="{Binding Moment}"
+                                                      Background="{DynamicResource ListBack}" TextBrush="{DynamicResource SecondaryText}" GridBrush="{DynamicResource ListLine}"
+                                                      TotalBrush="{DynamicResource SeverityDebug}" ProgramBrush="{DynamicResource SeverityInfo}"
+                                                      AutomationProperties.Name="{Binding ChartSummary}" />
+                                </Border>
+                                <!-- Cambia cada segundo: un lector de pantalla no debe leerlo cada vez. -->
+                                <TextBlock Grid.Row="1" Style="{StaticResource StatusText}" Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <!-- Sin ScrollViewer ni StackPanel alrededor: anularían la virtualización. -->
+                                <DataGrid x:Name="DiskActivityGrid" Grid.Row="2" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Programas por lo que piden escribir'}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
+                                          PreviewKeyDown="OnDiskActivityKeyDown" Sorting="OnNumbersSorting" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
+                                          EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                                          HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                          Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn x:Name="DiskActivityNameColumn" Header="{app:Tr 'Programa'}" Binding="{Binding Row.Name}" Width="*" MinWidth="150" ElementStyle="{StaticResource Cell}" />
+                                        <DataGridTemplateColumn Header="{app:Tr 'Pide escribir'}" SortMemberPath="Row.Written" Width="280" MinWidth="170">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="8,0">
+                                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Row.WrittenText}" Width="76" TextAlignment="Right" VerticalAlignment="Center" />
+                                                        <TextBlock DockPanel.Dock="Left" Text="{Binding Row.PercentText}" Width="52" TextAlignment="Right" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                        <app:ShareBar Share="{Binding Row.Share}" Fill="{DynamicResource SeverityInfo}" />
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="{app:Tr 'Total pedido escribir'}" Binding="{Binding Row.TotalWrittenText}" SortMemberPath="Row.TotalWritten" Width="150" MinWidth="80" ElementStyle="{StaticResource Cell}" />
+                                        <DataGridTextColumn Header="{app:Tr 'Pide leer'}" Binding="{Binding Row.ReadText}" SortMemberPath="Row.Read" Width="100" MinWidth="80" ElementStyle="{StaticResource Cell}" />
+                                        <DataGridTextColumn Header="{app:Tr 'Total pedido leer'}" Binding="{Binding Row.TotalReadText}" SortMemberPath="Row.TotalRead" Width="130" MinWidth="80" ElementStyle="{StaticResource Cell}" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <TextBlock Grid.Row="2" Text="{Binding Empty}" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryText}" IsHitTestVisible="False" />
+                            </Grid>
+                        </DockPanel>
+                    </TabItem>
+                </TabControl>
             </TabItem>
             <TabItem Header="{app:Tr 'Actualizaciones'}">
                 <DockPanel DataContext="{Binding Updates}">

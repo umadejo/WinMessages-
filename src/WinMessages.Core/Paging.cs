@@ -12,7 +12,10 @@ namespace WinMessages.Core;
 /// <param name="Cpu">Tiempo de procesador acumulado, en unidades de 100 ns.</param>
 /// <param name="Memory">Bytes de RAM que solo usa él, como en el Administrador de tareas.</param>
 /// <param name="Commit">Bytes que ha pedido a Windows y son solo suyos, estén en la RAM o en el archivo de paginación.</param>
-public sealed record PagingCounter(int Id, long Start, string Name, uint DiskReads, uint Faults, long Cpu = 0, long Memory = 0, long Commit = 0);
+/// <param name="Read">Bytes que ha pedido leer desde que empezó. Cuenta archivos y también lo que recibe de otros programas, pero no la red.</param>
+/// <param name="Written">Lo mismo con lo que ha pedido escribir.</param>
+public sealed record PagingCounter(int Id, long Start, string Name, uint DiskReads, uint Faults, long Cpu = 0, long Memory = 0, long Commit = 0,
+    long Read = 0, long Written = 0);
 
 /// <summary>
 /// Interpreta la lista de procesos de Windows. Microsoft no documenta el contador de lecturas del disco:
@@ -31,7 +34,7 @@ public static class PagingParser
     /// <param name="pointerSize">Lo que ocupa una dirección en el programa que ha pedido la lista: 8 bytes, o 4 en la versión de 32 bits.</param>
     public static IReadOnlyList<PagingCounter> Parse(ReadOnlySpan<byte> data, long address, int pointerSize = 8)
     {
-        var (minSize, nameAt, idAt, faultsAt, commitAt) = pointerSize == 8 ? (0xD0, 0x40, 0x50, 0x80, 0xC8) : (0xB8, 0x3C, 0x44, 0x60, 0x84);
+        var (minSize, nameAt, idAt, faultsAt, commitAt, readAt, writtenAt) = pointerSize == 8 ? (0x100, 0x40, 0x50, 0x80, 0xC8, 0xE8, 0xF0) : (0xB8, 0x3C, 0x44, 0x60, 0x84, 0xA0, 0xA8);
         var counters = new List<PagingCounter>();
         var offset = 0;
         while (true)
@@ -59,7 +62,9 @@ public static class PagingParser
                     BinaryPrimitives.ReadUInt32LittleEndian(item[faultsAt..]),
                     ReadAmount(item[UserTimeAt..]) + ReadAmount(item[SystemTimeAt..]),
                     ReadAmount(item[MemoryAt..]),
-                    Math.Max(0, ReadPointer(item[commitAt..], pointerSize))));
+                    Math.Max(0, ReadPointer(item[commitAt..], pointerSize)),
+                    ReadAmount(item[readAt..]),
+                    ReadAmount(item[writtenAt..])));
             }
 
             var next = BinaryPrimitives.ReadUInt32LittleEndian(item);

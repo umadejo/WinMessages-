@@ -296,7 +296,7 @@ Los registros llevan el nombre del equipo y los de tus programas. No llevan tít
 
 ![Pestaña Disco con una carpeta inventada](docs/disco.png)
 
-**Disco** dice qué carpetas y archivos ocupan más. Elige una unidad y pulsa **Analizar**, o **Analizar una carpeta…**. No abre ningún archivo: solo suma tamaños.
+La pestaña tiene dos apartados. **Espacio** dice qué carpetas y archivos ocupan más. Elige una unidad y pulsa **Analizar**, o **Analizar una carpeta…**. No abre ningún archivo: solo suma tamaños.
 
 - **El mapa** tiene un rectángulo por cada cosa que hay en la carpeta, tan grande como lo que ocupa. Un clic lo elige y dos entran en la carpeta. **Subir** vuelve atrás.
 - **La lista** muestra el contenido de la carpeta, las carpetas más grandes o los archivos más grandes, a cualquier profundidad. Se salta las carpetas que son casi solo otra de dentro.
@@ -310,6 +310,17 @@ Para liberar espacio, elige una carpeta. Los dos botones preguntan antes, con la
 Solo se borran carpetas, y no todas: quedan fuera las de Windows, los programas instalados, las unidades enteras, las de otros usuarios y las principales de tu usuario, como Documentos o Escritorio, aunque sí se puede con las de dentro. Los enlaces a otras carpetas no se siguen. Como administrador no se borra nada.
 
 La suma puede no coincidir con la de Windows: hay carpetas que solo ve un administrador, y algunos archivos de Windows se cuentan más de una vez. Lo que OneDrive tiene solo en la nube no se cuenta.
+
+#### Quién escribe
+
+![Apartado Quién escribe con programas inventados](docs/quien-escribe.png)
+
+**Quién escribe** dice, segundo a segundo, qué programas escriben y leen en el disco. No pide permisos, solo mide mientras lo ves y no guarda nada.
+
+- **La gráfica** muestra en gris lo que escribe y lee el disco de verdad en los últimos 5 minutos. Al elegir un programa en la lista, su parte sale en azul. Pulsa un momento para ver quién escribía en ese segundo, y **Ver todos** para volver.
+- **Pide escribir** es la media de los últimos 3 segundos, con su parte de lo que piden todos los programas. **Total pedido escribir** cuenta desde que abriste el apartado, y **Poner los totales a cero** vuelve a empezar.
+
+**Los programas pueden sumar más que el disco.** Windows retiene en la memoria una parte de lo que mandan guardar, y cuenta también lo que unos programas se pasan a otros. Al revés, no cuenta los archivos que un programa abre directamente en la memoria. Tómalo como una pista de quién escribe, no como una medida exacta. No dice en qué archivos.
 
 ### La pestaña Actualizaciones
 
@@ -516,7 +527,7 @@ Lo que falte por traducir, o una línea que pierda un hueco, sale en inglés. Un
 Cada ZIP lleva `FIRMA.txt`, con la huella SHA-256 de todos sus archivos y la firma del autor. Si alguien cambia un archivo o la lista, la comprobación lo descubre, porque solo el autor puede firmar.
 
 - **En la ventana:** pulsa **Comprobar programa…**, abajo. Comprueba el que estás usando; con **Comprobar un ZIP…** y **Comprobar una carpeta…** miras otra copia, sin extraerla ni abrirla.
-- **En la consola:** `winmessages --verify` o `winmessages --verify WinMessages-3.43.4-64bits.zip`. El código de salida es 0 solo si todo está bien.
+- **En la consola:** `winmessages --verify` o `winmessages --verify WinMessages-3.44.0-64bits.zip`. El código de salida es 0 solo si todo está bien.
 
 Al recibir una versión nueva, comprueba su ZIP con la copia que ya tenías **antes de abrirla**. Un programa cambiado podría decir que él mismo está bien. Por eso, la primera copia tiene que venir de alguien de quien te fíes.
 
