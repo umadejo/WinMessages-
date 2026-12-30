@@ -560,11 +560,23 @@ Lo que falte por traducir, o una línea que pierda un hueco, sale en inglés. Un
 Cada ZIP lleva `FIRMA.txt`, con la huella SHA-256 de todos sus archivos y la firma del autor. Si alguien cambia un archivo o la lista, la comprobación lo descubre, porque solo el autor puede firmar.
 
 - **En la ventana:** pulsa **Comprobar programa…**, abajo. Comprueba el que estás usando; con **Comprobar un ZIP…** y **Comprobar una carpeta…** miras otra copia, sin extraerla ni abrirla.
-- **En la consola:** `winmessages --verify` o `winmessages --verify WinMessages-3.46.0-64bits.zip`. El código de salida es 0 solo si todo está bien.
+- **En la consola:** `winmessages --verify` o `winmessages --verify WinMessages-3.47.0-64bits.zip`. El código de salida es 0 solo si todo está bien.
 
 Al recibir una versión nueva, comprueba su ZIP con la copia que ya tenías **antes de abrirla**. Un programa cambiado podría decir que él mismo está bien. Por eso, la primera copia tiene que venir de alguien de quien te fíes.
 
 También avisa si junto al programa hay otros programas o bibliotecas, que Windows podría cargar al abrirlo. Las versiones anteriores a la 3.35.0 no llevan firma. Esto no quita la advertencia de Windows: para eso hace falta una firma de pago.
+
+### Buscar una versión nueva
+
+![Cuadro que dice que hay una versión nueva y cómo cambiarla](docs/version-nueva.png)
+
+Pulsa **Buscar versión nueva**, abajo. El programa pregunta a GitHub cuál es la última publicada y la compara con la tuya. Si hay una más nueva, **Abrir la página de descarga** la abre en tu navegador y el cuadro explica cómo cambiarla.
+
+- Solo consulta al pulsar el botón: ni al abrirse ni cada cierto tiempo.
+- No descarga ni instala nada, y no envía datos tuyos ni qué versión tienes. GitHub ve tu dirección de internet, como cualquier página que visitas.
+- Si no puede consultarlo, lo dice: nunca da por hecho que tienes la última.
+- No funciona en la ventana de administrador, ni está en la consola.
+- Las versiones anteriores a la 3.47.0 no tienen el botón.
 
 ## Permisos y privacidad
 

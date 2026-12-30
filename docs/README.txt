@@ -162,6 +162,9 @@ INTERNET CONNECTION
   number, never the message. The answer is shown as text and is not verified.
   The search link opens in your browser.
 
+  Look for a new version, at the bottom of the window, asks GitHub which is the
+  latest version published. It sends none of your data and downloads nothing.
+
   Network tests send packets to the computer you type, with none of your data.
   The route test also asks your DNS server for the name of each hop.
   Find devices sends a ping to each address on your network and asks your DNS

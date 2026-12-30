@@ -82,6 +82,10 @@
   <li>If it says <strong>Authentic and unchanged</strong>, you can use it. If it says <strong>Don't use this copy</strong>, delete it.</li>
 </ol>
 <p>Do it before opening the new copy: a fake program could say that it is good. If it is your first copy, you have nothing to compare it with: ask someone you trust for it.</p>
+<h3 class="page">Is there a new version?</h3>
+<p>Click <strong>Look for a new version</strong>, at the bottom. The program looks it up on the internet and tells you. It never looks on its own.</p>
+<figure><img src="en/version-nueva.png" alt="Box saying that there is a new version, with the steps to replace it and the Open the download page button"></figure>
+<p>If there is one, click <strong>Open the download page</strong> and follow the steps in the box. The program doesn't download or install it: you do.</p>
 
 <h2 id="find" class="page">2. What is wrong? Where to look</h2>
 <p>If you came here with a particular problem, start with this table.</p>
@@ -397,27 +401,28 @@
   <tr><td>Create a power plan and put it to work, after asking you</td><td>Profiles</td><td>With <strong>Go back to the previous plan</strong> and <strong>Remove the WinMessages plan</strong></td></tr>
   <tr><td>Turn a network card saving on or off, after asking you</td><td>Profiles, Network card</td><td>With <strong>Go back to the previous value</strong></td></tr>
   <tr><td>Put a limit or a time notice on a program, after asking you</td><td>Quotas</td><td>With <strong>Remove quota</strong>, or by closing the window. If you saved them, with <strong>Stop saving quotas</strong></td></tr>
-  <tr><td>Note down the usage, the programs and the temperatures, after asking you</td><td>Recordings, Resources and Temperatures</td><td>With <strong>Turn off recording</strong></td></tr>
+  <tr><td>Record usage, programs and temperatures, after asking you</td><td>Recordings, Resources and Temperatures</td><td>With <strong>Turn off recording</strong></td></tr>
   <tr><td>Save a list to a file</td><td>Events, Export</td><td>By deleting that file</td></tr>
   </tbody>
 </table>
 <p>The program never changes or deletes the Windows diary. Each version leaves about 8 MB of temporary files, which is very little; the README file explains how to delete them.</p>
 <h3>When Windows asks for permission</h3>
-<p>Sometimes Windows asks whether you let the app make changes, even if it is only going to read. It should only appear <strong>right after you click</strong> one of these buttons:</p>
+<p>Sometimes Windows asks whether you let the app make changes, even if it is only going to read. It should only appear <strong>right after you click</strong> one of these buttons. Otherwise, answer no:</p>
 <ul>
   <li><strong>Show live processes</strong>, in Network. It only looks.</li>
+  <li><strong>See which files</strong>, in Recordings, Disk tab. It only looks.</li>
   <li><strong>See who uses the cache</strong>, in Resources. It only looks. The 32-bit version can't do it.</li>
   <li><strong>Turn saving on</strong>, <strong>Turn saving off</strong> and <strong>Go back to the previous value</strong>, in Profiles, Network card.</li>
   <li><strong>Open as administrator</strong>, in Events and Dumps, to read what is protected.</li>
   <li>Changes to the firewall.</li>
   <li><strong>Show exclusions</strong>, <strong>Add exclusion</strong> and <strong>Remove exclusion</strong>, in Antivirus.</li>
 </ul>
-<p>If it appears at any other time, answer no. Saying no never breaks anything.</p>
 
 <h2 id="privacy" class="page">18. Your privacy</h2>
 <p>The program has no accounts, no advertising and no usage statistics, and it doesn't send what it sees on your computer to anyone. It only goes out to the network in these cases:</p>
 <ul>
   <li><strong>When looking for an explanation.</strong> Only if you click <strong>Ask the forums</strong>: it asks two computer websites and shows the answer as text. It sends the technical name and the number of the entry, never its text. Those websites also see your internet address, like any page you visit.</li>
+  <li><strong>When looking for a new version.</strong> Only if you click that button: it asks GitHub, the website where the program is published. It sends none of your data, but that website sees your internet address.</li>
   <li><strong>When testing the connection.</strong> In Tests, Latency and Devices it sends messages with none of your data, only when you click the button. Latency asks your router and a public server on the internet, 1.1.1.1, run by the company Cloudflare.</li>
   <li><strong>When copying the recordings to another computer.</strong> Only if you choose a folder on your network yourself. They include the name of the computer and of your programs.</li>
   <li><strong>When opening a page.</strong> Some buttons open websites from Microsoft, Google or the makers in your browser.</li>
@@ -472,14 +477,14 @@
   <li><strong>Look before you touch.</strong> You decide the few changes it can make.</li>
   <li><strong>Nothing to install.</strong> It is a file you open and, if you don't like it, delete.</li>
   <li><strong>What is yours stays with you.</strong> There are no accounts and no data is collected.</li>
-  <li><strong>Say what it doesn't know.</strong> If Windows doesn't give a piece of data, or it isn't reliable, the program says so instead of making it up.</li>
+  <li><strong>Say what it doesn't know.</strong> If a piece of data is missing or unreliable, the program says so.</li>
 </ul>
 <h3>What is in the package</h3>
 <table>
   <tbody>
   <tr><td><strong>WinMessages.App.exe</strong></td><td>The window this guide explains</td></tr>
   <tr><td><strong>winmessages.exe</strong></td><td>The version for typing commands, with events only</td></tr>
-  <tr><td><strong>FIRMA.txt</strong></td><td>The author's signature. Don't delete it: it is used to check the program</td></tr>
+  <tr><td><strong>FIRMA.txt</strong></td><td>The signature, to check the program. Keep it</td></tr>
   <tr><td><strong>LICENCIAS.txt</strong></td><td>The licences of the program and of what is inside it</td></tr>
   <tr><td><strong>README.txt</strong> and <strong>LEEME.txt</strong></td><td>The basic instructions, in English and in Spanish</td></tr>
   <tr><td><strong>Guide-WinMessages.pdf</strong> and <strong>Guia-WinMessages.pdf</strong></td><td>This guide, in English and in Spanish</td></tr>
@@ -488,8 +493,8 @@
   </tbody>
 </table>
 <h3>What it doesn't do</h3>
-<p>It doesn't repair, clean or speed up the computer, it doesn't alert you on its own and it doesn't see other computers.</p>
-<p>This guide is for version 3.46.0, from December 2026.</p>
+<p>It doesn't repair, clean or speed up the computer, alert you on its own or see other computers.</p>
+<p>This guide is for version 3.47.0, from December 2026.</p>
 
 </body>
 </html>

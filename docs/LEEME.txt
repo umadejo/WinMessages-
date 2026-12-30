@@ -162,6 +162,9 @@ CONEXIÓN A INTERNET
   número del evento, nunca el mensaje. La respuesta se muestra como texto y no
   está verificada. El enlace de búsqueda se abre en tu navegador.
 
+  Buscar versión nueva, abajo en la ventana, pregunta a GitHub cuál es la última
+  versión publicada. No envía datos tuyos ni descarga nada.
+
   Las pruebas de red envían paquetes al equipo que escribes, sin datos tuyos.
   La de ruta pregunta además a tu servidor DNS el nombre de cada salto.
   Buscar dispositivos envía un ping a cada dirección de tu red y pregunta a tu

@@ -2194,6 +2194,21 @@
     "Programas del registro": "Programs in the recording",
     "Historial": "History",
     "Quién escribe ahora": "Who is writing now",
-    "Espacio por carpetas": "Space by folder"
+    "Espacio por carpetas": "Space by folder",
+    "Hay una versión nueva: la {0}, del {1}. Tienes la {2}.": "There is a new version: {0}, from {1}. You have {2}.",
+    "Tienes la última versión, la {0}, del {1}.": "You have the latest version, {0}, from {1}.",
+    "Tienes la {0}, posterior a la última publicada, la {1}.": "You have {0}, which is later than the last one published, {1}.",
+    "No hace falta hacer nada.": "You don't need to do anything.",
+    "Consulta cancelada.": "Request cancelled.",
+    "No se ha podido consultar si hay una versión nueva.": "Couldn't find out whether there is a new version.",
+    "Motivo: {0}\nPuedes mirarlo tú en la página de descarga.": "Reason: {0}\nYou can look at the download page yourself.",
+    "No se puede abrir el navegador: {0}\nEscribe esta dirección en él: {1}": "Can't open the browser: {0}\nType this address in it: {1}",
+    "Para cambiarla:\n1. Pulsa Abrir la página de descarga y baja el ZIP.\n2. Antes de extraerlo, compruébalo con Comprobar programa… y Comprobar un ZIP…\n3. Si tienes activados el registro o las cuotas guardadas, desactívalos, y cierra WinMessages.\n4. Extrae el ZIP encima de la carpeta actual y vuelve a activar lo que tenías.": "To replace it:\n1. Click Open the download page and download the ZIP.\n2. Before extracting it, check it with Check program… and Check a ZIP…\n3. If recording or saved quotas are turned on, turn them off, and close WinMessages.\n4. Extract the ZIP over the current folder and turn back on whatever you had.",
+    "la página del programa ya no está donde estaba.": "the program's page is no longer where it was.",
+    "_Abrir la página de descarga": "Open the _download page",
+    "_Volver a consultar": "_Ask again",
+    "Buscar versión nueva": "Look for a new version",
+    "Pregunta a GitHub solo al pulsar el botón. No envía datos tuyos ni descarga nada; GitHub ve tu dirección de internet, como cualquier página que visitas.": "It asks GitHub only when you click the button. It sends none of your data and downloads nothing; GitHub sees your internet address, like any page you visit.",
+    "Pregunta a GitHub si hay una versión más nueva. No descarga nada. Como administrador no se conecta": "Asks GitHub whether there is a newer version. It downloads nothing. As administrator it doesn't connect"
   }
 }

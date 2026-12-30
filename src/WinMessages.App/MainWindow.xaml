@@ -141,6 +141,8 @@
                       ItemsSource="{Binding AvailableLanguages}" DisplayMemberPath="Name" SelectedItem="{Binding Language}"
                       ToolTip="{app:Tr 'Al cambiarlo, la ventana se vuelve a abrir y lee los datos de nuevo'}" />
             <Label x:Name="LanguageLabel" DockPanel.Dock="Right" Target="{Binding ElementName=LanguageBox}" Content="Idioma / Language" Margin="12,0,8,0" Padding="0" VerticalAlignment="Center" />
+            <Button x:Name="ReleaseButton" DockPanel.Dock="Right" Content="{app:Tr 'Buscar versión nueva'}" Click="OnReleaseClick" IsEnabled="{Binding OpensBrowser}" Height="26" Padding="10,0" Margin="8,0,0,0"
+                    ToolTipService.ShowOnDisabled="True" ToolTip="{app:Tr 'Pregunta a GitHub si hay una versión más nueva. No descarga nada. Como administrador no se conecta'}" />
             <Button x:Name="IntegrityButton" DockPanel.Dock="Right" Content="{app:Tr 'Comprobar programa…'}" Click="OnIntegrityClick" Height="26" Padding="10,0" Margin="8,0,0,0"
                     ToolTip="{app:Tr 'Comprueba con su firma que nadie ha cambiado los archivos de WinMessages'}" />
             <ProgressBar DockPanel.Dock="Right" Width="140" Height="6" IsIndeterminate="{Binding IsLoading}"

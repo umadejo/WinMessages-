@@ -2,6 +2,10 @@
 
 Lo más nuevo, arriba. [In English](CHANGELOG.md).
 
+## 3.47.0 (diciembre de 2026)
+
+- **Buscar versión nueva**, abajo en la ventana: pregunta a GitHub, solo al pulsarlo, si hay una más reciente, y explica cómo cambiarla. No descarga nada.
+
 ## 3.46.0 (diciembre de 2026)
 
 - **Registros** dice quién ha hecho qué y a qué hora: en cada pestaña, la lista enseña qué programa usó más de eso y cuándo fue su máximo, y **Ir a su máximo** lleva a ese momento.

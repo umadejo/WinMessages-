@@ -112,7 +112,7 @@ public class ReadOnlyTests
     // Sacar archivos de un ZIP, que es texto ajeno, o firmar: en ningún sitio. La firma se hace fuera del programa.
     [InlineData(@"ExtractTo|ZipFile\b|ZipArchiveMode\.(Create|Update)", null)]
     [InlineData(@"SignData|SignHash|CngKey|ImportPkcs8|ImportECPrivateKey|ExportECPrivateKey", null)]
-    // Conexiones de red: solo para consultar a los foros, aprobado por el usuario.
+    // Conexiones de red: solo para consultar a los foros y si hay una versión nueva, aprobado por el usuario.
     [InlineData(NetworkTypes, "ServiceClient.cs")]
     // Páginas web dentro del programa, que ejecutarían código ajeno: en ningún sitio, por decisión del usuario.
     [InlineData(@"WebView|WebBrowser|HtmlDocument|XamlReader|Assembly\.Load|JavaScript", null)]
@@ -452,6 +452,24 @@ public class ReadOnlyTests
         Assert.Equal(["PendingDrivers", "PendingSystem", "InstalledSystem"], Regex.Matches(code, @"CreateSearcher\(\)\.Search\((\w+)\)").Select(match => match.Groups[1].Value));
         Assert.Equal(3, Regex.Count(code, @"\.(Begin)?Search\("));
         Assert.Single(Regex.Matches(code, @"\.QueryHistory\("));
+    }
+
+    [Fact]
+    public void NewVersions_AreOnlyAskedForWithTheButton()
+    {
+        // Aprobado por el usuario: una sola dirección, al pulsar el botón, sin descargar nada y nunca como administrador ni desde la consola.
+        var app = Path.Combine(FindSourceFolder(), "WinMessages.App");
+        var service = File.ReadAllText(Path.Combine(app, "ServiceClient.cs"));
+        Assert.Equal(2, Regex.Count(service, @"\bReadAsync\((address|new Uri\(ReleaseCheck\.Service\)), cancellation\)"));
+        Assert.Single(Regex.Matches(service, @"SendAsync\("));
+        Assert.Contains("Environment.IsPrivilegedProcess", service);
+
+        IEnumerable<string?> Users(string pattern) => Directory.GetFiles(FindSourceFolder(), "*.cs", SearchOption.AllDirectories)
+            .Where(path => !Regex.IsMatch(path, @"[\\/](obj|bin)[\\/]") && Regex.IsMatch(File.ReadAllText(path), pattern)).Select(Path.GetFileName).Order();
+        Assert.Equal(["ReleasePanel.cs"], Users(@"\.ReadLatestAsync\("));
+        Assert.Equal(["MainWindow.xaml.cs"], Users(@"new ReleaseWindow\("));
+        Assert.Single(Regex.Matches(File.ReadAllText(Path.Combine(app, "MainWindow.xaml.cs")), @"new ReleaseWindow\("));
+        Assert.Equal(["ReleaseCheck.cs"], Users(@"github\.com"));
     }
 
     [Fact]

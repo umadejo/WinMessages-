@@ -142,7 +142,8 @@ public sealed class MainViewModel : Observable
         IQuotaStore? quotaStore = null,
         IRecorderTask? quotaTask = null,
         IDiskActivityReader? diskActivity = null,
-        IFileWrites? fileWrites = null)
+        IFileWrites? fileWrites = null,
+        IReleaseClient? releases = null)
     {
         this.source = source;
         this.elevation = elevation;
@@ -150,6 +151,7 @@ public sealed class MainViewModel : Observable
         this.clock = clock ?? TimeProvider.System;
         range = Ranges[1];
         theme = Themes[0];
+        Release = releases is null || elevation.IsElevated ? null : new ReleasePanel(releases, browser, typeof(MainViewModel).Assembly.GetName().Version!);
         Detail = new EventDetail(xmlSource, elevation.IsElevated ? null : forums);
         Network = new NetworkPanel(network ?? new NetworkReader());
         Connections = new ConnectionPanel(connections ?? new ConnectionReader());
@@ -220,6 +222,9 @@ public sealed class MainViewModel : Observable
     public event Action<Language>? LanguageRequested;
 
     public string Title => elevation.IsElevated ? "WinMessages (Administrador)" : "WinMessages";
+
+    /// <summary>Busca una versión nueva, o <c>null</c> si no se puede: como administrador el programa no se conecta.</summary>
+    public ReleasePanel? Release { get; }
 
     /// <summary>Como administrador no: el navegador heredaría los permisos, y el enlace se copia.</summary>
     public bool OpensBrowser => !elevation.IsElevated;

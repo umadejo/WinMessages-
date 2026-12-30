@@ -560,11 +560,23 @@ Anything left untranslated, or a line that loses one of its slots, appears in En
 Each ZIP carries `FIRMA.txt`, with the SHA-256 hash of all its files and the author's signature. If someone changes a file or the list, the check finds out, because only the author can sign.
 
 - **In the window:** click **Check program…**, at the bottom. It checks the one you are using; **Check a ZIP…** and **Check a folder…** look at another copy, without extracting or opening it.
-- **On the console:** `winmessages --verify` or `winmessages --verify WinMessages-3.46.0-64bits.zip`. The exit code is 0 only if everything is right.
+- **On the console:** `winmessages --verify` or `winmessages --verify WinMessages-3.47.0-64bits.zip`. The exit code is 0 only if everything is right.
 
 When you receive a new version, check its ZIP with the copy you already had **before opening it**. A changed program could say that it is fine itself. That is why the first copy has to come from someone you trust.
 
 It also warns you if there are other programs or libraries next to the program, which Windows could load when opening it. Versions before 3.35.0 carry no signature. This doesn't remove the Windows warning: that takes a paid signature.
+
+### Looking for a new version
+
+![Box saying that there is a new version and how to replace it](docs/en/version-nueva.png)
+
+Click **Look for a new version**, at the bottom. The program asks GitHub which is the latest one published and compares it with yours. If there is a newer one, **Open the download page** opens it in your browser and the box explains how to replace it.
+
+- It only asks when you click the button: not when it opens, nor every so often.
+- It downloads and installs nothing, and sends none of your data nor which version you have. GitHub sees your internet address, like any page you visit.
+- If it can't find out, it says so: it never assumes that you have the latest one.
+- It doesn't work in the administrator window, and isn't on the console.
+- Versions before 3.47.0 don't have the button.
 
 ## Permissions and privacy
 

@@ -682,6 +682,14 @@ public partial class MainWindow : Window
 
     private void OnCopyClick(object sender, RoutedEventArgs e) => Copy(model.Detail.VisibleText);
 
+    private void OnReleaseClick(object sender, RoutedEventArgs e)
+    {
+        if (model.Release is { } release)
+        {
+            new ReleaseWindow(release, () => model.Theme.Choice) { Owner = this }.ShowDialog();
+        }
+    }
+
     private void OnIntegrityClick(object sender, RoutedEventArgs e) =>
         new IntegrityWindow(new IntegrityPanel(), () => model.Theme.Choice, text => Copy(text)) { Owner = this }.ShowDialog();
 

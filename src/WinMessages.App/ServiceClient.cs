@@ -15,12 +15,12 @@ public sealed class ServiceException(int code, string text) : IOException(Tr($"e
 }
 
 /// <summary>
-/// Única conexión del programa a internet, aparte de las pruebas de red. Solo admite el servicio de <see cref="ForumSearch"/>,
+/// Única conexión del programa a internet, aparte de las pruebas de red. Solo admite el servicio de <see cref="ForumSearch"/> y el de <see cref="ReleaseCheck"/>,
 /// no guarda cookies, no sigue redirecciones y nunca se usa como administrador.
 /// </summary>
-public sealed class ServiceClient(HttpMessageHandler? handler = null)
+public sealed class ServiceClient(HttpMessageHandler? handler = null) : IReleaseClient
 {
-    // Los foros rechazan a los programas que no se identifican.
+    // Los dos servicios rechazan a los programas que no se identifican.
     private const string UserAgent = "event-log-viewer/1.0";
 
     private readonly HttpClient client = new(handler ?? new HttpClientHandler
@@ -35,13 +35,15 @@ public sealed class ServiceClient(HttpMessageHandler? handler = null)
     };
 
     /// <exception cref="IOException">No se ha podido consultar, con el motivo para el usuario.</exception>
-    public async Task<string> ReadForumAsync(Uri address, CancellationToken cancellation)
-    {
-        if (address.GetLeftPart(UriPartial.Path) != ForumSearch.Service)
-        {
-            throw new ArgumentException(Tr("El programa no se conecta a esa dirección."), nameof(address));
-        }
+    public Task<string> ReadForumAsync(Uri address, CancellationToken cancellation) => address.GetLeftPart(UriPartial.Path) == ForumSearch.Service
+        ? ReadAsync(address, cancellation)
+        : throw new ArgumentException(Tr("El programa no se conecta a esa dirección."), nameof(address));
 
+    /// <summary>La última versión publicada de WinMessages. No dice cuál se está usando.</summary>
+    public Task<string> ReadLatestAsync(CancellationToken cancellation) => ReadAsync(new Uri(ReleaseCheck.Service), cancellation);
+
+    private async Task<string> ReadAsync(Uri address, CancellationToken cancellation)
+    {
         if (Environment.IsPrivilegedProcess)
         {
             throw new IOException(Tr("como administrador el programa no se conecta a internet."));

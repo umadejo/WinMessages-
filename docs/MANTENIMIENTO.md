@@ -6,7 +6,7 @@ Qué hay que hacer, y cada cuánto, para que WinMessages siga funcionando y sea 
 
 - **Los `.exe` llevan .NET dentro.** Por eso no hay que instalar nada, pero también por eso Windows Update no arregla ese .NET: cada fallo de seguridad que corrige Microsoft exige publicar otra versión.
 - **Windows cambia.** Algunos datos salen de funciones que Microsoft no documenta y que puede cambiar en cualquier actualización.
-- **El programa no avisa de que hay una versión nueva**, porque no se conecta por su cuenta. Quien lo usa tiene que enterarse por otra vía.
+- **El programa no avisa por su cuenta de que hay una versión nueva.** Lo mira solo cuando alguien pulsa **Buscar versión nueva**, y las anteriores a la 3.47.0 no tienen ese botón.
 
 ## Calendario
 
@@ -93,6 +93,8 @@ Las pruebas fallan si a una traducción le falta un texto, un apartado o una ima
 
 **Si una versión sale mal**, se marca como preliminar en la página de versiones, para que la recomendada vuelva a ser la anterior, y se publica el arreglo con otro número. Nunca se cambian los archivos de una versión ya publicada.
 
+**El botón Buscar versión nueva** lee la que GitHub marca como última, y espera que se llame `v` y tres números, como `v3.47.0`. Si el repositorio cambia de nombre o deja de ser público, dejará de funcionar en las copias ya repartidas.
+
 **La clave de firma** está solo en el usuario de Windows de quien la creó y no se puede copiar. Si se pierde ese usuario, hay que crear otra, y las copias antiguas dirán que las nuevas no son auténticas: habría que avisarlo en la página de versiones.
 
 ## Hasta cuándo
@@ -106,4 +108,4 @@ Las pruebas fallan si a una traducción le falta un texto, un apartado o una ima
 
 ## Cómo enterarse de una versión nueva
 
-En la [página de versiones](https://github.com/umadejo/WinMessages-/releases) están todas. Con una cuenta de GitHub, **Watch**, **Custom** y **Releases** envía un correo con cada una. Sin cuenta sirve cualquier lector de noticias, con la dirección `https://github.com/umadejo/WinMessages-/releases.atom`.
+Con el botón **Buscar versión nueva**, abajo en la ventana, desde la 3.47.0. En la [página de versiones](https://github.com/umadejo/WinMessages-/releases) están todas. Con una cuenta de GitHub, **Watch**, **Custom** y **Releases** envía un correo con cada una. Sin cuenta sirve cualquier lector de noticias, con la dirección `https://github.com/umadejo/WinMessages-/releases.atom`.

@@ -6,7 +6,7 @@ What has to be done, and how often, for WinMessages to keep working and stay sec
 
 - **The `.exe` files carry .NET inside.** That is why nothing has to be installed, but it is also why Windows Update doesn't fix that .NET: every security fix from Microsoft requires releasing another version.
 - **Windows changes.** Some data comes from functions that Microsoft doesn't document and can change in any update.
-- **The program doesn't announce new versions**, because it never connects on its own. People who use it have to find out some other way.
+- **The program doesn't announce new versions on its own.** It only looks when someone clicks **Look for a new version**, and versions before 3.47.0 don't have that button.
 
 ## Calendar
 
@@ -93,6 +93,8 @@ The tests fail if a translation is missing a text, a section or an image.
 
 **If a release goes wrong**, it is marked as a pre-release on the releases page, so that the previous one is recommended again, and the fix is released under another number. The files of a published version are never changed.
 
+**The Look for a new version button** reads the one that GitHub marks as the latest, and expects it to be called `v` and three numbers, such as `v3.47.0`. If the repository is renamed or stops being public, it will stop working in the copies already handed out.
+
 **The signing key** exists only in the Windows account of whoever created it and can't be copied. If that account is lost, another key has to be created, and old copies will say that the new ones aren't authentic: that would have to be announced on the releases page.
 
 ## Until when
@@ -106,4 +108,4 @@ The tests fail if a translation is missing a text, a section or an image.
 
 ## How to find out about a new version
 
-They are all on the [releases page](https://github.com/umadejo/WinMessages-/releases). With a GitHub account, **Watch**, **Custom** and **Releases** sends an email for each one. Without an account, any news reader works, with the address `https://github.com/umadejo/WinMessages-/releases.atom`.
+With the **Look for a new version** button, at the bottom of the window, since 3.47.0. They are all on the [releases page](https://github.com/umadejo/WinMessages-/releases). With a GitHub account, **Watch**, **Custom** and **Releases** sends an email for each one. Without an account, any news reader works, with the address `https://github.com/umadejo/WinMessages-/releases.atom`.

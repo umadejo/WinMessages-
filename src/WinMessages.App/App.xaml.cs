@@ -36,7 +36,8 @@ public partial class App : Application
     private MainViewModel CreateModel()
     {
         var source = new LocalSource();
-        return new(source, source, new Elevation(), new Browser(), new ForumClient(new ServiceClient())) { StartNotices = [.. problems, .. FindMismatch(Environment.Is64BitProcess, Environment.Is64BitOperatingSystem)] };
+        var service = new ServiceClient();
+        return new(source, source, new Elevation(), new Browser(), new ForumClient(service), releases: service) { StartNotices = [.. problems, .. FindMismatch(Environment.Is64BitProcess, Environment.Is64BitOperatingSystem)] };
     }
 
     /// <summary>Aviso para quien usa la versión de 32 bits en un Windows de 64. Funciona, pero la otra hace más.</summary>
