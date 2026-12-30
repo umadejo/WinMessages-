@@ -49,6 +49,9 @@ public sealed class JournalPanel : Observable
     /// <summary>Pestaña del registro y la carpeta. Antes van el resumen y una por cada <see cref="JournalChartKind"/>.</summary>
     public static readonly int SetupTab = Enum.GetValues<JournalChartKind>().Length + 1;
 
+    /// <summary>Pestaña del disco, que lleva dentro también lo de ahora y lo que ocupa.</summary>
+    public const int DiskTab = (int)JournalChartKind.Disk + 1;
+
     // Un NAS apagado puede tardar mucho en no contestar.
     private static readonly TimeSpan CopiesTimeout = TimeSpan.FromSeconds(10);
 
@@ -64,12 +67,15 @@ public sealed class JournalPanel : Observable
     private DateTime end = DateTime.UnixEpoch;
     private DateTime? moment;
     private string? program;
-    private ResourceRow? selectedRow;
+    private JournalRow? selectedRow;
     private bool isRebuilding;
     private bool isListed;
     private int tab;
     private int core = AllCores;
     private bool showsPrograms = true;
+    private IReadOnlyList<JournalProgram> programs = [];
+    private bool isCountedMoment;
+    private JournalColumns columns = JournalRows.GetColumns(JournalChartKind.Cpu, isMoment: false);
     private IReadOnlyList<JournalCoreOption> coreOptions = [];
     private string status = "";
     private string copies = "";
@@ -97,6 +103,7 @@ public sealed class JournalPanel : Observable
         ];
         AllCoresCommand = new Command(() => Core = AllCores, () => Core != AllCores);
         ToggleProgramsCommand = new Command(() => ShowsPrograms = !ShowsPrograms, () => true);
+        PeakCommand = new Command(GoToPeak, () => selectedRow?.Time is not null);
         ForgetCommand = new Command(() => (Program, Moment) = (null, null), () => moment is not null || program is not null);
     }
 
@@ -120,6 +127,9 @@ public sealed class JournalPanel : Observable
     /// <summary>Quita el momento y el programa elegidos.</summary>
     public Command ForgetCommand { get; }
 
+    /// <summary>Elige el momento en que el programa elegido hizo más.</summary>
+    public Command PeakCommand { get; }
+
     public IReadOnlyList<JournalChartOption> Charts { get; }
 
     /// <summary>Lo que se dibuja: lo marcado en el resumen o, en las demás pestañas, lo suyo.</summary>
@@ -136,7 +146,8 @@ public sealed class JournalPanel : Observable
             if (value >= 0 && value <= SetupTab && value != tab)
             {
                 Set(ref tab, value);
-                foreach (var name in (string[])[nameof(IsSummary), nameof(IsDetailed), nameof(ShowsCores), nameof(Kinds), nameof(ChartSummary)])
+                BuildRows();
+                foreach (var name in (string[])[nameof(IsSummary), nameof(IsDetailed), nameof(ShowsCores), nameof(Kinds), nameof(ChartSummary), nameof(Title)])
                 {
                     Notify(name);
                 }
@@ -268,14 +279,31 @@ public sealed class JournalPanel : Observable
             if (value is null)
             {
                 Set(ref selectedRow, null, nameof(SelectedRow));
+                PeakCommand.Refresh();
             }
         }
     }
 
     /// <remarks>Es siempre la misma lista, para que la ventana conserve el orden por columnas.</remarks>
-    public RowList<ResourceRow> Rows { get; } = new([]);
+    public RowList<JournalRow> Rows { get; } = new([]);
 
-    public ResourceRow? SelectedRow
+    /// <summary>Títulos de las columnas, que cambian con la pestaña y al elegir un momento.</summary>
+    public JournalColumns Columns
+    {
+        get => columns;
+        private set
+        {
+            if (value != columns)
+            {
+                Set(ref columns, value);
+            }
+        }
+    }
+
+    /// <summary>En el resumen, el que más de cada cosa y cuándo. En las demás, qué dice y qué no la lista.</summary>
+    public string Note => day is null ? "" : IsSummary ? isCountedMoment ? "" : JournalRows.DescribeLeaders(programs) : JournalRows.Describe(day, ShownKind);
+
+    public JournalRow? SelectedRow
     {
         get => selectedRow;
         set
@@ -283,6 +311,7 @@ public sealed class JournalPanel : Observable
             if (!isRebuilding && value is not null)
             {
                 Set(ref selectedRow, value);
+                PeakCommand.Refresh();
                 Program = value.Name;
             }
         }
@@ -295,7 +324,7 @@ public sealed class JournalPanel : Observable
     public string RangeText => day is null ? "" : Tr($"Se ve {JournalReport.Range(start, end)} ({JournalReport.Duration(end - start)})");
 
     public string Title => day is null ? ""
-        : moment is { } time ? $"{time.ToLocalTime():HH:mm:ss} · {JournalReport.Describe(day, day.FindNearest(time))}"
+        : moment is { } time ? $"{time.ToLocalTime():HH:mm:ss} · {JournalReport.Describe(day, day.FindNearest(time), ShownKind)}"
         : Tr($"Programas {JournalReport.Range(start, end)}");
 
     /// <summary>Las gráficas en palabras, para los lectores de pantalla.</summary>
@@ -307,7 +336,9 @@ public sealed class JournalPanel : Observable
         : Tr("No hay registros.\nActívalos en la pestaña Registro y carpeta, o abre un archivo de otro equipo.");
 
     /// <summary>Texto para copiar.</summary>
-    public string Text => day is null ? "" : JournalReport.ToText(day, start, end, Title, Rows);
+    public string Text => day is null ? "" : JournalReport.ToText(day, start, end, JournalRows.ToText(Title, Columns, Rows));
+
+    private JournalChartKind? ShownKind => IsDetailed ? (JournalChartKind)(tab - 1) : null;
 
     private (DateTime Start, DateTime End) Limits => day is not { Times.Count: > 0 } ? (DateTime.UnixEpoch, DateTime.UnixEpoch)
         : (day.Times[0], day.Times[^1] - day.Times[0] < MinRange ? day.Times[0] + MinRange : day.Times[^1]);
@@ -400,6 +431,21 @@ public sealed class JournalPanel : Observable
 
     private JournalLengthOption CreateLength(TimeSpan length, string label) =>
         new(length, label, new Command(() => ShowLength(length), () => day is not null && Limits.End - Limits.Start > length));
+
+    private void GoToPeak()
+    {
+        if (selectedRow?.Time is { } time)
+        {
+            // Un minuto de red puede acabar después de lo que se ve.
+            if (time < start || time > end)
+            {
+                var half = (end - start) / 2;
+                Show(time - half, time + half);
+            }
+
+            Moment = time;
+        }
+    }
 
     private void ShowAll() => Show(Limits.Start, Limits.End);
 
@@ -554,6 +600,7 @@ public sealed class JournalPanel : Observable
         counting?.Cancel();
         if (day is not { } source)
         {
+            programs = [];
             Rows.Replace([]);
             return;
         }
@@ -565,10 +612,8 @@ public sealed class JournalPanel : Observable
             var rows = await Task.Run(() => source.GetPrograms(from, to, cancellation.Token), cancellation.Token);
             if (!cancellation.IsCancellationRequested && source == day)
             {
-                isRebuilding = true;
-                Rows.Replace(rows);
-                isRebuilding = false;
-                Set(ref selectedRow, Rows.FirstOrDefault(row => row.Name.Equals(program, StringComparison.OrdinalIgnoreCase)), nameof(SelectedRow));
+                (programs, isCountedMoment) = (rows, moment is not null);
+                BuildRows();
                 Notify(nameof(Title));
             }
         }
@@ -583,6 +628,24 @@ public sealed class JournalPanel : Observable
                 counting = null;
             }
         }
+    }
+
+    // Al cambiar de pestaña no hay que contar de nuevo: solo se enseña otra cosa de los mismos programas.
+    private void BuildRows()
+    {
+        if (day is null || tab == SetupTab)
+        {
+            return;
+        }
+
+        var kind = JournalRows.KindOf(day, ShownKind);
+        Columns = JournalRows.GetColumns(kind, isCountedMoment);
+        isRebuilding = true;
+        Rows.Replace(JournalRows.Create(programs, kind, isCountedMoment));
+        isRebuilding = false;
+        Set(ref selectedRow, Rows.FirstOrDefault(row => row.Name.Equals(program, StringComparison.OrdinalIgnoreCase)), nameof(SelectedRow));
+        PeakCommand.Refresh();
+        Notify(nameof(Note));
     }
 
     private void OnChartsChanged() => Notify(nameof(Kinds));

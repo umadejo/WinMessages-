@@ -70,25 +70,30 @@ LA PESTAÑA TEMPERATURAS
   el procesador, la memoria ni la placa base: Windows no la da sin instalar
   un controlador, y este programa no instala ninguno.
 
-LA PESTAÑA DISCO
-  Dice qué carpetas y archivos ocupan más. Puede mover una carpeta a la
-  Papelera o borrarla del todo: siempre pregunta antes, y no deja borrar las
-  de Windows ni las de los programas. Lee bien la pregunta: lo que se borra
-  definitivamente no se puede recuperar.
-  En Quién escribe se ve, en directo, qué programas escriben y leen en el
+EL DISCO, DENTRO DE LA PESTAÑA REGISTROS
+  En Registros, pestaña Disco, hay tres apartados: Historial, Quién escribe
+  ahora y Espacio por carpetas.
+  Espacio por carpetas dice qué carpetas y archivos ocupan más. Puede mover una
+  carpeta a la Papelera o borrarla del todo: siempre pregunta antes, y no deja
+  borrar las de Windows ni las de los programas. Lee bien la pregunta: lo que se
+  borra definitivamente no se puede recuperar.
+  En Quién escribe ahora se ve, en directo, qué programas escriben y leen en el
   disco. Es orientativo: Windows cuenta lo que piden, no lo que llega al disco.
   Con Ver en qué archivos salen también los nombres: Windows pide permiso de
   administrador. No se ve su contenido ni se guarda nada.
 
 LA PESTAÑA ACTUALIZACIONES
-  Dice qué actualizaciones de Windows faltan, cuáles son versiones finales y
-  cuáles preliminares o de prueba, y las últimas instaladas. No busca, descarga
+  Dice qué actualizaciones de Windows faltan, cuáles son obligatorias, cuáles se
+  instalan solas y cuáles son opcionales, si son versiones finales, preliminares
+  o de prueba, y las últimas instaladas. No busca, descarga
   ni instala nada: eso se hace en Windows Update, que se abre con un botón.
 
 LA PESTAÑA REGISTROS
   Guarda qué hacía el equipo en cada segundo, para verlo después en gráficas y
-  ampliar cualquier rato. Se activa con Activar registro. Mientras lo está,
-  WinMessages sigue en marcha sin ventana, con muy poco consumo.
+  ampliar cualquier rato. Dice también qué programa hizo más de cada cosa y a
+  qué hora: procesador, memoria, paginación, disco y red.
+  Se activa con Activar registro. Mientras lo está, WinMessages sigue en marcha
+  sin ventana, con muy poco consumo.
   Guarda un archivo comprimido por día, de unos 7 MB, durante 30 días, en:
     %LOCALAPPDATA%\WinMessages\Registros
   Puedes copiarlos además a otra carpeta, a un NAS o a una carpeta compartida.

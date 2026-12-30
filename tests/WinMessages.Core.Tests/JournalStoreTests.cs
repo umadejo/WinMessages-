@@ -294,7 +294,7 @@ public sealed class JournalStoreTests : IDisposable
         Assert.Equal((start, true), (panel.Start, panel.End - panel.Start >= TimeSpan.FromSeconds(10)));
 
         panel.Moment = panel.Day.Times[3];
-        await WaitAsync(() => panel.Rows.Count > 0 && panel.Rows[0].MaxCpu is null);
+        await WaitAsync(() => panel.Rows.Count > 0 && panel.Columns.Time.Length == 0);
         panel.SelectedRow = panel.Rows[0];
         Assert.Equal("programa", panel.Program);
         panel.ForgetCommand.Execute(null);
@@ -364,6 +364,49 @@ public sealed class JournalStoreTests : IDisposable
         panel.SelectedDay = panel.Days[1];
         await WaitAsync(() => panel.Day!.Times.Count == 10);
         Assert.False(minute.CanExecute(null));
+    });
+
+    [Fact]
+    public Task Panel_SaysWhoDidWhatInEachTab() => OneThread.RunAsync(async () =>
+    {
+        var writer = new JournalWriter(new("OTRO", 1, 16 * Gigabyte, Gigabyte, TimeSpan.FromSeconds(1)));
+        var text = string.Concat(Enumerable.Range(0, 61).Select(second => writer.Write(new(
+            Now.AddSeconds(second), 10, 5, [15], Gigabyte, 0, 0, 0, 0, 0, 0, 0, [new("juego", 9, Gigabyte, 1), new("copias", 1, 1 << 20, 1)], null)
+        {
+            Disk = second == 20 ? [new("copias", 0, 50 << 20, 0)] : second == 25 ? [new("copias", 60 << 20, 0, 0)] : second == 30 ? [new("juego", 1 << 20, 0, 9)] : [],
+            Network = second == 60 ? new(Now, Now.AddMinutes(1), 0, 0, [new("juego", 5 << 20, 0)]) : null,
+        })));
+        var path = Path.Combine(root, "otro.tsv");
+        File.WriteAllText(path, text);
+        var panel = CreatePanel(out _);
+        await panel.OpenFileAsync(path);
+        await WaitAsync(() => panel.Rows.Count > 0);
+
+        // Cada máximo con su hora, aunque sean del mismo programa.
+        Assert.Contains($"pide escribir, copias (50 MB; su máximo, a las {Now.AddSeconds(20).ToLocalTime():HH:mm:ss})", panel.Note);
+        Assert.Contains($"pide leer, copias (60 MB; su máximo, a las {Now.AddSeconds(25).ToLocalTime():HH:mm:ss})", panel.Note);
+
+        // Cambiar de pestaña no vuelve a contar: los mismos programas, con otros datos.
+        foreach (var (kind, first) in new[] { (JournalChartKind.Disk, "copias"), (JournalChartKind.Paging, "juego"), (JournalChartKind.Network, "juego"), (JournalChartKind.Temperatures, "juego") })
+        {
+            panel.Tab = (int)kind + 1;
+            Assert.Equal(first, panel.Rows[0].Name);
+            Assert.Equal(JournalRows.GetColumns(JournalRows.KindOf(panel.Day!, kind), isMoment: false), panel.Columns);
+            Assert.NotEqual("", panel.Note);
+        }
+
+        panel.Tab = JournalPanel.DiskTab;
+        Assert.False(panel.PeakCommand.CanExecute(null));
+        panel.SelectedRow = panel.Rows[0];
+
+        // Lo que ha hecho más, contando lectura y escritura. Aunque no se vea ese rato.
+        panel.Show(Now.AddSeconds(20), Now.AddSeconds(45));
+        panel.PeakCommand.Execute(null);
+        Assert.Equal(Now.AddSeconds(25), panel.Moment);
+        await WaitAsync(() => panel.Columns.Time.Length == 0);
+        Assert.Equal(("copias", "60 MB/s"), (Assert.Single(panel.Rows).Name, panel.Rows[0].Second.Text));
+        Assert.Equal(("copias", false), (panel.Program, panel.PeakCommand.CanExecute(null)));
+        Assert.Contains("60 MB/s", panel.Text);
     });
 
     [Fact]

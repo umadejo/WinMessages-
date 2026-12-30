@@ -264,6 +264,10 @@ El registro es el mismo de **Recursos**: con **Activar registro** se anotan a la
 
 ![Pestaña Núcleos de Registros: una gráfica pequeña para cada uno de los 28 núcleos, durante 10 minutos](docs/registros-detalle.png)
 
+![Pestaña Paginación de Registros con datos inventados: lo leído del disco a la RAM y lo escrito de la RAM al disco, y debajo qué programas necesitaron leer](docs/registros-paginacion.png)
+
+![Pestaña Disco de Registros con datos inventados: lo leído y lo escrito, y debajo cuánto ha pedido cada programa y a qué hora hizo más](docs/registros-disco.png)
+
 **Registros** guarda qué hacía el equipo en cada segundo, para examinarlo después, al estilo de `nmon`. Está desactivado hasta que pulsas **Activar registro**, en **Registro y carpeta**.
 
 Anota el procesador y cada núcleo, la memoria RAM, la paginación, el disco, la red y todos los programas. Las temperaturas, cada 5 segundos. También puedes elegir una muestra cada 5 segundos, cada 10 o cada minuto.
@@ -277,9 +281,19 @@ Anota el procesador y cada núcleo, la memoria RAM, la paginación, el disco, la
 - **Arrastra sobre una gráfica** para ampliar ese rato. También con **Acercar**, **Alejar** y las flechas ◀ ▶, o con Ctrl y la rueda del ratón.
 - **1 minuto, 10 minutos, 1 hora** y **6 horas** enseñan ese rato alrededor de lo que estás viendo. De cerca, cada muestra lleva un punto: con una por segundo, ese es el máximo detalle.
 - La lista de abajo dice qué programas trabajaban en el tramo que se ve. **Pulsa en un punto** y enseña solo ese segundo. Elige un programa y su línea sale en azul.
+- **La lista cambia con la pestaña.** Dice quién ha hecho más de eso y a qué hora fue su máximo: el procesador, la memoria y cuánto ha crecido, las lecturas de paginación, lo pedido al disco o la red. **Ir a su máximo** enseña ese momento. El **Resumen** nombra al que más de cada cosa.
+- **Pasa el ratón por una gráfica** y la nota dice también los tres programas que más hacían entonces.
 - **Ocultar programas** quita esa lista y deja más alto a las gráficas.
 - En **Núcleos** hay una gráfica por núcleo, todas de 0 a 100 %. Pulsa una, o elígela en la lista, para verla en grande. En **Resumen** salen como una fila por núcleo: cuanto más color, más trabajaba.
 - **Copiar** da las medias, los máximos y los programas de lo que se ve.
+
+**Qué se sabe y qué no:**
+
+- **Paginación** separa lo leído del disco a la RAM de lo escrito de la RAM al disco. De lo leído se sabe qué programa lo necesitaba. Lo escrito lo saca Windows por su cuenta para dejar sitio, y no dice de qué programa era.
+- **Disco:** las gráficas son lo que mueve el disco, y la lista, lo que pide cada programa, que puede sumar más.
+- **Red:** Windows da la de cada programa por minutos, no por segundos.
+- **Núcleos** y **Temperaturas:** Windows no dice qué programa usa cada núcleo ni cuál calienta cada pieza. La lista enseña quién usaba el procesador.
+- Los días grabados antes de la versión 3.46.0 no dicen quién usaba el disco ni la red.
 
 **Dónde se guarda:**
 
@@ -288,15 +302,19 @@ Anota el procesador y cada núcleo, la memoria RAM, la paginación, el disco, la
 - **Probar carpeta** comprueba paso a paso si se encuentra el equipo, si comparte archivos, si se puede entrar, escribir y leer, y cuántos días caben. Dice qué paso falla y qué mirar.
 - Si pide contraseña, pulsa **Abrir carpeta** y escríbela en el cuadro de Windows, marcando **Recordar mis credenciales**. WinMessages no la ve ni la guarda.
 
-**Mientras está activado**, WinMessages sigue en marcha sin ventana: usa alrededor del 3 % de un núcleo del procesador y unos 40 MB de memoria. Para cambiar el programa por otra versión, pulsa antes **Desactivar registro**: Windows no deja sustituir un programa en uso.
+**Mientras está activado**, WinMessages sigue en marcha sin ventana: usa alrededor del 3 % de un núcleo del procesador y unos 65 MB de memoria. Para cambiar el programa por otra versión, pulsa antes **Desactivar registro**: Windows no deja sustituir un programa en uso.
 
 Los registros llevan el nombre del equipo y los de tus programas. No llevan títulos de ventanas, archivos ni páginas.
 
-### La pestaña Disco
+### Disco, dentro de Registros
 
-![Pestaña Disco con una carpeta inventada](docs/disco.png)
+La pestaña **Disco** está en **Registros** y tiene tres apartados: **Historial**, con lo anotado; **Quién escribe ahora**, en directo, y **Espacio por carpetas**. Los dos últimos no necesitan que el registro esté activado.
 
-La pestaña tiene dos apartados. **Espacio** dice qué carpetas y archivos ocupan más. Elige una unidad y pulsa **Analizar**, o **Analizar una carpeta…**. No abre ningún archivo: solo suma tamaños.
+#### Espacio por carpetas
+
+![Apartado Espacio por carpetas con una carpeta inventada](docs/disco.png)
+
+**Espacio por carpetas** dice qué carpetas y archivos ocupan más. Elige una unidad y pulsa **Analizar**, o **Analizar una carpeta…**. No abre ningún archivo: solo suma tamaños.
 
 - **El mapa** tiene un rectángulo por cada cosa que hay en la carpeta, tan grande como lo que ocupa. Un clic lo elige y dos entran en la carpeta. **Subir** vuelve atrás.
 - **La lista** muestra el contenido de la carpeta, las carpetas más grandes o los archivos más grandes, a cualquier profundidad. Se salta las carpetas que son casi solo otra de dentro.
@@ -311,11 +329,11 @@ Solo se borran carpetas, y no todas: quedan fuera las de Windows, los programas 
 
 La suma puede no coincidir con la de Windows: hay carpetas que solo ve un administrador, y algunos archivos de Windows se cuentan más de una vez. Lo que OneDrive tiene solo en la nube no se cuenta.
 
-#### Quién escribe
+#### Quién escribe ahora
 
-![Apartado Quién escribe con programas inventados](docs/quien-escribe.png)
+![Apartado Quién escribe ahora con programas inventados](docs/quien-escribe.png)
 
-**Quién escribe** dice, segundo a segundo, qué programas escriben y leen en el disco. No pide permisos, solo mide mientras lo ves y no guarda nada.
+**Quién escribe ahora** dice, segundo a segundo, qué programas escriben y leen en el disco. No pide permisos, solo mide mientras lo ves y no guarda nada.
 
 - **La gráfica** muestra en gris lo que escribe y lee el disco de verdad en los últimos 5 minutos. Al elegir un programa en la lista, su parte sale en azul. Pulsa un momento para ver quién escribía en ese segundo, y **Ver todos** para volver.
 - **Pide escribir** es la media de los últimos 3 segundos, con su parte de lo que piden todos los programas. **Total pedido escribir** cuenta desde que abriste el apartado, y **Poner los totales a cero** vuelve a empezar.
@@ -335,6 +353,13 @@ La suma puede no coincidir con la de Windows: hay carpetas que solo ve un admini
 ![Pestaña Actualizaciones con datos inventados](docs/actualizaciones.png)
 
 **Actualizaciones** dice qué le falta por instalar a Windows, qué se puede esperar de cada actualización y si queda algo por reiniciar. No busca en internet, no descarga y no instala: enseña lo que Windows encontró en su última búsqueda, cuya fecha aparece arriba. Para buscar de nuevo o instalar, pulsa **Abrir Windows Update**.
+
+**¿Es obligatoria?** dice qué pasa si no haces nada:
+
+- **Sí:** Microsoft la marca como obligatoria. Son pocas, casi siempre piezas del propio Windows Update.
+- **Se instala sola:** no lleva esa marca, pero Windows la instala sin que la elijas, salvo que hayas pausado las actualizaciones. Aquí están casi todas, también las de seguridad.
+- **No: es opcional:** solo se instala si tú la eliges.
+- **No consta:** en las ya instaladas, cuando Windows no guarda el dato.
 
 Windows no dice si una actualización es estable, solo de qué tipo es:
 
@@ -393,7 +418,7 @@ Son nueve ajustes: el mínimo y el máximo del procesador, su preferencia entre 
 
 - **Cambiar uno:** elígelo y pulsa **Activar ahorro** o **Desactivar ahorro**. El programa pregunta antes y Windows pide permiso de administrador. La conexión puede cortarse unos segundos: termina antes las descargas, las llamadas y las partidas.
 - **Deshacer:** **Volver al valor anterior** recupera el que había antes del primer cambio, que se guarda en tu carpeta de usuario y sale en **Antes del cambio**. Hazlo antes de borrar el programa: los cambios se quedan en Windows.
-- **Qué sale:** solo los ahorros que ofrece el controlador de cada tarjeta y que WinMessages conoce. Los comunes a todas las marcas los explica Microsoft; los del fabricante salen con el nombre que él les da. **Windows puede apagar la tarjeta** es solo para mirar: se cambia en el Administrador de dispositivos (`devmgmt.msc`).
+- **Qué sale:** solo los ahorros que ofrece el controlador de cada tarjeta y que WinMessages conoce. Los comunes a todas las marcas los explica Microsoft; los del fabricante salen con el nombre que él les da. **Windows puede apagar la tarjeta** es la casilla del Administrador de dispositivos; no sale si tu tarjeta no la tiene.
 
 ### La pestaña Cuotas
 
@@ -535,7 +560,7 @@ Lo que falte por traducir, o una línea que pierda un hueco, sale en inglés. Un
 Cada ZIP lleva `FIRMA.txt`, con la huella SHA-256 de todos sus archivos y la firma del autor. Si alguien cambia un archivo o la lista, la comprobación lo descubre, porque solo el autor puede firmar.
 
 - **En la ventana:** pulsa **Comprobar programa…**, abajo. Comprueba el que estás usando; con **Comprobar un ZIP…** y **Comprobar una carpeta…** miras otra copia, sin extraerla ni abrirla.
-- **En la consola:** `winmessages --verify` o `winmessages --verify WinMessages-3.45.0-64bits.zip`. El código de salida es 0 solo si todo está bien.
+- **En la consola:** `winmessages --verify` o `winmessages --verify WinMessages-3.46.0-64bits.zip`. El código de salida es 0 solo si todo está bien.
 
 Al recibir una versión nueva, comprueba su ZIP con la copia que ya tenías **antes de abrirla**. Un programa cambiado podría decir que él mismo está bien. Por eso, la primera copia tiene que venir de alguien de quien te fíes.
 
@@ -569,6 +594,8 @@ dotnet publish src/WinMessages.App -c Release -r win-x64 --self-contained -p:Pub
 ```
 
 Los dos programas quedan en la carpeta `publish`. `tools/New-Release.ps1` firma los de 64 y 32 bits y crea los ZIP; hace falta la clave del autor.
+
+Cómo se mantiene, cada cuánto se revisa y hasta cuándo: [`MANTENIMIENTO.md`](docs/MANTENIMIENTO.md). Qué ha cambiado en cada versión: [`CAMBIOS.md`](docs/CAMBIOS.md).
 
 ## Licencia
 

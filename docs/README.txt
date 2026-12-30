@@ -72,26 +72,30 @@ THE TEMPERATURES TAB
   days. The processor, memory and motherboard don't appear: Windows doesn't give
   their temperature without installing a driver, and this program installs none.
 
-THE DISK TAB
-  Says which folders and files take up the most space. It can move a folder to
-  the Recycle Bin or delete it for good: it always asks first, and doesn't let
-  you delete those of Windows or of installed programs. Read the question
-  carefully: what is deleted permanently can't be recovered.
-  Who is writing shows, live, which programs write to the disk and read from
+DISK, INSIDE THE RECORDINGS TAB
+  In Recordings, the Disk tab has three sections: History, Who is writing now
+  and Space by folder.
+  Space by folder says which folders and files take up the most space. It can
+  move a folder to the Recycle Bin or delete it for good: it always asks first,
+  and doesn't let you delete those of Windows or of installed programs. Read
+  the question carefully: what is deleted permanently can't be recovered.
+  Who is writing now shows, live, which programs write to the disk and read from
   it. It is a guide: Windows counts what they ask for, not what gets there.
   See which files shows the names too: Windows asks for administrator
   permission. Their contents aren't seen and nothing is saved.
 
 THE UPDATES TAB
-  Says which Windows updates are missing, which are final versions and which are
+  Says which Windows updates are missing, which are mandatory, which
+  install by themselves and which are optional, whether they are final versions,
   previews or tests, and the latest ones installed. It doesn't search, download
   or install anything: that is done in Windows Update, which opens with a button.
 
 THE RECORDINGS TAB
   Saves what the computer was doing every second, so that you can look at it
-  later in charts and zoom into any stretch. Click Turn on recording to start.
-  While it is on, WinMessages keeps running without a window and uses very
-  little. It saves one compressed file per day, about 7 MB, for 30 days, in:
+  later in charts and zoom into any stretch. It also says which program did the
+  most of each thing and when: processor, memory, paging, disk and network.
+  Click Turn on recording to start. While it is on, WinMessages keeps running
+  without a window and uses very little. It saves one compressed file per day, about 7 MB, for 30 days, in:
     %LOCALAPPDATA%\WinMessages\Registros
   You can also copy them to another folder, a NAS or a shared folder. Test
   folder checks whether it works and says what fails. If it asks for a

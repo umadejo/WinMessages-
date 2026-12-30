@@ -10,7 +10,7 @@ public interface IAdapterReader
 
 /// <summary>
 /// Lee los ajustes de ahorro de las tarjetas de red y cambia uno, aprobado por el usuario. Es el único archivo que los cambia, con la clase de
-/// Windows que usa <c>Set-NetAdapterAdvancedProperty</c>. El cambio solo lo hace la copia elevada, tras confirmarlo, y solo en los de la lista.
+/// Windows que usa <c>Set-NetAdapterAdvancedProperty</c>, y la casilla que deja a Windows apagarlas, con la del Administrador de dispositivos. El cambio solo lo hace la copia elevada, tras confirmarlo, y solo en los de la lista.
 /// </summary>
 public sealed class AdapterStore : IAdapterReader
 {
@@ -20,6 +20,9 @@ public sealed class AdapterStore : IAdapterReader
     private const string LabelColumn = "DisplayValue";
     private const string ValidValues = "ValidRegistryValues";
     private const string ValidLabels = "ValidDisplayValues";
+    private const string PowerScope = @"root\wmi";
+    private const string PowerClass = "MSPower_DeviceEnable";
+    private const string EnableColumn = "Enable";
     private const uint Wifi = 9;
     private const uint Connected = 1;
 
@@ -34,15 +37,15 @@ public sealed class AdapterStore : IAdapterReader
         var cards = WmiReader.Query(Scope, "SELECT DeviceID, Name, InterfaceDescription, NdisPhysicalMedium, MediaConnectState, PnPDeviceID FROM MSFT_NetAdapter WHERE HardwareInterface = TRUE", get =>
         {
             var id = Guid.TryParse(get("DeviceID") as string, out var found) ? found : Guid.Empty;
-            var device = get("PnPDeviceID") as string ?? "";
+            var device = get("PnPDeviceID") as string is { Length: > 0 } name ? name + "_0" : "";
             return new NetworkCard(
                 id,
                 get("Name") as string ?? "",
                 get("InterfaceDescription") as string ?? "",
                 Convert.ToUInt32(get("NdisPhysicalMedium") ?? 0u) == Wifi,
                 Convert.ToUInt32(get("MediaConnectState") ?? 0u) == Connected,
-                device.Length > 0 && canTurnOff.TryGetValue(device + "_0", out var enabled) ? enabled : null,
-                [.. settings.Where(item => item.Card == id).Select(item => item.Value)]);
+                canTurnOff.TryGetValue(device, out var enabled) ? enabled : null,
+                [.. settings.Where(item => item.Card == id).Select(item => item.Value)]) { Device = device };
         });
         return new(DateTime.Now, AdapterReport.Sort(cards.Where(card => card.Id != Guid.Empty)));
     }
@@ -64,6 +67,13 @@ public sealed class AdapterStore : IAdapterReader
         {
             // Solo tarjetas de verdad, y solo lo que su controlador deja encender y apagar.
             var card = new AdapterStore().Read().Cards.FirstOrDefault(card => card.Id == command.Card);
+            if (command.Keyword == AdapterSettings.TurnOff)
+            {
+                return card?.Find(command.Keyword) is not { } now ? AdapterResult.NotFound
+                    : now == command.Value || ChangeTurnOff(card.Device, command.Value == "1") ? AdapterResult.Done
+                    : AdapterResult.NotApplied;
+            }
+
             if (card?.Settings.FirstOrDefault(setting => Matches(setting.Keyword, command)) is not { IsSwitch: true } setting)
             {
                 return AdapterResult.NotFound;
@@ -127,14 +137,38 @@ public sealed class AdapterStore : IAdapterReader
         return Wait(command);
     }
 
+    private static bool ChangeTurnOff(string device, bool value)
+    {
+        // En esa lista están también los demás dispositivos del equipo: solo vale el de la tarjeta.
+        using var searcher = new ManagementObjectSearcher(PowerScope, $"SELECT * FROM {PowerClass}");
+        using var results = searcher.Get();
+        foreach (var item in results.Cast<ManagementObject>())
+        {
+            using (item)
+            {
+                if (device.Equals(item["InstanceName"] as string, StringComparison.OrdinalIgnoreCase))
+                {
+                    item[EnableColumn] = value;
+                    item.Put(new PutOptions(null, PutTime, useAmendedQualifiers: false, PutType.UpdateOnly));
+                    break;
+                }
+            }
+        }
+
+        return Wait(() => ReadTurnOff().TryGetValue(device, out var now) && now == value);
+    }
+
+    private static bool Wait(AdapterCommand command) =>
+        Wait(() => ReadSettings().Exists(item => item.Card == command.Card && Matches(item.Value.Keyword, command) && item.Value.Value == command.Value));
+
     // La tarjeta se reinicia: hasta que vuelve, puede no estar en la lista o fallar la lectura. Solo se leen los ajustes.
-    private static bool Wait(AdapterCommand command)
+    private static bool Wait(Func<bool> isDone)
     {
         for (var end = DateTime.UtcNow + ApplyTime; DateTime.UtcNow < end; Thread.Sleep(500))
         {
             try
             {
-                if (ReadSettings().Exists(item => item.Card == command.Card && Matches(item.Value.Keyword, command) && item.Value.Value == command.Value))
+                if (isDone())
                 {
                     return true;
                 }
@@ -162,7 +196,7 @@ public sealed class AdapterStore : IAdapterReader
     {
         try
         {
-            return WmiReader.Query(@"root\wmi", "SELECT InstanceName, Enable FROM MSPower_DeviceEnable", get => (Name: get("InstanceName") as string ?? "", IsOn: get("Enable") is true))
+            return WmiReader.Query(PowerScope, $"SELECT InstanceName, {EnableColumn} FROM {PowerClass}", get => (Name: get("InstanceName") as string ?? "", IsOn: get(EnableColumn) is true))
                 .DistinctBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(item => item.Name, item => item.IsOn, StringComparer.OrdinalIgnoreCase);
         }
         catch (Exception)

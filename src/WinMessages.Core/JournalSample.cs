@@ -8,7 +8,15 @@ namespace WinMessages.Core;
 /// <param name="Temperatures"><c>null</c> si esta vez no se han preguntado.</param>
 public sealed record JournalReading(
     DateTime Time, LoadReading Load, long DiskTime, long DiskRead, long DiskWritten, TrafficCounters Traffic,
-    IReadOnlyList<PagingCounter>? Processes, IReadOnlyList<Temperature>? Temperatures);
+    IReadOnlyList<PagingCounter>? Processes, IReadOnlyList<Temperature>? Temperatures)
+{
+    /// <summary>Páginas traídas del disco a la RAM y llevadas de la RAM al disco desde que se encendió el equipo. Vuelven a cero al llegar a 2^32.</summary>
+    public (uint In, uint Out) Pages { get; init; }
+}
+
+/// <summary>Lo que ha pedido un programa al disco entre dos lecturas, en bytes.</summary>
+/// <param name="PageReads">Veces que ha necesitado algo que no estaba en la RAM.</param>
+public sealed record ProgramDisk(string Name, long Read, long Written, long PageReads);
 
 /// <summary>Consumo del equipo entre dos lecturas seguidas. La memoria va en bytes; el disco y la red, en bytes por segundo.</summary>
 /// <param name="Time">En UTC, al final del intervalo.</param>
@@ -17,12 +25,26 @@ public sealed record JournalReading(
 public sealed record JournalSample(
     DateTime Time, double User, double System, IReadOnlyList<double> Cores, long MemoryUsed, long MemoryCache, long PageUsed,
     double DiskRead, double DiskWritten, double Received, double Sent, double PageReads,
-    IReadOnlyList<ProcessUse> Programs, IReadOnlyList<Temperature>? Temperatures);
+    IReadOnlyList<ProcessUse> Programs, IReadOnlyList<Temperature>? Temperatures)
+{
+    /// <summary>Solo los programas que han pedido algo.</summary>
+    public IReadOnlyList<ProgramDisk> Disk { get; init; } = [];
+
+    /// <summary>Bytes por segundo traídos del disco a la RAM, porque hacían falta y no estaban.</summary>
+    public double PagedIn { get; init; }
+
+    /// <summary>Bytes por segundo llevados de la RAM al disco, para dejar sitio.</summary>
+    public double PagedOut { get; init; }
+
+    /// <summary>Red de cada programa en el último minuto que ha contado Windows, o <c>null</c> si no hay nada nuevo.</summary>
+    public TrafficSlice? Network { get; init; }
+}
 
 /// <summary>Compara cada lectura con la anterior.</summary>
 /// <param name="interval">Cada cuánto se lee.</param>
 public sealed class JournalTracker(TimeSpan interval)
 {
+    private const int PageSize = 4096;
     private static readonly TimeSpan MinGap = TimeSpan.FromMilliseconds(200);
 
     private JournalReading? previous;
@@ -51,12 +73,21 @@ public sealed class JournalTracker(TimeSpan interval)
         var diskSeconds = (double)(next.DiskTime - before.DiskTime) / TimeSpan.TicksPerSecond;
         var netSeconds = (next.Traffic.Time - before.Traffic.Time).TotalSeconds;
         var (received, sent) = next.Traffic.Since(before.Traffic);
-        var (programs, pageReads) = ComparePrograms(before, next, gap);
+        var (programs, disk, pageReads) = ComparePrograms(before, next, gap);
         return new(
             next.Time, user, system, cores, next.Load.Memory.Used, next.Load.Memory.Cache, next.Load.Memory.PageUsed,
             Rate(next.DiskRead - before.DiskRead, diskSeconds), Rate(next.DiskWritten - before.DiskWritten, diskSeconds),
-            Rate(received, netSeconds), Rate(sent, netSeconds), pageReads, programs, next.Temperatures);
+            Rate(received, netSeconds), Rate(sent, netSeconds), pageReads, programs, next.Temperatures)
+        {
+            Disk = disk,
+            PagedIn = PageRate(before.Pages.In, next.Pages.In, gap),
+            PagedOut = PageRate(before.Pages.Out, next.Pages.Out, gap),
+        };
     }
+
+    // El contador da la vuelta al llegar a 2^32. Una diferencia de más de la mitad no es una vuelta: ha empezado de cero.
+    private static double PageRate(uint before, uint next, TimeSpan gap) =>
+        unchecked(next - before) is var pages && pages <= int.MaxValue ? pages * (double)PageSize / gap.TotalSeconds : 0;
 
     private static (double User, double System, double[] Cores) CompareCores(IReadOnlyList<CoreCounter> before, IReadOnlyList<CoreCounter> next, long gap)
     {
@@ -80,11 +111,11 @@ public sealed class JournalTracker(TimeSpan interval)
         return (users / totals.Count, systems / totals.Count, [.. totals]);
     }
 
-    private static (IReadOnlyList<ProcessUse> Programs, double PageReads) ComparePrograms(JournalReading before, JournalReading next, TimeSpan gap)
+    private static (IReadOnlyList<ProcessUse> Programs, IReadOnlyList<ProgramDisk> Disk, double PageReads) ComparePrograms(JournalReading before, JournalReading next, TimeSpan gap)
     {
         if (before.Processes is null || next.Processes is null)
         {
-            return ([], 0);
+            return ([], [], 0);
         }
 
         var old = new Dictionary<(int, long), PagingCounter>();
@@ -96,17 +127,26 @@ public sealed class JournalTracker(TimeSpan interval)
         var limit = before.Time.ToFileTimeUtc();
         var reads = 0L;
         var programs = new Dictionary<string, (long Cpu, long Memory, int Count)>(StringComparer.OrdinalIgnoreCase);
+        var disk = new Dictionary<string, ProgramDisk>(StringComparer.OrdinalIgnoreCase);
         foreach (var process in next.Processes)
         {
             // Uno nuevo cuenta desde que empezó. Uno que ya existía y no estaba en la lectura anterior no se puede medir.
-            var start = old.GetValueOrDefault((process.Id, process.Start)) ?? (process.Start >= limit ? process with { Cpu = 0, DiskReads = 0 } : process);
-            reads += unchecked(process.DiskReads - start.DiskReads);
+            var start = old.GetValueOrDefault((process.Id, process.Start)) ?? (process.Start >= limit ? process with { Cpu = 0, DiskReads = 0, Read = 0, Written = 0 } : process);
+            var use = new ProgramDisk(process.Name, Math.Max(0, process.Read - start.Read), Math.Max(0, process.Written - start.Written), unchecked(process.DiskReads - start.DiskReads));
+            reads += use.PageReads;
+            if (use.Read > 0 || use.Written > 0 || use.PageReads > 0)
+            {
+                disk[process.Name] = disk.TryGetValue(process.Name, out var other)
+                    ? use with { Read = use.Read + other.Read, Written = use.Written + other.Written, PageReads = use.PageReads + other.PageReads }
+                    : use;
+            }
+
             var sum = programs.GetValueOrDefault(process.Name);
             programs[process.Name] = (sum.Cpu + Math.Max(0, process.Cpu - start.Cpu), sum.Memory + process.Memory, sum.Count + 1);
         }
 
         var available = gap.Ticks * next.Load.Cores.Count;
-        return ([.. programs.Select(item => new ProcessUse(item.Key, Percent(item.Value.Cpu, available), item.Value.Memory, item.Value.Count))], reads / gap.TotalSeconds);
+        return ([.. programs.Select(item => new ProcessUse(item.Key, Percent(item.Value.Cpu, available), item.Value.Memory, item.Value.Count))], [.. disk.Values], reads / gap.TotalSeconds);
     }
 
     private static double Percent(long used, long time) => Math.Clamp(100d * used / time, 0, 100);

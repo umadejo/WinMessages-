@@ -66,7 +66,10 @@ public sealed class JournalChart : TimeChart
     private sealed record Series(string Label, Brush Brush, Parts Parts, bool IsFilled = false);
 
     /// <param name="ReadNote">Lo que dice la nota al pasar el ratón por una muestra.</param>
-    private sealed record Plot(string Title, double Min, double Max, Func<double, string> Format, IReadOnlyList<Series> Series, Func<int, string> ReadNote, bool IsCores = false);
+    private sealed record Plot(string Title, double Min, double Max, Func<double, string> Format, IReadOnlyList<Series> Series, Func<int, string> ReadNote, bool IsCores = false)
+    {
+        public JournalChartKind Kind { get; init; }
+    }
 
     public JournalDay? Day
     {
@@ -158,7 +161,7 @@ public sealed class JournalChart : TimeChart
             }
             else
             {
-                plots = [.. Kinds.SelectMany(kind => Create(day, kind))];
+                plots = [.. Kinds.SelectMany(kind => Create(day, kind).Select(plot => plot with { Kind = kind }))];
                 areas = Arrange(GetMinHeights(day));
                 for (var index = 0; index < plots.Count; index++)
                 {
@@ -302,9 +305,14 @@ public sealed class JournalChart : TimeChart
         {
             DrawMarker(context, nearest, 1);
             var plot = plots[Math.Max(0, areas.FindLastIndex(area => point.Y >= area.Top - Heading))];
-            DrawNote(context, nearest, $"{nearest.ToLocalTime():HH:mm:ss}\n{plot.ReadNote(day.FindNearest(time))}", TextBrush, point.Y + 16);
+            DrawNote(context, nearest, $"{nearest.ToLocalTime():HH:mm:ss}\n{plot.ReadNote(day.FindNearest(time))}{DescribeTop(day, plot.Kind, day.FindNearest(time))}", TextBrush, point.Y + 16);
         }
     }
+
+    // Quién lo hacía en ese momento: los nombres los pone cada programa, y ya vienen limpios.
+    private static string DescribeTop(JournalDay day, JournalChartKind kind, int index) =>
+        kind is JournalChartKind.Temperatures or JournalChartKind.Cores || JournalRows.DescribeTop(day, kind, index, 3) is not { Length: > 0 } top ? ""
+            : JournalRows.KindOf(day, kind) == kind ? $"\n—\n{top}" : "";
 
     private static DependencyProperty Register<T>(string name, T value) => DependencyProperty.Register(
         name, typeof(T), typeof(JournalChart), new FrameworkPropertyMetadata(value, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.AffectsMeasure));
@@ -320,7 +328,7 @@ public sealed class JournalChart : TimeChart
         return [.. Kinds.SelectMany(kind => kind switch
         {
             JournalChartKind.Cores when !IsDetailed => [Math.Clamp(day.Cores * CoreRow, MinPlot, MaxCores)],
-            JournalChartKind.Paging => Enumerable.Repeat(height, day.Header.PageTotal > 0 ? 2 : 1),
+            JournalChartKind.Paging => Enumerable.Repeat(height, (day.Header.PageTotal > 0 ? 1 : 0) + (!day.HasDetails ? 1 : IsDetailed ? 3 : 1)),
             JournalChartKind.Temperatures => Enumerable.Repeat(height, day.Sensors.Count),
             JournalChartKind.Cores => [height],
             _ => Enumerable.Repeat(height, IsDetailed ? 2 : 1),
@@ -429,6 +437,8 @@ public sealed class JournalChart : TimeChart
     {
         var points = Math.Max(1, (int)PlotWidth);
         Parts Get(JournalMetric metric) => day.Reduce(metric, Start, End, points);
+        var showsDisk = Program is not null && IsDetailed && day.HasDetails && kind is JournalChartKind.Disk or JournalChartKind.Paging;
+        var disk = !showsDisk ? default : day.ReduceDisk(Program!, Start, End, points);
         var program = Program is null || kind is not (JournalChartKind.Cpu or JournalChartKind.Memory) ? default : day.ReduceProgram(Program, Start, End, points);
         switch (kind)
         {
@@ -473,6 +483,27 @@ public sealed class JournalChart : TimeChart
                 string DescribeMemory(int index) => Tr($"Memoria RAM en uso {ResourceReport.Size(day.Get(JournalMetric.MemoryUsed, index))}\nCaché {ResourceReport.Size(day.Get(JournalMetric.MemoryCache, index))}");
                 break;
             case JournalChartKind.Paging:
+                if (day.HasDetails)
+                {
+                    // Bytes, separando lo que entra en la RAM de lo que sale.
+                    Series[] pages = [new(Tr("Leído del disco a la RAM"), FirstBrush, Get(JournalMetric.PagedIn)), new(Tr("Escrito de la RAM al disco"), SecondBrush, Get(JournalMetric.PagedOut))];
+                    foreach (var (title, series) in Split(Tr("Paginación"), pages))
+                    {
+                        yield return new(title, 0, GetDiskScale(series), FormatDisk, series, DescribePages);
+                    }
+
+                    string DescribePages(int index) => float.IsNaN(day.Get(JournalMetric.PagedIn, index)) ? Tr("Sin dato")
+                        : Tr($"Leído {JournalReport.DiskRate(day.Get(JournalMetric.PagedIn, index))}\nEscrito {JournalReport.DiskRate(day.Get(JournalMetric.PagedOut, index))}");
+                }
+
+                if (IsDetailed || !day.HasDetails)
+                {
+                    Series[] reads = [.. Whole(Get(JournalMetric.PageReads), disk.PageReads, TotalBrush)];
+                    yield return new(
+                        Tr("Lecturas del disco de lo que no está en la RAM, por segundo"), 0, TrafficReport.RoundUp(Math.Max(10, Highest(reads))), value => value.ToString("N0", Languages.Current.Culture), reads,
+                        index => Tr($"{day.Get(JournalMetric.PageReads, index):N0} lecturas por segundo\nAbrir un programa también cuenta"));
+                }
+
                 if (day.Header.PageTotal > 0)
                 {
                     yield return new(
@@ -480,17 +511,13 @@ public sealed class JournalChart : TimeChart
                         index => Tr($"Guardado en el archivo de paginación {ResourceReport.Size(day.Get(JournalMetric.PageUsed, index))}"));
                 }
 
-                var reads = One(TotalBrush, Get(JournalMetric.PageReads));
-                yield return new(
-                    Tr("Lecturas del disco de lo que no está en la RAM, por segundo"), 0, TrafficReport.RoundUp(Math.Max(10, Highest(reads))), value => value.ToString("N0", Languages.Current.Culture), reads,
-                    index => Tr($"{day.Get(JournalMetric.PageReads, index):N0} lecturas por segundo\nAbrir un programa también cuenta"));
                 break;
             case JournalChartKind.Disk:
-                Series[] disk = [new(Tr("Lectura"), FirstBrush, Get(JournalMetric.DiskRead)), new(Tr("Escritura"), SecondBrush, Get(JournalMetric.DiskWritten))];
-                foreach (var (title, series) in Split(Tr("Disco"), disk))
+                Series[] rates = [new(Tr("Lectura"), FirstBrush, Get(JournalMetric.DiskRead)), new(Tr("Escritura"), SecondBrush, Get(JournalMetric.DiskWritten))];
+                foreach (var (title, series) in Split(Tr("Disco"), rates, disk.Read, disk.Written))
                 {
                     yield return new(
-                        title, 0, TrafficReport.RoundUp(Math.Max(1, Highest(series) / (1 << 20))) * (1 << 20), value => value < 1 << 20 && value > 0 ? $"{value / (1 << 20):0.0} MB/s" : $"{value / (1 << 20):0} MB/s", series,
+                        title, 0, GetDiskScale(series), FormatDisk, series,
                         index => Tr($"Lectura {JournalReport.DiskRate(day.Get(JournalMetric.DiskRead, index))}\nEscritura {JournalReport.DiskRate(day.Get(JournalMetric.DiskWritten, index))}"));
                 }
 
@@ -498,7 +525,8 @@ public sealed class JournalChart : TimeChart
             case JournalChartKind.Network:
                 const double Megabit = 125_000;
                 Series[] network = [new(Tr("Descarga"), FirstBrush, Get(JournalMetric.Received)), new(Tr("Subida"), SecondBrush, Get(JournalMetric.Sent))];
-                foreach (var (title, series) in Split(Tr("Red"), network))
+                var (down, up) = Program is null || !IsDetailed || !day.HasNetwork ? default : day.ReduceNetwork(Program, Start, End, points);
+                foreach (var (title, series) in Split(Tr("Red"), network, down, up))
                 {
                     yield return new(
                         title, 0, TrafficReport.RoundUp(Math.Max(1, Highest(series) / Megabit)) * Megabit, TrafficReport.Rate, series,
@@ -521,8 +549,17 @@ public sealed class JournalChart : TimeChart
     }
 
     // En su pestaña, cada medida con su propia escala: junto a una descarga grande, la subida no se vería.
-    private IEnumerable<(string Title, IReadOnlyList<Series> Series)> Split(string title, Series[] series) =>
-        IsDetailed ? series.Select(item => ($"{title} · {item.Label}", (IReadOnlyList<Series>)[item with { Label = "", IsFilled = true }])) : [(title, series)];
+    private IEnumerable<(string Title, IReadOnlyList<Series> Series)> Split(string title, Series[] series, params Parts?[] program) =>
+        IsDetailed ? series.Select((item, index) => ($"{title} · {item.Label}", (IReadOnlyList<Series>)[.. Whole(item.Parts, program.ElementAtOrDefault(index), item.Brush)])) : [(title, series)];
+
+    // Con un programa elegido, el total pasa a gris, como en el procesador, para que destaque el suyo.
+    private IEnumerable<Series> Whole(Parts total, Parts? program, Brush brush) =>
+        program is null || Program is null ? One(brush, total)
+            : [new(Tr("Todo el equipo"), TotalBrush, total, IsFilled: true), new(Program, ProgramBrush, program)];
+
+    private static double GetDiskScale(IEnumerable<Series> series) => TrafficReport.RoundUp(Math.Max(1, Highest(series) / (1 << 20))) * (1 << 20);
+
+    private static string FormatDisk(double value) => value < 1 << 20 && value > 0 ? $"{value / (1 << 20):0.0} MB/s" : $"{value / (1 << 20):0} MB/s";
 
     private void Draw(DrawingContext context, Plot plot, Rect area)
     {

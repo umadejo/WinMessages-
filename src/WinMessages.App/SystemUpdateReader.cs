@@ -24,12 +24,27 @@ public sealed class SystemUpdateReader : ISystemUpdateReader
     {
         try
         {
-            return (UpdateReader.ReadHistory(), "");
+            // A la vez que lo demás: las dos preguntas tardan un par de segundos.
+            var needs = Task.Run(ReadNeeds);
+            return (UpdateReader.ReadHistory(needs), "");
         }
         catch (Exception error)
         {
             // Lo pendiente se puede ver igual.
             return ([], Tr($"No se puede leer el historial ({error.GetType().Name}): {LineFormatter.ToSingleLine(error.Message)}"));
+        }
+    }
+
+    private static IReadOnlyDictionary<string, UpdateNeed> ReadNeeds()
+    {
+        try
+        {
+            return UpdateReader.ReadNeeds();
+        }
+        catch (Exception)
+        {
+            // El historial se ve igual, sin ese dato.
+            return new Dictionary<string, UpdateNeed>();
         }
     }
 

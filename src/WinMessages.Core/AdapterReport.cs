@@ -12,7 +12,16 @@ public sealed record AdapterValue(string Keyword, string Label, string Value, st
 }
 
 /// <param name="CanTurnOff">Casilla de Windows «Permitir que el equipo apague este dispositivo». <c>null</c> si no la da.</param>
-public sealed record NetworkCard(Guid Id, string Name, string Description, bool IsWifi, bool IsConnected, bool? CanTurnOff, IReadOnlyList<AdapterValue> Settings);
+public sealed record NetworkCard(Guid Id, string Name, string Description, bool IsWifi, bool IsConnected, bool? CanTurnOff, IReadOnlyList<AdapterValue> Settings)
+{
+    /// <summary>Con qué nombre la conoce Windows. No se muestra.</summary>
+    public string Device { get; init; } = "";
+
+    /// <returns>Valor de ahora, o <c>null</c> si la tarjeta no tiene ese ajuste.</returns>
+    public string? Find(string keyword) => keyword == AdapterSettings.TurnOff
+        ? CanTurnOff switch { null => null, true => "1", false => "0" }
+        : Settings.FirstOrDefault(setting => setting.Keyword.Equals(keyword, StringComparison.OrdinalIgnoreCase))?.Value;
+}
 
 public sealed record AdapterSnapshot(DateTime Time, IReadOnlyList<NetworkCard> Cards);
 
@@ -42,6 +51,13 @@ public static class AdapterSettings
         ["AdvancedEEE", "EnableGreenEthernet", "GigaLite", "PowerSavingMode", "EEELinkAdvertisement", "ReduceSpeedOnPowerDown", "SipsEnabled"];
 
     public static bool IsKnown(string keyword) => Standard.Value.ContainsKey(keyword) || Vendor.Contains(keyword, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Lo que se puede pedir a la copia elevada.</summary>
+    public static bool CanChange(string keyword) => keyword == TurnOff || IsKnown(keyword);
+
+    internal static (string Name, string Kind, string Meaning) Describe(NetworkCard card, string keyword) => keyword == TurnOff
+        ? (Tr("Windows puede apagar la tarjeta"), Tr("De Windows"), Tr("Windows puede apagar la tarjeta para gastar menos, y la vuelve a encender cuando hace falta. Si la conexión se corta a ratos o no vuelve después de suspender el equipo, prueba a desactivarlo. Es la casilla «Permitir que el equipo apague este dispositivo para ahorrar energía» del Administrador de dispositivos."))
+        : Describe(card.Settings.First(setting => setting.Keyword == keyword));
 
     internal static (string Name, string Kind, string Meaning) Describe(AdapterValue value)
     {
@@ -79,10 +95,11 @@ public static class AdapterReport
                 value.IsSwitch ? value.Value == "1" ? "0" : "1" : "",
                 value.IsSwitch && before is not null && before != value.Value ? before : "");
         }).ToList();
-        if (card.CanTurnOff is { } canTurnOff)
+        if (card.Find(AdapterSettings.TurnOff) is { } now)
         {
-            rows.Add(new(AdapterSettings.TurnOff, Tr("Windows puede apagar la tarjeta"), Format(canTurnOff ? "1" : "0"), "", "", Tr("De Windows, solo para mirar"),
-                Tr("Es la casilla «Permitir que el equipo apague este dispositivo para ahorrar energía». Se cambia en el Administrador de dispositivos (devmgmt.msc), en las propiedades de la tarjeta."), "", ""));
+            var (name, kind, meaning) = AdapterSettings.Describe(card, AdapterSettings.TurnOff);
+            var previous = memory.Find(card.Id, AdapterSettings.TurnOff) is { } before && before != now ? before : "";
+            rows.Add(new(AdapterSettings.TurnOff, name, Format(now), "", Format(previous), kind, meaning, now == "1" ? "0" : "1", previous));
         }
 
         return rows;
@@ -96,7 +113,7 @@ public static class AdapterReport
     /// <param name="keyword">El nombre se busca otra vez, para que salga en el idioma de la pregunta.</param>
     public static (string Title, string Text) Ask(NetworkCard card, string keyword, string value)
     {
-        var name = AdapterSettings.Describe(card.Settings.First(setting => setting.Keyword == keyword)).Name;
+        var name = AdapterSettings.Describe(card, keyword).Name;
         return (Tr("Cambiar un ahorro de la tarjeta de red"),
             (value == "1" ? Tr($"Se activa «{name}» en la tarjeta {NameOf(card)}.") : Tr($"Se desactiva «{name}» en la tarjeta {NameOf(card)}."))
                 + Tr("\n\nLa conexión de esa tarjeta puede cortarse unos segundos. Termina antes las descargas, las llamadas y las partidas.\n\nWindows pedirá permiso de administrador. WinMessages anota el valor de ahora para que puedas volver a él.\n\n¿Lo cambio?"));

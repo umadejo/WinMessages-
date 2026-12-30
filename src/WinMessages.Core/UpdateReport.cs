@@ -9,13 +9,35 @@ namespace WinMessages.Core;
 /// <param name="Severity">Gravedad según Microsoft, en inglés, o vacío si no la da.</param>
 /// <param name="Restart">0, no reinicia; 1, siempre; 2, puede pedirlo.</param>
 public sealed record PendingUpdate(
-    string Title, string Description, IReadOnlyList<string> Articles, IReadOnlyList<string> Categories, string Severity, bool IsBeta, bool IsOptional, bool IsDownloaded, int Restart);
+    string Title, string Description, IReadOnlyList<string> Articles, IReadOnlyList<string> Categories, string Severity, bool IsBeta, bool IsOptional, bool IsDownloaded, int Restart)
+{
+    /// <summary>Microsoft la marca como obligatoria: suelen ser piezas del propio Windows Update.</summary>
+    public bool IsMandatory { get; init; }
+}
+
+public enum UpdateNeed
+{
+    /// <summary>Windows ya no la tiene en su lista, y el historial no lo dice.</summary>
+    Unknown,
+
+    /// <summary>La marca así Microsoft.</summary>
+    Mandatory,
+
+    /// <summary>No lleva esa marca, pero Windows la instala sin que nadie la elija.</summary>
+    Automatic,
+
+    /// <summary>Solo si el usuario la elige.</summary>
+    Optional,
+}
 
 /// <summary>Anotación del historial de Windows Update.</summary>
 /// <param name="Time">En hora local.</param>
 /// <param name="Result">2, bien; 3, con errores; 4, ha fallado; 5, cancelada.</param>
 /// <param name="Service">Identificador del servicio que la trajo.</param>
-public sealed record InstalledUpdate(DateTime Time, string Title, int Result, int Code, string Service, bool IsRemoval = false);
+public sealed record InstalledUpdate(DateTime Time, string Title, int Result, int Code, string Service, bool IsRemoval = false)
+{
+    public UpdateNeed Need { get; init; }
+}
 
 /// <param name="LastSearch">En hora local, o <c>null</c> si no se sabe.</param>
 /// <param name="NeedsRestart"><c>null</c> si Windows no lo dice.</param>
@@ -44,15 +66,19 @@ public abstract record UpdateRow(string Title, string Article, string Detail)
     public string ArticleText => Article.Length == 0 ? "" : $"KB{Article}";
 }
 
-public sealed record PendingRow(string Title, string Article, string Detail, UpdateKind Kind, string KindText, string Stability, string State) : UpdateRow(Title, Article, Detail)
+public sealed record PendingRow(string Title, string Article, string Detail, UpdateKind Kind, string KindText, UpdateNeed Need, string Stability, string State) : UpdateRow(Title, Article, Detail)
 {
+    public string NeedText => UpdateReport.Describe(Need);
+
     public bool IsUnstable => Kind is UpdateKind.Beta or UpdateKind.Optional;
 }
 
 /// <param name="IsProblem">Ha fallado y no consta que se instalara después.</param>
 /// <param name="IsRoutine">Definiciones del antivirus o aplicaciones de la Tienda.</param>
-public sealed record InstalledRow(string Title, string Article, string Detail, DateTime Time, string State, bool IsProblem, bool IsRoutine) : UpdateRow(Title, Article, Detail)
+public sealed record InstalledRow(string Title, string Article, string Detail, DateTime Time, UpdateNeed Need, string State, bool IsProblem, bool IsRoutine) : UpdateRow(Title, Article, Detail)
 {
+    public string NeedText => UpdateReport.Describe(Need);
+
     public string TimeText => Time.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 }
 
@@ -101,16 +127,35 @@ public sealed partial record UpdateReport(string Summary, bool IsWarning, string
         _ => UpdateKind.Final,
     };
 
+    /// <summary>Si es obligatoria, en pocas palabras.</summary>
+    public static string Describe(UpdateNeed need) => need switch
+    {
+        UpdateNeed.Mandatory => Tr("Sí"),
+        UpdateNeed.Automatic => Tr("Se instala sola"),
+        UpdateNeed.Optional => Tr("No: es opcional"),
+        _ => Tr("No consta"),
+    };
+
+    public static UpdateNeed NeedOf(bool isMandatory, bool isOptional) => isMandatory ? UpdateNeed.Mandatory : isOptional ? UpdateNeed.Optional : UpdateNeed.Automatic;
+
+    private static string Explain(UpdateNeed need) => need switch
+    {
+        UpdateNeed.Mandatory => Tr("Obligatoria: Microsoft la marca así, y recomienda instalar todas las que lo están."),
+        UpdateNeed.Automatic => Tr("No lleva la marca de obligatoria, pero Windows la instala solo, sin que la elijas, salvo que hayas pausado las actualizaciones."),
+        UpdateNeed.Optional => Tr("No es obligatoria: solo se instala si tú la eliges."),
+        _ => Tr("No consta si era obligatoria: el historial de Windows no lo guarda, y ya no la tiene en su lista, normalmente porque otra más nueva la ha sustituido."),
+    };
+
     public string ToText(IEnumerable<InstalledRow> history) => string.Join(Environment.NewLine,
     [
         Windows,
         Summary,
         "",
-        Tr("Pendiente\tArtículo\tTipo\t¿Es estable?\tEstado"),
-        .. Pending.Select(row => string.Join('\t', row.Title, row.ArticleText, row.KindText, row.Stability, row.State)),
+        Tr("Pendiente\tArtículo\t¿Es obligatoria?\tTipo\t¿Es estable?\tEstado"),
+        .. Pending.Select(row => string.Join('\t', row.Title, row.ArticleText, row.NeedText, row.KindText, row.Stability, row.State)),
         "",
-        Tr("Fecha\tInstalada\tArtículo\tResultado"),
-        .. history.Select(row => string.Join('\t', row.TimeText, row.Title, row.ArticleText, row.State)),
+        Tr("Fecha\tInstalada\tArtículo\t¿Era obligatoria?\tResultado"),
+        .. history.Select(row => string.Join('\t', row.TimeText, row.Title, row.ArticleText, row.NeedText, row.State)),
         "",
         Limits,
     ]);
@@ -123,6 +168,7 @@ public sealed partial record UpdateReport(string Summary, bool IsWarning, string
     private static PendingRow Describe(PendingUpdate update)
     {
         var kind = KindOf(update);
+        var need = NeedOf(update.IsMandatory, update.IsOptional);
         var (name, stability, meaning) = kind switch
         {
             UpdateKind.Beta => (Tr("Beta"), Tr("No: es de prueba"), Tr("Microsoft la marca como versión de prueba. No la instales en un equipo que necesites.")),
@@ -150,12 +196,14 @@ public sealed partial record UpdateReport(string Summary, bool IsWarning, string
             string.Join(Environment.NewLine,
             [
                 title,
+                Explain(need),
                 $"{stability}. {meaning}",
                 $"{(severity.Length == 0 ? "" : Tr($"Gravedad según Microsoft: {severity}. "))}{(update.IsDownloaded ? Tr("Ya está descargada") : Tr("Aún no está descargada"))}. {restart}",
                 .. update.Description.Length == 0 ? (string[])[] : [Clean(update.Description)],
             ]),
             kind,
             name,
+            need,
             stability,
             update.IsDownloaded ? Tr("Descargada") : Tr("Sin descargar"));
     }
@@ -190,6 +238,8 @@ public sealed partial record UpdateReport(string Summary, bool IsWarning, string
                 done.Add(key);
             }
 
+            var isRoutine = article == DefinitionsArticle || item.Service.Equals(Store, StringComparison.OrdinalIgnoreCase);
+            var need = item.Need == UpdateNeed.Unknown && isRoutine ? UpdateNeed.Automatic : item.Need;
             rows.Add(new(
                 title,
                 article,
@@ -197,13 +247,15 @@ public sealed partial record UpdateReport(string Summary, bool IsWarning, string
                 [
                     title,
                     $"{state} · {item.Time.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)}",
+                    .. item.IsRemoval ? (string[])[] : [Explain(need)],
                     .. isBad && item.Code != 0 ? (string[])[UpdateCodes.Describe(item.Code)] : [],
                     .. isBad && !isFixed && !item.IsRemoval ? (string[])[Tr("Si no vuelve a aparecer como pendiente, puede que otra más nueva la haya sustituido.")] : [],
                 ]),
                 item.Time,
+                need,
                 state,
                 isBad && !isFixed,
-                article == DefinitionsArticle || item.Service.Equals(Store, StringComparison.OrdinalIgnoreCase)));
+                isRoutine));
         }
 
         return rows;
@@ -235,7 +287,9 @@ public sealed partial record UpdateReport(string Summary, bool IsWarning, string
             parts.Add($"{unstable} {(unstable == 1 ? Tr("es opcional o de prueba") : Tr("son opcionales o de prueba"))}");
         }
 
-        return ($"{restart}{(pending.Count == 1 ? Tr("Hay 1 actualización pendiente") : Tr($"Hay {pending.Count} actualizaciones pendientes"))}: {string.Join(Tr(" y "), parts)}. {search}",
+        var (mandatory, automatic) = (pending.Count(row => row.Need == UpdateNeed.Mandatory), pending.Count(row => row.Need == UpdateNeed.Automatic));
+        var needs = Tr($"Obligatorias: {mandatory}. Se instalan solas: {automatic}. Opcionales: {pending.Count - mandatory - automatic}. ");
+        return ($"{restart}{(pending.Count == 1 ? Tr("Hay 1 actualización pendiente") : Tr($"Hay {pending.Count} actualizaciones pendientes"))}: {string.Join(Tr(" y "), parts)}. {needs}{search}",
             restart.Length > 0 || isOld || pending.Exists(row => row.Kind == UpdateKind.Security));
     }
 

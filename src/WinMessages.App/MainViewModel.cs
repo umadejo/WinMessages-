@@ -39,13 +39,12 @@ public sealed class MainViewModel : Observable
     private const int DumpsView = 3;
     private const int ResourcesView = 4;
     private const int TemperaturesView = 5;
-    private const int DiskView = 6;
-    private const int UpdatesView = 7;
-    private const int JournalView = 8;
-    private const int AntivirusView = 9;
-    private const int PowerView = 10;
-    private const int QuotaView = 11;
-    private const int ProcessView = 12;
+    private const int UpdatesView = 6;
+    private const int JournalView = 7;
+    private const int AntivirusView = 8;
+    private const int PowerView = 9;
+    private const int QuotaView = 10;
+    private const int ProcessView = 11;
     private const string DayFormat = "yyyy-MM-dd";
     private const int ConnectionsTab = 1;
     private const int LanTab = 2;
@@ -55,6 +54,7 @@ public sealed class MainViewModel : Observable
     private const int DriversTab = 1;
     private const int AdaptersTab = 2;
     private const int ActivityTab = 1;
+    private const int SpaceTab = 2;
 
     // Los que se leen si el campo está vacío.
     private static readonly string[] DefaultChannels = ["System", "Application"];
@@ -194,6 +194,14 @@ public sealed class MainViewModel : Observable
         Temperatures.RecorderChanged += () => ShowResources();
         Resources.RecorderChanged += () => _ = Journal.Setup.RefreshAsync();
         Temperatures.RecorderChanged += () => _ = Journal.Setup.RefreshAsync();
+        Journal.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(JournalPanel.Tab))
+            {
+                WatchPanels();
+                OpenInnerTab();
+            }
+        };
         Journal.Setup.Changed += () => ShowResources();
         Journal.Setup.Changed += () => ShowTemperatures();
         Connections.RuleRequested += (row, allows) => _ = Firewall.CreateAsync(row, allows);
@@ -454,7 +462,7 @@ public sealed class MainViewModel : Observable
 
     public ProcessPanel Processes { get; }
 
-    /// <summary>Pestaña abierta: 0, los eventos; 1, la red; 2, los componentes; 3, los volcados; 4, los recursos; 5, las temperaturas; 6, el disco; 7, las actualizaciones; 8, los registros detallados; 9, el antivirus; 10, los planes de energía; 11, las cuotas; 12, los procesos terminados o parados.</summary>
+    /// <summary>Pestaña abierta: 0, los eventos; 1, la red; 2, los componentes; 3, los volcados; 4, los recursos; 5, las temperaturas; 6, las actualizaciones; 7, los registros detallados y el disco; 8, el antivirus; 9, los planes de energía; 10, las cuotas; 11, los procesos terminados o parados.</summary>
     public int View
     {
         get => view;
@@ -468,7 +476,6 @@ public sealed class MainViewModel : Observable
                 DumpsView => Dumps.OpenAsync(),
                 ResourcesView => Resources.OpenAsync(),
                 TemperaturesView => Temperatures.OpenAsync(),
-                DiskView => Disk.OpenAsync(),
                 UpdatesView => Updates.OpenAsync(),
                 JournalView => Journal.OpenAsync(),
                 AntivirusView => Defender.OpenAsync(),
@@ -527,7 +534,7 @@ public sealed class MainViewModel : Observable
 
     private bool ShowsDrivers => view == DevicesView && devicesTab == DriversTab;
 
-    /// <summary>Pestaña abierta dentro de Disco: 0, qué ocupa el espacio; 1, quién escribe.</summary>
+    /// <summary>Pestaña abierta dentro de Registros, en Disco: 0, lo anotado; 1, quién escribe ahora; 2, qué ocupa el espacio.</summary>
     public int DiskTab
     {
         get => diskTab;
@@ -535,10 +542,15 @@ public sealed class MainViewModel : Observable
         {
             Set(ref diskTab, value);
             WatchPanels();
+            OpenInnerTab();
         }
     }
 
-    private bool ShowsActivity => view == DiskView && diskTab == ActivityTab;
+    private bool ShowsDisk => view == JournalView && Journal.Tab == JournalPanel.DiskTab;
+
+    private bool ShowsActivity => ShowsDisk && diskTab == ActivityTab;
+
+    private bool ShowsSpace => ShowsDisk && diskTab == SpaceTab;
 
     /// <summary>Filas de la última toma, con lo más reciente arriba.</summary>
     /// <remarks>Es siempre la misma lista, para que la ventana conserve el orden por columnas.</remarks>
@@ -622,6 +634,10 @@ public sealed class MainViewModel : Observable
         {
             _ = Drivers.OpenAsync();
         }
+        else if (ShowsSpace)
+        {
+            _ = Disk.OpenAsync();
+        }
     }
 
     private void WatchPanels()
@@ -645,9 +661,9 @@ public sealed class MainViewModel : Observable
         DumpsView => Dumps.RefreshCommand,
         ResourcesView => Resources.RefreshCommand,
         TemperaturesView => Temperatures.RefreshCommand,
-        DiskView when ShowsActivity => DiskActivity.RefreshCommand,
-        DiskView => Disk.RefreshCommand,
         UpdatesView => Updates.RefreshCommand,
+        JournalView when ShowsActivity => DiskActivity.RefreshCommand,
+        JournalView when ShowsSpace => Disk.RefreshCommand,
         JournalView => Journal.RefreshCommand,
         AntivirusView => Defender.RefreshCommand,
         PowerView when ShowsAdapters => Adapters.RefreshCommand,
@@ -667,9 +683,8 @@ public sealed class MainViewModel : Observable
             DumpsView => [Dumps.CancelCommand],
             ResourcesView => [Resources.CancelCommand],
             TemperaturesView => [Temperatures.CancelCommand],
-            DiskView => [Disk.CancelCommand],
             UpdatesView => [Updates.CancelCommand],
-            JournalView => [Journal.CancelCommand, Journal.Setup.CancelCommand],
+            JournalView => [Journal.CancelCommand, Journal.Setup.CancelCommand, Disk.CancelCommand],
             AntivirusView => [Defender.CancelCommand],
             PowerView => [Power.CancelCommand, Adapters.CancelCommand],
             QuotaView => [],

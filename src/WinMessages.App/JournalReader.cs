@@ -40,9 +40,10 @@ public sealed class JournalReader : IJournalReader
             ReadMemory(time);
         }
 
-        var (available, free) = WmiReader.Query(
-            Scope, "SELECT AvailableBytes, FreeAndZeroPageListBytes FROM Win32_PerfRawData_PerfOS_Memory",
-            item => (Convert.ToInt64(item("AvailableBytes")), Convert.ToInt64(item("FreeAndZeroPageListBytes")))).Single();
+        var (available, free, pages) = WmiReader.Query(
+            Scope, "SELECT AvailableBytes, FreeAndZeroPageListBytes, PagesInputPersec, PagesOutputPersec FROM Win32_PerfRawData_PerfOS_Memory",
+            item => (Convert.ToInt64(item("AvailableBytes")), Convert.ToInt64(item("FreeAndZeroPageListBytes")),
+                (Convert.ToUInt32(item("PagesInputPersec")), Convert.ToUInt32(item("PagesOutputPersec"))))).Single();
         var disk = DiskActivityReader.ReadDisks() ?? default;
         return new(
             time,
@@ -50,7 +51,10 @@ public sealed class JournalReader : IJournalReader
             disk.Time, disk.Read, disk.Written,
             network.ReadTraffic(),
             programs,
-            withTemperatures ? temperatures.Read().Items : null);
+            withTemperatures ? temperatures.Read().Items : null)
+        {
+            Pages = pages,
+        };
     }
 
     // Microsoft no garantiza la forma de esa lista: la primera vez se contrasta con lo que este programa sabe de sí mismo.

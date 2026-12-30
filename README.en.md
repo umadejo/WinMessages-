@@ -264,6 +264,10 @@ The recording is the same as in **Resources**: **Turn on recording** notes the u
 
 ![Cores tab in Recordings: a small chart for each of the 28 cores, over 10 minutes](docs/en/registros-detalle.png)
 
+![Paging tab in Recordings with made-up data: what was read from disk into RAM and written from RAM to disk, and below it which programs needed to read](docs/en/registros-paginacion.png)
+
+![Disk tab in Recordings with made-up data: what was read and written, and below it how much each program asked for and when it did the most](docs/en/registros-disco.png)
+
 **Recordings** saves what the computer was doing every second, so that you can examine it later, in the style of `nmon`. It is off until you click **Turn on recording**, in **Recording and folder**.
 
 It records the processor and each core, the RAM, the paging, the disk, the network and every program. The temperatures, every 5 seconds. You can also choose one sample every 5 seconds, every 10 or every minute.
@@ -277,9 +281,19 @@ It records the processor and each core, the RAM, the paging, the disk, the netwo
 - **Drag over a chart** to zoom into that stretch. Also with **Zoom in**, **Zoom out** and the ◀ ▶ arrows, or with Ctrl and the mouse wheel.
 - **1 minute, 10 minutes, 1 hour** and **6 hours** show that length around what you are viewing. Up close, each sample has a dot: with one per second, that is the most detail there is.
 - The list below says which programs were working in the stretch shown. **Click a point** and it shows only that second. Choose a program and its line appears in blue.
+- **The list changes with the tab.** It says who did the most of that and when their peak was: the processor, the memory and how much it has grown, the paging reads, what was asked of the disk or the network. **Go to its peak** shows that moment. The **Summary** names the biggest user of each.
+- **Move the mouse over a chart** and the note also gives the three programs that were doing the most at that moment.
 - **Hide programs** removes that list and leaves more height for the charts.
 - In **Cores** there is one chart per core, all from 0 to 100%. Click one, or choose it from the list, to enlarge it. In **Summary** they appear as one row per core: the more color, the more it was working.
 - **Copy** gives the averages, the maximums and the programs of what is shown.
+
+**What is known and what isn't:**
+
+- **Paging** separates what was read from disk into RAM from what was written from RAM to disk. For what was read, it is known which program needed it. What is written is taken out by Windows itself to make room, and it doesn't say which program it belonged to.
+- **Disk:** the charts are what the disk moves, and the list, what each program asks for, which can add up to more.
+- **Network:** Windows gives the use of each program by the minute, not by the second.
+- **Cores** and **Temperatures:** Windows doesn't say which program uses each core or which one heats each part. The list shows who was using the processor.
+- Days recorded before version 3.46.0 don't say who was using the disk or the network.
 
 **Where it is saved:**
 
@@ -288,15 +302,19 @@ It records the processor and each core, the RAM, the paging, the disk, the netwo
 - **Test folder** checks step by step whether the computer is found, whether it shares files, whether the folder can be entered, written to and read from, and how many days fit. It says which step fails and what to check.
 - If it asks for a password, click **Open folder** and type it in the Windows box, selecting **Remember my credentials**. WinMessages doesn't see it or save it.
 
-**While it is on**, WinMessages keeps running without a window: it uses about 3% of one processor core and about 40 MB of memory. To replace the program with another version, click **Turn off recording** first: Windows doesn't allow replacing a program in use.
+**While it is on**, WinMessages keeps running without a window: it uses about 3% of one processor core and about 65 MB of memory. To replace the program with another version, click **Turn off recording** first: Windows doesn't allow replacing a program in use.
 
 The recordings include the name of the computer and of your programs. They don't include window titles, files or web pages.
 
-### The Disk tab
+### Disk, inside Recordings
 
-![Disk tab with a made-up folder](docs/en/disco.png)
+The **Disk** tab is in **Recordings** and has three sections: **History**, with what was recorded; **Who is writing now**, live, and **Space by folder**. The last two don't need recording to be on.
 
-The tab has two sections. **Space** says which folders and files take up the most space. Choose a drive and click **Analyze**, or **Analyze a folder…**. It doesn't open any file: it only adds up sizes.
+#### Space by folder
+
+![Space by folder section with a made-up folder](docs/en/disco.png)
+
+**Space by folder** says which folders and files take up the most space. Choose a drive and click **Analyze**, or **Analyze a folder…**. It doesn't open any file: it only adds up sizes.
 
 - **The map** has one rectangle for each thing in the folder, as large as the space it takes up. One click chooses it and two go into the folder. **Up** goes back.
 - **The list** shows the contents of the folder, the largest folders or the largest files, at any depth. It skips folders that are almost entirely another one inside.
@@ -311,11 +329,11 @@ Only folders are deleted, and not all of them: those of Windows, installed progr
 
 The total may differ from the one in Windows: some folders are only visible to an administrator, and some Windows files are counted more than once. What OneDrive has only in the cloud isn't counted.
 
-#### Who is writing
+#### Who is writing now
 
-![Who is writing section with made-up programs](docs/en/quien-escribe.png)
+![Who is writing now section with made-up programs](docs/en/quien-escribe.png)
 
-**Who is writing** says, second by second, which programs write to the disk and read from it. It asks for no permission, only measures while you are looking at it and saves nothing.
+**Who is writing now** says, second by second, which programs write to the disk and read from it. It asks for no permission, only measures while you are looking at it and saves nothing.
 
 - **The chart** shows in gray what the disk really writes and reads over the last 5 minutes. When you choose a program in the list, its part appears in blue. Click a moment to see who was writing in that second, and **Show all** to go back.
 - **Asks to write** is the average of the last 3 seconds, with its share of what all programs ask for. **Total asked to write** counts from when you opened the section, and **Set the totals to zero** starts again.
@@ -335,6 +353,13 @@ The total may differ from the one in Windows: some folders are only visible to a
 ![Updates tab with made-up data](docs/en/actualizaciones.png)
 
 **Updates** says what Windows still has to install, what to expect from each update and whether a restart is pending. It doesn't search the internet, download or install: it shows what Windows found in its last search, whose date appears at the top. To search again or install, click **Open Windows Update**.
+
+**Is it mandatory?** says what happens if you do nothing:
+
+- **Yes:** Microsoft marks it as mandatory. There are few, almost always parts of Windows Update itself.
+- **Installs by itself:** it isn't marked that way, but Windows installs it without you choosing it, unless you have paused updates. Almost all of them are here, including the security ones.
+- **No: it is optional:** it is only installed if you choose it.
+- **Not recorded:** for the ones already installed, when Windows doesn't keep that information.
 
 Windows doesn't say whether an update is stable, only what type it is:
 
@@ -393,7 +418,7 @@ There are nine settings: the processor minimum and maximum, its preference betwe
 
 - **Change one:** choose it and click **Turn saving on** or **Turn saving off**. The program asks first and Windows asks for administrator permission. The connection may be cut for a few seconds: finish downloads, calls and games first.
 - **Undo:** **Go back to the previous value** restores the one there was before the first change, which is kept in your user folder and appears under **Before the change**. Do it before deleting the program: the changes stay in Windows.
-- **What appears:** only the savings that each card's driver offers and that WinMessages knows. Those common to all brands are explained by Microsoft; the manufacturer's own appear with the name it gives them. **Windows can turn off the card** is view only: it is changed in Device Manager (`devmgmt.msc`).
+- **What appears:** only the savings that each card's driver offers and that WinMessages knows. Those common to all brands are explained by Microsoft; the manufacturer's own appear with the name it gives them. **Windows can turn off the card** is the Device Manager checkbox; it doesn't appear if your card doesn't have it.
 
 ### The Quotas tab
 
@@ -535,7 +560,7 @@ Anything left untranslated, or a line that loses one of its slots, appears in En
 Each ZIP carries `FIRMA.txt`, with the SHA-256 hash of all its files and the author's signature. If someone changes a file or the list, the check finds out, because only the author can sign.
 
 - **In the window:** click **Check program…**, at the bottom. It checks the one you are using; **Check a ZIP…** and **Check a folder…** look at another copy, without extracting or opening it.
-- **On the console:** `winmessages --verify` or `winmessages --verify WinMessages-3.45.0-64bits.zip`. The exit code is 0 only if everything is right.
+- **On the console:** `winmessages --verify` or `winmessages --verify WinMessages-3.46.0-64bits.zip`. The exit code is 0 only if everything is right.
 
 When you receive a new version, check its ZIP with the copy you already had **before opening it**. A changed program could say that it is fine itself. That is why the first copy has to come from someone you trust.
 
@@ -569,6 +594,8 @@ dotnet publish src/WinMessages.App -c Release -r win-x64 --self-contained -p:Pub
 ```
 
 Both programs end up in the `publish` folder. `tools/New-Release.ps1` signs the 64-bit and 32-bit ones and creates the ZIPs; it needs the author's key.
+
+How it is maintained, how often it is reviewed and until when: [`MAINTENANCE.md`](docs/MAINTENANCE.md). What changed in each version: [`CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Licence
 

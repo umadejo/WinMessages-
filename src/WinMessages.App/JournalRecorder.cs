@@ -7,7 +7,7 @@ namespace WinMessages.App;
 /// <summary>
 /// Anota el consumo del equipo hasta que se le pide que pare. Lo abre la tarea programada, sin ventana, y solo hay uno por usuario.
 /// </summary>
-public sealed class JournalRecorder(IJournalReader reader, JournalStore store, Action<Action> runAside, Action? recordHistory = null)
+public sealed class JournalRecorder(IJournalReader reader, JournalStore store, Action<Action> runAside, Action? recordHistory = null, Func<TrafficSlice?>? readNetwork = null)
 {
     /// <summary>Primer argumento de la copia que abre la tarea.</summary>
     public const string Switch = "--log";
@@ -19,6 +19,9 @@ public sealed class JournalRecorder(IJournalReader reader, JournalStore store, A
     private static readonly TimeSpan ChunkInterval = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan TemperatureInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan HistoryInterval = TimeSpan.FromMinutes(5);
+
+    // Windows lo cuenta una vez por minuto.
+    private static readonly TimeSpan NetworkInterval = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan CopyInterval = TimeSpan.FromHours(1);
     private static readonly TimeSpan RetryInterval = TimeSpan.FromMinutes(10);
 
@@ -34,14 +37,17 @@ public sealed class JournalRecorder(IJournalReader reader, JournalStore store, A
     private DateTime temperatures;
     private DateTime history;
     private DateTime nextCopy;
+    private DateTime network;
     private volatile bool isCopying;
+    private volatile bool isAskingNetwork;
+    private TrafficSlice? programs;
 
     /// <summary>Anota hasta que se le pide que pare.</summary>
     public static int Run() => Copy.Run(stop =>
     {
         // Los avisos que deja escritos los lee el usuario en la ventana.
         Languages.Use(Languages.Choose(CultureInfo.CurrentUICulture));
-        new JournalRecorder(new JournalReader(), new JournalStore(), work => Task.Run(work), () => ResourceRecorder.Run()).Run(stop);
+        new JournalRecorder(new JournalReader(), new JournalStore(), work => Task.Run(work), () => ResourceRecorder.Run(), new ProgramNetworkRecorder(new UsageReader(), new NetworkReader()).Read).Run(stop);
     });
 
     public void Run(WaitHandle stop)
@@ -98,11 +104,37 @@ public sealed class JournalRecorder(IJournalReader reader, JournalStore store, A
             runAside(() => CopyTo(folder, now));
         }
 
+        if (IsDue(now, network, NetworkInterval) && readNetwork is not null && !isAskingNetwork)
+        {
+            // Puede tardar: la muestra de este segundo no lo espera.
+            (network, isAskingNetwork) = (now, true);
+            runAside(ReadNetwork);
+        }
+
         var asks = IsDue(now, temperatures, TemperatureInterval);
         temperatures = asks ? now : temperatures;
         if (tracker!.Add(reader.Read(asks)) is { } sample)
         {
-            pending.Append(writer!.Write(sample));
+            pending.Append(writer!.Write(sample with { Network = Interlocked.Exchange(ref programs, null) }));
+        }
+    }
+
+    private void ReadNetwork()
+    {
+        try
+        {
+            if (readNetwork!() is { } found)
+            {
+                Interlocked.Exchange(ref programs, found);
+            }
+        }
+        catch (Exception)
+        {
+            // Sin conexión no hay nada que anotar. Se vuelve a preguntar en la siguiente.
+        }
+        finally
+        {
+            isAskingNetwork = false;
         }
     }
 

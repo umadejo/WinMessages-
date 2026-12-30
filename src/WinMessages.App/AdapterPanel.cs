@@ -154,7 +154,7 @@ public sealed class AdapterPanel : SnapshotPanel<AdapterReading>
         try
         {
             // Antes de cambiar nada: si no se puede anotar, no habría forma de volver.
-            var before = target.Settings.First(setting => setting.Keyword == row.Keyword).Value;
+            var before = target.Find(row.Keyword)!;
             var memory = notes.Load().Remember(target.Id, row.Keyword, before);
             notes.Save(memory);
 
@@ -168,7 +168,7 @@ public sealed class AdapterPanel : SnapshotPanel<AdapterReading>
 
             var last = Snapshot;
             await RefreshAsync();
-            var now = Snapshot == last ? null : Snapshot!.Snapshot.Cards.FirstOrDefault(item => item.Id == target.Id)?.Settings.FirstOrDefault(setting => setting.Keyword == row.Keyword)?.Value;
+            var now = Snapshot == last ? null : Snapshot!.Snapshot.Cards.FirstOrDefault(item => item.Id == target.Id)?.Find(row.Keyword);
 
             // Lo que ha vuelto a su valor ya no hay que recordarlo.
             if (now is not null && now == memory.Find(target.Id, row.Keyword))

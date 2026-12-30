@@ -210,6 +210,8 @@ public sealed partial class LanguageTests : IDisposable
     // Al cambiar un documento hay que cambiar el otro: mismos apartados, filas e imágenes, y que las imágenes existan.
     [Theory]
     [InlineData("README.md", "README.en.md", @"^#+ |^\|", @"\((docs/[^)]+\.png)\)")]
+    [InlineData("docs/MANTENIMIENTO.md", "docs/MAINTENANCE.md", @"^#+ |^\||^\d\. |^- |^\*\*", "(?!)")]
+    [InlineData("docs/CAMBIOS.md", "docs/CHANGELOG.md", @"^#+ (?:\d[.\d]+)?|^- ", "(?!)")]
     [InlineData("docs/guia.html", "docs/guide.html", "<(?:h[1-3]|tr|li|figure)[ >]", "<img src=\"([^\"]+)\"")]
     public void Documents_MatchInBothLanguages(string spanish, string english, string parts, string images)
     {

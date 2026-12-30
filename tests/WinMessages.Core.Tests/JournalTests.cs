@@ -74,7 +74,7 @@ public class JournalTests
     [Fact]
     public void Read_SurvivesDamagedFiles()
     {
-        var text = Write(0, 60, index => Sample(index, [new("a", index, 200 << 20, 1), new($"p{index}", 1, 1 << 20, 1)], [new("Disco", 40)]));
+        var text = Write(0, 60, index => Sample(index, [new("a", index, 200 << 20, 1), new($"p{index}", 1, 1 << 20, 1)], [new("Disco", 40)]) with { Disk = [new("a", 4096, 4096, 1)], PagedIn = 9999, Network = index % 20 == 0 ? new(Start.AddSeconds(index - 20), Start.AddSeconds(index), 0, 0, [new("a", 4096, 4096)]) : null });
         var zip = JournalFormat.Compress(text);
         var random = new Random(7);
         for (var attempt = 0; attempt < 3000; attempt++)
@@ -82,7 +82,7 @@ public class JournalTests
             var data = ((byte[])(attempt % 3 == 0 ? zip : text))[..];
             for (var change = random.Next(1, 8); change > 0; change--)
             {
-                data[random.Next(data.Length)] = attempt % 2 == 0 ? (byte)random.Next(256) : (byte)"0123456789\t\n -SPNHTD"[random.Next(20)];
+                data[random.Next(data.Length)] = attempt % 2 == 0 ? (byte)random.Next(256) : (byte)"0123456789\t\n -SPNHTDVXWU"[random.Next(24)];
             }
 
             try
@@ -90,6 +90,8 @@ public class JournalTests
                 var day = JournalFormat.Read([data[..random.Next(data.Length + 1)]]);
                 day.GetPrograms(0, day.Times.Count);
                 day.ReduceCpu(Start, Start.AddMinutes(1), 50);
+                day.ReduceDisk("a", Start, Start.AddMinutes(1), 50);
+                day.ReduceNetwork("a", Start, Start.AddMinutes(1), 50);
                 foreach (var sensor in day.Sensors)
                 {
                     day.ReduceTemperature(sensor, Start, Start.AddMinutes(1), 50);
@@ -150,6 +152,115 @@ public class JournalTests
         Assert.Equal(10, day.Times.Count);
         Assert.Equal([("editor", 20.0), ("copias", 5.0)], day.GetPrograms(7, 8).Select(row => (row.Name, Math.Round(row.Cpu))));
         Assert.Equal([("juego", 40.0), ("editor", 10.0)], day.GetPrograms(2, 3).Select(row => (row.Name, Math.Round(row.Cpu))));
+    }
+
+    [Fact]
+    public void File_SaysWhoUsedTheDiskAndTheNetwork()
+    {
+        var text = Write(0, 121, index => Sample(index, [new("copias", 5, 100 << 20, 1), new("juego", 1, 50 << 20, 1)]) with
+        {
+            Disk = index == 30 ? [new("copias", 512 * 1024, 90 << 20, 0), new("juego", 0, 1 << 20, 40)] : index % 2 == 0 ? [new("juego", 0, 600, 0)] : [],
+            PagedIn = index == 30 ? 3 << 20 : 0,
+            PagedOut = index == 31 ? 7 << 20 : 0,
+            Network = index is 60 or 120 ? new(Start.AddSeconds(index - 60), Start.AddSeconds(index), 0, 0,
+                [new("juego", index << 20, 1 << 20), new(TrafficReport.Unattributed, 1 << 20, 0), new("System (Windows)", 4096, 0)]) : null,
+        });
+        var day = JournalFormat.Read([JournalFormat.Compress(text)]);
+        Assert.True(day.HasDetails && day.HasNetwork);
+        Assert.Equal((3 << 20, 0, 7 << 20), (day.Get(JournalMetric.PagedIn, 30), day.Get(JournalMetric.PagedOut, 30), day.Get(JournalMetric.PagedOut, 31)));
+
+        var programs = day.GetPrograms(0, 121);
+        var (copies, game) = (programs.Single(row => row.Name == "copias"), programs.Single(row => row.Name == "juego"));
+        Assert.Equal((90 << 20, 512 * 1024, Start.AddSeconds(30)), (copies.Written, copies.Read, copies.DiskTime));
+
+        // Lo que escribe a poquitos se suma, aunque cada vez no llegue a un KB.
+        Assert.InRange(game.Written, (1 << 20) + (60 * 600) - 1024, (1 << 20) + (60 * 600));
+        Assert.Equal((40, 40.0, Start.AddSeconds(30)), (game.PageReads, game.MaxPageReads, game.PageTime));
+        Assert.Equal((180 << 20, 2 << 20, Start.AddSeconds(120)), (game.Received, game.Sent, game.NetworkTime));
+        Assert.Contains(programs, row => row is { Name: "System", IsOpen: false, Received: 8192 });
+
+        // De la red cuentan los minutos enteros.
+        Assert.Equal(60 << 20, day.GetPrograms(10, 20).Single(row => row.Name == "juego").Received);
+        Assert.Equal(60 << 20, day.GetPrograms(60, 61).Single(row => row.Name == "juego").Received);
+
+        var (_, written, _) = day.ReduceDisk("copias", Start, Start.AddSeconds(120), 1000);
+        Assert.Equal(90 << 20, Assert.Single(written).Max(point => point.Max));
+        var (received, _) = day.ReduceNetwork("juego", Start, Start.AddSeconds(120), 1000);
+        Assert.Equal([1 << 20, 2 << 20], received.SelectMany(part => part).Select(point => point.Max).Distinct());
+    }
+
+    [Fact]
+    public void OldFile_DoesNotSayZeroWhereItKnowsNothing()
+    {
+        var lines = Encoding.UTF8.GetString(Write(0, 20, index => Sample(index, [new("a", 5, 1 << 20, 1)]) with { Disk = [new("a", 4096, 4096, 1)], PagedIn = 4096 }));
+        var old = Encoding.UTF8.GetBytes(string.Concat(lines.Split('\n').Where(line => line.Length > 0 && line[..2] is not ("V\t" or "X\t" or "W\t")).Select(line => line + "\n")));
+        var day = JournalFormat.Read([old]);
+        Assert.False(day.HasDetails || day.HasNetwork);
+        Assert.True(float.IsNaN(day.Get(JournalMetric.PagedIn, 3)));
+        Assert.Empty(day.ReduceDisk("a", Start, Start.AddSeconds(20), 100).Read);
+        Assert.Empty(day.ReduceNetwork("a", Start, Start.AddSeconds(20), 100).Received);
+        Assert.Equal(JournalChartKind.Cpu, JournalRows.KindOf(day, JournalChartKind.Disk));
+        Assert.Contains("desde la versión 3.46.0", JournalRows.Describe(day, JournalChartKind.Disk));
+
+        // El mismo día, tras actualizar el programa: solo la primera parte está sin saber.
+        day = JournalFormat.Read([[.. old, .. Write(20, 20, index => Sample(index, [new("a", 5, 1 << 20, 1)]) with { Disk = [new("a", 4096, 4096, 1)] })]]);
+        Assert.True(day.HasDetails);
+        Assert.Equal((true, 0), (float.IsNaN(day.Get(JournalMetric.PagedIn, 3)), day.Get(JournalMetric.PagedIn, 30)));
+        Assert.Equal(Start.AddSeconds(20), day.ReduceDisk("a", Start, Start.AddSeconds(40), 100).Read[0][0].Time);
+    }
+
+    [Fact]
+    public void Rows_SayWhoDidWhatAndWhen()
+    {
+        JournalProgram[] programs =
+        [
+            new("juego", true) { Cpu = 40, MaxCpu = 90, CpuTime = Start, Memory = 2 * Gigabyte, MaxMemory = 3 * Gigabyte, MemoryChange = -Gigabyte, Received = 9 << 20, NetworkTime = Start },
+            new("copias", true) { Cpu = 5, Memory = Gigabyte, Written = Gigabyte, MaxWritten = 80 << 20, DiskTime = Start.AddSeconds(5), PageReads = 7, MaxPageReads = 4, PageTime = Start },
+            new(JournalFormat.Rest, false) { Received = 99 << 20, NetworkTime = Start },
+        ];
+        Assert.Equal(["juego", "copias"], JournalRows.Create(programs, JournalChartKind.Cpu, false).Select(row => row.Name));
+        var disk = Assert.Single(JournalRows.Create(programs, JournalChartKind.Disk, false));
+        Assert.Equal(("copias", "1.0 GB", 1.0, "80 MB/s"), (disk.Name, disk.First.Text.Replace(',', '.'), disk.First.Share, disk.Third.Text));
+        Assert.Equal(Start.AddSeconds(5).ToLocalTime().ToString("HH:mm:ss"), disk.TimeText);
+        Assert.Equal("copias", Assert.Single(JournalRows.Create(programs, JournalChartKind.Paging, false)).Name);
+        Assert.StartsWith("−", JournalRows.Create(programs, JournalChartKind.Memory, false)[0].Third.Text);
+        Assert.Equal([TrafficReport.Unattributed, "juego"], JournalRows.Create(programs, JournalChartKind.Network, false).Select(row => row.Label));
+
+        // El resto de la red no es un programa: no puede ser el que más.
+        var leaders = JournalRows.DescribeLeaders(programs);
+        Assert.Contains("procesador, juego", leaders);
+        Assert.Contains("pide escribir, copias", leaders);
+        Assert.Contains("red, juego", leaders);
+        Assert.Equal("", JournalRows.DescribeLeaders([]));
+
+        // En un momento no hay totales ni hora: solo sobran columnas vacías.
+        foreach (var kind in Enum.GetValues<JournalChartKind>())
+        {
+            Assert.Equal(["", "", ""], JournalRows.GetColumns(kind, isMoment: true).All.Skip(2));
+        }
+
+        var columns = JournalRows.GetColumns(JournalChartKind.Paging, isMoment: false);
+        var lines = JournalRows.ToText("Título", columns, JournalRows.Create(programs, JournalChartKind.Paging, false)).Split(Environment.NewLine);
+        Assert.Equal(lines[1].Split('\t').Length, lines[2].Split('\t').Length);
+    }
+
+    [Fact]
+    public void Tracker_TellsWhoAskedForTheDisk()
+    {
+        var tracker = new JournalTracker(TimeSpan.FromSeconds(1));
+        tracker.Add(Reading(0, 0, [new(4, 0, "a", 5, 9, 0, 1, 0, 1000, 2000), new(5, 0, "a", 0, 0, 0, 1, 0, 10, 10)]) with { Pages = (uint.MaxValue - 9, 100) });
+        var sample = tracker.Add(Reading(1, 0,
+        [
+            new(4, 0, "a", 8, 19, 0, 1, 0, 1500, 2700), new(5, 0, "a", 0, 0, 0, 1, 0, 20, 10), new(6, 0, "quieto", 0, 0, 0, 1),
+            new(7, 1, "estaba", 9, 9, 0, 1, 0, 1 << 30, 1 << 30),
+        ]) with { Pages = (10, 100) })!;
+        Assert.Equal([new("a", 510, 700, 3)], sample.Disk);
+
+        // El contador de Windows ha dado la vuelta.
+        Assert.Equal((20 * 4096.0, 0.0), (sample.PagedIn, sample.PagedOut));
+
+        // Ha empezado de cero: no son miles de millones de páginas.
+        Assert.Equal(0, tracker.Add(Reading(2, 0, []) with { Pages = (0, 0) })!.PagedOut);
     }
 
     private static byte[] Write(int first, int count, Func<int, JournalSample> create)

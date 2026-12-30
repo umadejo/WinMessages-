@@ -137,6 +137,11 @@ public static class TrafficReport
     /// <summary>Lo que ha pasado por el adaptador y Windows no asigna a ningún programa.</summary>
     public static string Unattributed => Tr("(resto: cabeceras y tráfico sin proceso)");
 
+    private const string Windows = "System (Windows)";
+
+    /// <summary>Nombre que no depende del idioma, y el mismo que tiene en la lista de procesos.</summary>
+    internal static string ToStoredName(string name) => name == Unknown || name == Unattributed ? JournalFormat.Rest : name == Windows ? "System" : name;
+
     /// <summary>En megabits por segundo.</summary>
     public const int MaxSpeed = 100_000;
 
@@ -163,7 +168,7 @@ public static class TrafficReport
 
         name = name.Trim();
         return name.Length == 0 ? Unknown
-            : name.Equals("System", StringComparison.OrdinalIgnoreCase) ? "System (Windows)"
+            : name.Equals("System", StringComparison.OrdinalIgnoreCase) ? Windows
             : name.Length > MaxName ? name[..MaxName]
             : name;
     }

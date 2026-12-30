@@ -11,7 +11,7 @@ public sealed record AdapterCommand(Guid Card, string Keyword, string Value)
 
     /// <returns><c>null</c> con cualquier cosa que no haya podido escribir <see cref="ToArguments"/>, o con un ajuste que no sea de ahorro.</returns>
     public static AdapterCommand? Parse(IReadOnlyList<string> arguments) =>
-        arguments is [Switch, var card, var keyword, "0" or "1"] && Guid.TryParseExact(card, "D", out var id) && AdapterSettings.IsKnown(keyword)
+        arguments is [Switch, var card, var keyword, "0" or "1"] && Guid.TryParseExact(card, "D", out var id) && AdapterSettings.CanChange(keyword)
             ? new(id, keyword, arguments[3])
             : null;
 }

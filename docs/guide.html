@@ -92,8 +92,8 @@
   <tr><td>One program slows everything down, but I need it open</td><td><a href="#quotas">Quotas</a>: put a limit on it</td></tr>
   <tr><td>A program has frozen</td><td><a href="#processes">Processes</a>: whether it is not responding or paused on purpose</td></tr>
   <tr><td>It is slow at times and I don't know why</td><td><a href="#recordings">Recordings</a>: turn it on and look later at what was happening at that time</td></tr>
-  <tr><td>I'm running out of space</td><td><a href="#disk">Disk</a>: which folders and files take up the most</td></tr>
-  <tr><td>The disk never stops working</td><td><a href="#disk">Disk</a>, Who is writing section</td></tr>
+  <tr><td>I'm running out of space</td><td><a href="#disk">Recordings</a>, Disk tab: which folders and files take up the most</td></tr>
+  <tr><td>The disk never stops working</td><td><a href="#disk">Recordings</a>, Disk tab, Who is writing now section</td></tr>
   <tr><td>It turned off or restarted by itself</td><td><a href="#events">Events</a>, and then <a href="#dumps">Dumps</a></td></tr>
   <tr><td>I got a blue screen</td><td><a href="#dumps">Dumps</a></td></tr>
   <tr><td>A program closes by itself</td><td><a href="#events">Events</a> and <a href="#dumps">Dumps</a></td></tr>
@@ -259,7 +259,8 @@
 
 <h2 id="disk" class="page">10. Disk: what takes up the space</h2>
 <p class="goal">To get space back when the disk is full.</p>
-<figure><img src="en/disco.png" alt="Disk tab: a map with one rectangle per folder, larger the more space it takes up, and below it the same information as a list"></figure>
+<p>It is inside <strong>Recordings</strong>, in the <strong>Disk</strong> tab, section <strong>Space by folder</strong>. Recording doesn't need to be on.</p>
+<figure><img src="en/disco.png" alt="Space by folder section: a map with one rectangle per folder, larger the more space it takes up, and below it the same information as a list"></figure>
 <ol>
   <li>At the top left, choose the disk. It is usually <strong>C:</strong>.</li>
   <li>Click <strong>Analyze</strong> and wait a few seconds.</li>
@@ -275,8 +276,8 @@
 <p>Both ask first, and neither lets you delete the folders of Windows, those of installed programs or the main ones of your user, such as Documents. To remove a program or a game, uninstall it from Windows instead of deleting its folder.</p>
 <div class="note"><p><strong>The program protects Windows, but it doesn't know what matters to you.</strong> If you don't recognize a folder, don't delete it.</p></div>
 <h3>If the disk never stops working</h3>
-<p>Open the <strong>Who is writing</strong> section. The program at the top of the list is the one writing the most right now. A few minutes in a row are normal if you are downloading, copying or updating something. The numbers are a guide: they tell you who it is.</p>
-<figure><img src="en/quien-escribe.png" alt="Who is writing section: a chart with what the disk writes and reads and, below it, the list of programs"></figure>
+<p>Open the <strong>Who is writing now</strong> section, next to the previous one. The program at the top of the list is the one writing the most right now. A few minutes in a row are normal if you are downloading, copying or updating something. The numbers are a guide: they tell you who it is.</p>
+<figure><img src="en/quien-escribe.png" alt="Who is writing now section: a chart with what the disk writes and reads and, below it, the list of programs"></figure>
 <p>Do you want to know what it is saving? Click <strong>See which files</strong> and accept the Windows permission. You get the name of each file, its folder and which program writes to it. What is inside is not shown. To finish, click <strong>Stop watching files</strong>.</p>
 
 <h2 id="updates" class="page">11. Updates</h2>
@@ -291,6 +292,7 @@
   <tr><td><strong>No: it is a test version</strong></td><td>Don't install it, unless you take part in Microsoft's testing</td></tr>
   </tbody>
 </table>
+<p>The <strong>Is it mandatory?</strong> column says what happens if you do nothing. <strong>Installs by itself</strong>: Windows will install it without asking. <strong>No: it is optional</strong>: it is only installed if you choose it. <strong>Yes</strong>: Microsoft considers it mandatory; there are few.</p>
 <p>“Final version” means that Microsoft has released it to everyone, not that it can't fail. The problems Microsoft admits to are in <strong>Known issues in Windows</strong>.</p>
 <p>WinMessages installs nothing. To do that, click <strong>Open Windows Update</strong>.</p>
 <p>The list at the bottom shows the ones already installed, with their date. It is useful if something started failing: see whether one was installed that day.</p>
@@ -307,6 +309,7 @@
   <li>Look at the list below: those are the programs of that stretch, with the busiest at the top. If you click a point on the chart, you will see only that second.</li>
   <li>Do you want to see one part in more detail? It has its own tab next to <strong>Summary</strong>: the processor, the memory, the disk, the network… The time you were looking at is kept.</li>
 </ol>
+<p><strong>Who was it?</strong> In each tab, the list below says which program did the most of that and when. Choose one and click <strong>Go to its peak</strong> to see that moment. In the <strong>Summary</strong>, one sentence names the biggest user of each thing.</p>
 <p>If a chart reaches the top right when the problem happened, there is your clue: the processor, the memory or the disk. A single peak is normal.</p>
 <h3 class="page">Where it is saved</h3>
 <p>On your computer, one file per day. They take up very little, like a couple of photos each, and those older than 30 days are deleted by themselves. If you have another disk or a NAS, which is a disk connected to your network, you can ask for them to be copied there too. Click <strong>Test folder</strong> and the program will tell you whether it works and, if not, which step fails. If a password is needed, Windows asks for it, not WinMessages.</p>
@@ -388,7 +391,7 @@
 <table>
   <thead><tr><th>What</th><th>Where</th><th>How to undo it</th></tr></thead>
   <tbody>
-  <tr><td>Delete a folder, after asking you</td><td>Disk</td><td>From the Recycle Bin. If it was permanent, you can't</td></tr>
+  <tr><td>Delete a folder, after asking you</td><td>Recordings, Disk tab</td><td>From the Recycle Bin. If it was permanent, you can't</td></tr>
   <tr><td>Block or allow connections, or turn off the firewall, after asking you</td><td>Network, Firewall</td><td>In the same place</td></tr>
   <tr><td>Add or remove antivirus exclusions, after asking you</td><td>Antivirus</td><td>In the same place</td></tr>
   <tr><td>Create a power plan and put it to work, after asking you</td><td>Profiles</td><td>With <strong>Go back to the previous plan</strong> and <strong>Remove the WinMessages plan</strong></td></tr>
@@ -486,7 +489,7 @@
 </table>
 <h3>What it doesn't do</h3>
 <p>It doesn't repair, clean or speed up the computer, it doesn't alert you on its own and it doesn't see other computers.</p>
-<p>This guide is for version 3.45.0, from December 2026.</p>
+<p>This guide is for version 3.46.0, from December 2026.</p>
 
 </body>
 </html>

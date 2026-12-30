@@ -44,11 +44,19 @@ public partial class MainWindow : Window
         JournalView.DataContext = model.Journal;
         JournalGraph.CoreSelected += core => model.Journal.Core = core;
         ShowJournalPrograms();
+        ShowJournalColumns();
+
+        // Con la ventana muy baja, la lista importa más que su explicación.
+        JournalView.SizeChanged += (_, args) => JournalNote.Visibility = args.NewSize.Height < 430 ? Visibility.Collapsed : Visibility.Visible;
         model.Journal.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName is nameof(JournalPanel.ShowsPrograms))
             {
                 ShowJournalPrograms();
+            }
+            else if (args.PropertyName is nameof(JournalPanel.Columns))
+            {
+                ShowJournalColumns();
             }
         };
         JournalGraph.RangeSelected += model.Journal.Show;
@@ -229,7 +237,7 @@ public partial class MainWindow : Window
     // Lo que se busca es quién usa más: el primer clic en un número ordena de mayor a menor.
     private void OnNumbersSorting(object sender, DataGridSortingEventArgs e)
     {
-        if (e.Column.SortMemberPath is "Row.Percent" or "Row.Received" or "Row.Sent" or "Row.Total" or "Row.Written" or "Row.Read" or "Row.TotalWritten" or "Row.TotalRead" or "Cpu" or "Memory" or "MaxCpu" or "MaxMemory" or "Bytes" or "Paging.Value" or "Count" or "Size" or "FileCount" or "Received" or "Sent" or "Total" or "Worst" or "Seconds" && e.Column.SortDirection is null)
+        if (e.Column.SortMemberPath is "Row.Percent" or "Row.Received" or "Row.Sent" or "Row.Total" or "Row.Written" or "Row.Read" or "Row.TotalWritten" or "Row.TotalRead" or "Cpu" or "Memory" or "MaxCpu" or "MaxMemory" or "Bytes" or "Paging.Value" or "Count" or "Size" or "FileCount" or "Received" or "Sent" or "Total" or "Worst" or "Seconds" or "First.Value" or "Second.Value" or "Third.Value" or "Fourth.Value" && e.Column.SortDirection is null)
         {
             e.Column.SortDirection = ListSortDirection.Ascending;
         }
@@ -594,8 +602,14 @@ public partial class MainWindow : Window
     private void OnJournalTabChanged(object sender, SelectionChangedEventArgs e)
     {
         // Las listas de dentro avisan por el mismo sitio.
-        if (ReferenceEquals(e.OriginalSource, JournalTabs) && JournalTabs.SelectedItem is TabItem next && JournalTabs.SelectedIndex != JournalPanel.SetupTab
-            && !ReferenceEquals(JournalView.Parent, next))
+        if (!ReferenceEquals(e.OriginalSource, JournalTabs) || JournalTabs.SelectedItem is not TabItem opened || JournalTabs.SelectedIndex == JournalPanel.SetupTab)
+        {
+            return;
+        }
+
+        // En Disco van dentro de su propio historial.
+        var next = ReferenceEquals(opened, JournalDiskTab) ? DiskHistoryTab : opened;
+        if (!ReferenceEquals(JournalView.Parent, next))
         {
             if (JournalView.Parent is TabItem previous)
             {
@@ -606,12 +620,25 @@ public partial class MainWindow : Window
         }
     }
 
+    // Cada pestaña enseña otros datos de los mismos programas.
+    private void ShowJournalColumns()
+    {
+        DataGridColumn[] columns = [JournalFirstColumn, JournalSecondColumn, JournalThirdColumn, JournalFourthColumn, JournalTimeColumn];
+        foreach (var (column, name) in columns.Zip(model.Journal.Columns.All))
+        {
+            column.Header = name;
+            column.Visibility = name.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        Refit(JournalProgramColumn);
+    }
+
     // La barra cambia el alto de la fila, y al quitar la lista hay que cambiarlo aquí.
     private void ShowJournalPrograms()
     {
         if (model.Journal.ShowsPrograms)
         {
-            (JournalProgramsRow.MinHeight, JournalProgramsRow.Height) = (110, new GridLength(2, GridUnitType.Star));
+            (JournalProgramsRow.MinHeight, JournalProgramsRow.Height) = (130, new GridLength(2, GridUnitType.Star));
         }
         else
         {

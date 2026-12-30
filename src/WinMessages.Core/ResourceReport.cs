@@ -10,9 +10,7 @@ public sealed record ResourceRow(string Name, double Cpu, double Memory, double?
     /// <summary>Lecturas del disco por no estar en la RAM. Solo al ver el consumo de ahora.</summary>
     public PagingTotal? Paging { get; init; }
 
-    public string Label => Name.Equals("svchost", StringComparison.OrdinalIgnoreCase) ? Tr("svchost (servicios de Windows)")
-        : Name.Equals("Memory Compression", StringComparison.OrdinalIgnoreCase) ? Tr("Memory Compression (memoria comprimida por Windows)")
-        : Name;
+    public string Label => ResourceReport.LabelOf(Name);
 
     public string CpuText => ResourceReport.Percent(Cpu);
 
@@ -28,6 +26,11 @@ public static class ResourceReport
 {
     private const double Gigabyte = 1L << 30;
     private const double Megabyte = 1L << 20;
+
+    /// <summary>Nombre de un programa, con una aclaración en los de Windows que no se explican solos.</summary>
+    public static string LabelOf(string name) => name.Equals("svchost", StringComparison.OrdinalIgnoreCase) ? Tr("svchost (servicios de Windows)")
+        : name.Equals("Memory Compression", StringComparison.OrdinalIgnoreCase) ? Tr("Memory Compression (memoria comprimida por Windows)")
+        : name;
 
     public static string Percent(double value) =>
         value is > 0 and < 0.1 ? Tr("< 0,1 %") : value.ToString(value < 10 ? "0.0" : "0", Languages.Current.Culture) + " %";

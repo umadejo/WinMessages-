@@ -46,20 +46,25 @@ public static class JournalReport
         $"{(day.Header.Computer.Length == 0 ? "?" : day.Header.Computer)} · {day.Header.Cores} núcleos · {ResourceReport.Size(day.Header.TotalMemory)} de RAM · una muestra cada {day.Header.Interval.TotalSeconds:0} s · {day.Times.Count.ToString("N0", Languages.Current.Culture)} muestras");
 
     /// <summary>Todo lo que se anotó en un momento, menos los programas.</summary>
-    public static string Describe(JournalDay day, int index)
+    /// <param name="first">Lo que va primero, por si no cabe todo.</param>
+    public static string Describe(JournalDay day, int index, JournalChartKind? first = null)
     {
         var (user, system) = (day.Get(JournalMetric.User, index), day.Get(JournalMetric.System, index));
-        return string.Join(" · ",
+        List<(JournalChartKind Kind, string Text)> parts =
         [
-            Tr($"CPU {ResourceReport.Percent(user + system)} (usuario {ResourceReport.Percent(user)}, sistema {ResourceReport.Percent(system)})"),
-            Tr($"RAM {ResourceReport.Size(day.Get(JournalMetric.MemoryUsed, index))}"),
-            Tr($"disco: lee {DiskRate(day.Get(JournalMetric.DiskRead, index))}, escribe {DiskRate(day.Get(JournalMetric.DiskWritten, index))}"),
-            Tr($"red: baja {TrafficReport.Rate(day.Get(JournalMetric.Received, index))}, sube {TrafficReport.Rate(day.Get(JournalMetric.Sent, index))}"),
-        ]);
+            (JournalChartKind.Cpu, Tr($"CPU {ResourceReport.Percent(user + system)} (usuario {ResourceReport.Percent(user)}, sistema {ResourceReport.Percent(system)})")),
+            (JournalChartKind.Memory, Tr($"RAM {ResourceReport.Size(day.Get(JournalMetric.MemoryUsed, index))}")),
+            (JournalChartKind.Disk, Tr($"disco: lee {DiskRate(day.Get(JournalMetric.DiskRead, index))}, escribe {DiskRate(day.Get(JournalMetric.DiskWritten, index))}")),
+            .. day.Get(JournalMetric.PagedIn, index) is var pagedIn && float.IsNaN(pagedIn) ? ((JournalChartKind, string)[])[]
+                : [(JournalChartKind.Paging, Tr($"paginación: lee {DiskRate(pagedIn)}, escribe {DiskRate(day.Get(JournalMetric.PagedOut, index))}"))],
+            (JournalChartKind.Network, Tr($"red: baja {TrafficReport.Rate(day.Get(JournalMetric.Received, index))}, sube {TrafficReport.Rate(day.Get(JournalMetric.Sent, index))}")),
+        ];
+        return string.Join(" · ", parts.OrderByDescending(part => part.Kind == first).Select(part => part.Text));
     }
 
     /// <summary>Un tramo, para copiar: el resumen, cada medida con su media y su máximo, y los programas.</summary>
-    public static string ToText(JournalDay day, DateTime start, DateTime end, string title, IEnumerable<ResourceRow> rows)
+    /// <param name="programs">Lo que da <see cref="JournalRows.ToText"/>.</param>
+    public static string ToText(JournalDay day, DateTime start, DateTime end, string programs)
     {
         var lines = new List<string> { Describe(day), $"{Day(start.ToLocalTime())}, {Range(start, end)}", "", Tr("Medida\tMedia\tMáximo") };
         void Add(string name, IReadOnlyList<IReadOnlyList<JournalPoint>> parts, Func<double, string> format)
@@ -84,6 +89,8 @@ public static class JournalReport
         Add(Tr("Memoria RAM en uso"), Get(JournalMetric.MemoryUsed), ResourceReport.Size);
         Add(Tr("Memoria RAM usada como caché"), Get(JournalMetric.MemoryCache), ResourceReport.Size);
         Add(Tr("Memoria paginada en disco"), Get(JournalMetric.PageUsed), ResourceReport.Size);
+        Add(Tr("Paginación: leído del disco a la RAM"), Get(JournalMetric.PagedIn), DiskRate);
+        Add(Tr("Paginación: escrito de la RAM al disco"), Get(JournalMetric.PagedOut), DiskRate);
         Add(Tr("Disco: lectura"), Get(JournalMetric.DiskRead), DiskRate);
         Add(Tr("Disco: escritura"), Get(JournalMetric.DiskWritten), DiskRate);
         Add(Tr("Red: descarga"), Get(JournalMetric.Received), TrafficReport.Rate);
@@ -93,6 +100,6 @@ public static class JournalReport
             Add(Tr($"Temperatura: {sensor}"), day.ReduceTemperature(sensor, start, end, Points), TemperatureReport.Degrees);
         }
 
-        return string.Join(Environment.NewLine, [.. lines, "", ResourceReport.ToText(title, rows)]);
+        return string.Join(Environment.NewLine, [.. lines, "", programs]);
     }
 }

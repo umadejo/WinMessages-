@@ -25,9 +25,27 @@ public class UpdateTests
                 ("Vista previa", UpdateKind.Optional, "Mejor esperar"), ("Prueba", UpdateKind.Beta, "No: es de prueba")],
             report.Pending.Select(row => (row.Title, row.Kind, row.Stability)));
         Assert.Equal([false, false, false, true, true], report.Pending.Select(row => row.IsUnstable));
+        Assert.Equal(["Se instala sola", "Se instala sola", "Se instala sola", "No: es opcional", "No: es opcional"], report.Pending.Select(row => row.NeedText));
+        Assert.Contains("Obligatorias: 0. Se instalan solas: 3. Opcionales: 2.", report.Summary);
         Assert.Contains("crítica", report.Pending[0].Detail);
         Assert.Contains("5 actualizaciones pendientes: 3 son versiones finales (1 de seguridad) y 2 son opcionales o de prueba", report.Summary);
         Assert.True(report.IsWarning);
+    }
+
+    [Fact]
+    public void Need_SaysWhichOnesAreMandatory()
+    {
+        var report = UpdateReport.Create(Take(
+            [Update("Agente") with { IsMandatory = true, IsOptional = true }],
+            [
+                new(Now, "Conocida (KB5000003)", 2, 0, "") { Need = UpdateNeed.Mandatory },
+                new(Now.AddDays(-1), "Antigua (KB5000001)", 2, 0, ""),
+                new(Now.AddDays(-2), "Definiciones - KB2267602 (Versión 1.1)", 2, 0, ""),
+            ]));
+        Assert.Equal(("Sí", UpdateNeed.Mandatory), (report.Pending[0].NeedText, report.Pending[0].Need));
+        Assert.Contains("Microsoft la marca así", report.Pending[0].Detail);
+        Assert.Equal(["Sí", "No consta", "Se instala sola"], report.History.Select(row => row.NeedText));
+        Assert.Contains("¿Es obligatoria?", report.ToText(report.History));
     }
 
     [Fact]

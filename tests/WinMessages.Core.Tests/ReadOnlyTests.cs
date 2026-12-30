@@ -449,8 +449,8 @@ public class ReadOnlyTests
 
         // Un solo sitio crea el buscador, siempre sin conexión, y solo hace estas tres preguntas.
         Assert.Matches("dynamic searcher = Create\\(\"Microsoft\\.Update\\.Searcher\"\\);\\s+searcher\\.Online = false;\\s+return searcher;", code);
-        Assert.Equal(["PendingDrivers", "PendingSystem"], Regex.Matches(code, @"CreateSearcher\(\)\.Search\((\w+)\)").Select(match => match.Groups[1].Value));
-        Assert.Equal(2, Regex.Count(code, @"\.(Begin)?Search\("));
+        Assert.Equal(["PendingDrivers", "PendingSystem", "InstalledSystem"], Regex.Matches(code, @"CreateSearcher\(\)\.Search\((\w+)\)").Select(match => match.Groups[1].Value));
+        Assert.Equal(3, Regex.Count(code, @"\.(Begin)?Search\("));
         Assert.Single(Regex.Matches(code, @"\.QueryHistory\("));
     }
 
@@ -530,12 +530,18 @@ public class ReadOnlyTests
         // Con la misma clase de Windows se podría cambiar cualquier ajuste de la tarjeta, como su dirección.
         var folder = Path.Combine(FindSourceFolder(), "WinMessages.App");
         var code = File.ReadAllText(Path.Combine(folder, "AdapterStore.cs"));
-        Assert.Single(Regex.Matches(code, @"new Management\w+\("));
-        Assert.Contains("new ManagementObjectSearcher(Scope, $\"SELECT * FROM {PropertyClass}\")", code);
+        Assert.Equal(
+            ["new ManagementObjectSearcher(Scope, $\"SELECT * FROM {PropertyClass}\")", "new ManagementObjectSearcher(PowerScope, $\"SELECT * FROM {PowerClass}\")"],
+            Regex.Matches(code, @"new Management\w+\([^)]*\)").Select(match => match.Value));
+        Assert.Equal(["MSPower_DeviceEnable"], Regex.Matches(code, @"MSPower_\w+").Select(match => match.Value));
         Assert.Equal(["MSFT_NetAdapterAdvancedPropertySettingData", "MSFT_NetAdapter"], Regex.Matches(code, @"MSFT_\w+").Select(match => match.Value));
-        Assert.Single(Regex.Matches(code, @"\.Put\("));
-        Assert.Contains("PutType.UpdateOnly", code);
-        Assert.Equal(["item[ValueColumn] = new[] { command.Value };", "item[LabelColumn] = withLabel ? FindLabel(item, command.Value) : null;"], Regex.Matches(code, @"item\[\w+\] = .*").Select(match => match.Value.TrimEnd()));
+        Assert.Equal(2, Regex.Count(code, @"\.Put\(new PutOptions\([^)]*PutType\.UpdateOnly\)\)"));
+        Assert.Equal(2, Regex.Count(code, @"\.Put\("));
+
+        // En esa clase están todos los dispositivos del equipo: solo se cambia el de la tarjeta, sacado de la lista de tarjetas.
+        Assert.Matches(@"(?s)if \(device\.Equals\(item\[""InstanceName""\] as string, StringComparison\.OrdinalIgnoreCase\)\)\s*\{\s*item\[EnableColumn\]", code);
+        Assert.Equal(["card.Device"], Regex.Matches(code, @"(?<!bool )ChangeTurnOff\((\S+),").Select(match => match.Groups[1].Value));
+        Assert.Equal(["item[ValueColumn] = new[] { command.Value };", "item[LabelColumn] = withLabel ? FindLabel(item, command.Value) : null;", "item[EnableColumn] = value;"], Regex.Matches(code, @"item\[\w+\] = .*").Select(match => match.Value.TrimEnd()));
         Assert.DoesNotMatch(@"InvokeMethod|\.Delete\(|ManagementClass|\.InvokeMember", code);
 
         // Primero los permisos; después, que la orden sea exacta y que el controlador ofrezca ese ajuste.

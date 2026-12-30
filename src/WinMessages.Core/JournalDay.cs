@@ -16,6 +16,67 @@ public enum JournalMetric
     Received,
     Sent,
     PageReads,
+
+    /// <summary>Del disco a la RAM, en bytes por segundo. <c>NaN</c> en los registros de versiones que no lo anotaban.</summary>
+    PagedIn,
+
+    /// <summary>De la RAM al disco.</summary>
+    PagedOut,
+}
+
+/// <summary>Lo que ha hecho un programa en un rato. La memoria y las cantidades van en bytes; los máximos, en bytes por segundo.</summary>
+/// <param name="IsOpen">Consta entre los programas abiertos. Los que Windows solo conoce por su red no traen procesador ni memoria.</param>
+public sealed record JournalProgram(string Name, bool IsOpen)
+{
+    /// <summary>Repartida entre todas las muestras.</summary>
+    public double Cpu { get; init; }
+
+    public double MaxCpu { get; init; }
+
+    /// <summary>En UTC, como los demás momentos: el de su máximo, o <c>null</c> si no ha hecho nada.</summary>
+    public DateTime? CpuTime { get; init; }
+
+    /// <summary>Media de las muestras en las que estaba abierto.</summary>
+    public double Memory { get; init; }
+
+    public double MaxMemory { get; init; }
+
+    public DateTime? MemoryTime { get; init; }
+
+    /// <summary>Lo que ha crecido entre la primera vez que se le ve y la última.</summary>
+    public double MemoryChange { get; init; }
+
+    public double Read { get; init; }
+
+    public double Written { get; init; }
+
+    public double MaxRead { get; init; }
+
+    public double MaxWritten { get; init; }
+
+    /// <summary>Leyendo y escribiendo a la vez.</summary>
+    public DateTime? DiskTime { get; init; }
+
+    public DateTime? ReadTime { get; init; }
+
+    public DateTime? WriteTime { get; init; }
+
+    /// <summary>Veces que ha necesitado algo que no estaba en la RAM.</summary>
+    public long PageReads { get; init; }
+
+    public double MaxPageReads { get; init; }
+
+    public DateTime? PageTime { get; init; }
+
+    public double Received { get; init; }
+
+    public double Sent { get; init; }
+
+    public double MaxReceived { get; init; }
+
+    public double MaxSent { get; init; }
+
+    public DateTime? NetworkTime { get; init; }
 }
 
 /// <summary>Media y máximo de un rato, que ocupa un píxel de la gráfica.</summary>
@@ -28,20 +89,37 @@ public sealed class JournalDay
     private readonly float[][] metrics;
     private readonly byte[][] cores;
     private readonly Dictionary<string, float[]> sensors;
-    private readonly Dictionary<string, Change[]> programs;
+    private readonly Dictionary<string, Entry> programs;
+    private readonly (DateTime Start, DateTime End)[] minutes;
 
-    private JournalDay(JournalHeader header, DateTime[] times, float[][] metrics, byte[][] cores, Dictionary<string, float[]> sensors, Dictionary<string, Change[]> programs)
+    private JournalDay(
+        JournalHeader header, DateTime[] times, float[][] metrics, byte[][] cores, Dictionary<string, float[]> sensors, Dictionary<string, Entry> programs, (DateTime Start, DateTime End)[] minutes)
     {
-        (Header, this.times, this.metrics, this.cores, this.sensors, this.programs) = (header, times, metrics, cores, sensors, programs);
+        (Header, this.times, this.metrics, this.cores, this.sensors, this.programs, this.minutes) = (header, times, metrics, cores, sensors, programs, minutes);
         MaxGap = JournalTracker.MaxGap(header.Interval);
+        HasDetails = Array.Exists(metrics[(int)JournalMetric.PagedIn], value => !float.IsNaN(value));
     }
 
     private readonly record struct Change(int Index, short Cpu, int Memory);
+
+    // Lo pedido al disco en una muestra, en KB. Lo que no está es cero.
+    private readonly record struct DiskUse(int Index, uint Read, uint Written, uint PageReads);
+
+    // Lo pasado por la red en uno de los minutos, en KB.
+    private readonly record struct NetworkUse(int Minute, uint Received, uint Sent);
+
+    private sealed record Entry(Change[] Changes, DiskUse[] Disk, NetworkUse[] Network);
 
     public JournalHeader Header { get; }
 
     /// <summary>Con más separación entre dos muestras, la línea se corta.</summary>
     public TimeSpan MaxGap { get; }
+
+    /// <summary>Se anotó qué pedía al disco cada programa, al menos en parte del día.</summary>
+    public bool HasDetails { get; }
+
+    /// <summary>Se anotó la red de cada programa. Windows solo la da por minutos.</summary>
+    public bool HasNetwork => minutes.Length > 0;
 
     /// <summary>En UTC y en orden.</summary>
     public IReadOnlyList<DateTime> Times => times;
@@ -86,14 +164,14 @@ public sealed class JournalDay
     /// <summary>Un programa: CPU en tanto por ciento de todo el equipo, y memoria en bytes. La línea se corta mientras está cerrado.</summary>
     public (IReadOnlyList<IReadOnlyList<JournalPoint>> Cpu, IReadOnlyList<IReadOnlyList<JournalPoint>> Memory) ReduceProgram(string name, DateTime start, DateTime end, int points)
     {
-        if (!programs.TryGetValue(name, out var changes))
+        if (!programs.TryGetValue(name, out var program))
         {
             return ([], []);
         }
 
         var (from, to) = FindWithEdges(start, end);
         var (cpu, memory) = (new float[Math.Max(0, to - from)], new float[Math.Max(0, to - from)]);
-        foreach (var (first, last, change) in Walk(changes, from, to))
+        foreach (var (first, last, change) in Walk(program.Changes, from, to))
         {
             cpu.AsSpan(first - from, last - first).Fill(change.Memory < 0 ? float.NaN : change.Cpu / 10f);
             memory.AsSpan(first - from, last - first).Fill(change.Memory < 0 ? float.NaN : change.Memory * (float)JournalWriter.Megabyte);
@@ -102,20 +180,98 @@ public sealed class JournalDay
         return (Reduce(index => cpu[index - from], start, end, points), Reduce(index => memory[index - from], start, end, points));
     }
 
-    /// <summary>Programas de un rato. La CPU se reparte entre todas las muestras; la memoria, entre aquellas en las que estaba abierto.</summary>
-    public IReadOnlyList<ResourceRow> GetPrograms(int from, int to, CancellationToken cancellation = default)
+    /// <summary>Lo que pide un programa al disco, por segundo. La línea se corta donde no se anotaba.</summary>
+    public (IReadOnlyList<IReadOnlyList<JournalPoint>> Read, IReadOnlyList<IReadOnlyList<JournalPoint>> Written, IReadOnlyList<IReadOnlyList<JournalPoint>> PageReads) ReduceDisk(
+        string name, DateTime start, DateTime end, int points)
     {
-        var samples = Math.Max(1, to - from);
-        var rows = new List<(string Name, double Cpu, double Memory, double? MaxCpu, double? MaxMemory, int Count)>();
-        foreach (var (name, changes) in programs)
+        if (!programs.TryGetValue(name, out var program))
+        {
+            return ([], [], []);
+        }
+
+        var (from, to) = FindWithEdges(start, end);
+        var length = Math.Max(0, to - from);
+        var (read, written, reads) = (new float[length], new float[length], new float[length]);
+        for (var index = from; index < to; index++)
+        {
+            if (float.IsNaN(metrics[(int)JournalMetric.PagedIn][index]))
+            {
+                (read[index - from], written[index - from], reads[index - from]) = (float.NaN, float.NaN, float.NaN);
+            }
+        }
+
+        for (var item = LowerBound(program.Disk, from); item < program.Disk.Length && program.Disk[item].Index < to; item++)
+        {
+            var use = program.Disk[item];
+            var seconds = SecondsOf(use.Index);
+            read[use.Index - from] = (float)(use.Read * JournalWriter.Kilobyte / seconds);
+            written[use.Index - from] = (float)(use.Written * JournalWriter.Kilobyte / seconds);
+            reads[use.Index - from] = (float)(use.PageReads / seconds);
+        }
+
+        return (Reduce(index => read[index - from], start, end, points), Reduce(index => written[index - from], start, end, points), Reduce(index => reads[index - from], start, end, points));
+    }
+
+    /// <summary>Red de un programa, en bytes por segundo: la media de cada minuto. La línea se corta donde no se anotaba.</summary>
+    public (IReadOnlyList<IReadOnlyList<JournalPoint>> Received, IReadOnlyList<IReadOnlyList<JournalPoint>> Sent) ReduceNetwork(string name, DateTime start, DateTime end, int points)
+    {
+        if (!programs.TryGetValue(name, out var program))
+        {
+            return ([], []);
+        }
+
+        var (from, to) = FindWithEdges(start, end);
+        var (received, sent) = (new float[Math.Max(0, to - from)], new float[Math.Max(0, to - from)]);
+        Array.Fill(received, float.NaN);
+        Array.Fill(sent, float.NaN);
+        for (var minute = 0; minute < minutes.Length; minute++)
+        {
+            Fill(minute, 0, 0);
+        }
+
+        foreach (var use in program.Network)
+        {
+            var seconds = SecondsOf(minutes[use.Minute]);
+            Fill(use.Minute, (float)(use.Received * JournalWriter.Kilobyte / seconds), (float)(use.Sent * JournalWriter.Kilobyte / seconds));
+        }
+
+        return (Reduce(index => received[index - from], start, end, points), Reduce(index => sent[index - from], start, end, points));
+
+        void Fill(int minute, float down, float up)
+        {
+            // La muestra del principio es la última del minuto anterior.
+            var first = Math.Max(from, LowerBound(minutes[minute].Start.AddTicks(1)));
+            var last = Math.Min(to, LowerBound(minutes[minute].End.AddTicks(1)));
+            if (last > first)
+            {
+                received.AsSpan(first - from, last - first).Fill(down);
+                sent.AsSpan(first - from, last - first).Fill(up);
+            }
+        }
+    }
+
+    /// <summary>Programas de un rato, por lo que usan el procesador. De la red cuentan los minutos enteros que lo tocan.</summary>
+    public IReadOnlyList<JournalProgram> GetPrograms(int from, int to, CancellationToken cancellation = default)
+    {
+        var rows = new List<JournalProgram>();
+        if (from >= to)
+        {
+            return rows;
+        }
+
+        var (firstMinute, lastMinute) = FindMinutes(times[from], times[to - 1]);
+        foreach (var (name, program) in programs)
         {
             cancellation.ThrowIfCancellationRequested();
             var (cpu, memory, maxCpu, maxMemory, open) = (0L, 0L, 0, 0, 0);
-            foreach (var (first, last, change) in Walk(changes, from, to))
+            var (cpuAt, memoryAt, firstMemory, lastMemory) = (-1, -1, 0, 0);
+            foreach (var (first, last, change) in Walk(program.Changes, from, to))
             {
                 if (change.Memory >= 0)
                 {
                     var length = last - first;
+                    (firstMemory, lastMemory) = (open == 0 ? change.Memory : firstMemory, change.Memory);
+                    (cpuAt, memoryAt) = (change.Cpu > maxCpu ? first : cpuAt, change.Memory > maxMemory ? first : memoryAt);
                     open += length;
                     cpu += (long)change.Cpu * length;
                     memory += (long)change.Memory * length;
@@ -123,16 +279,120 @@ public sealed class JournalDay
                 }
             }
 
-            if (open > 0)
+            var row = new JournalProgram(name, open > 0)
             {
-                var isMoment = samples == 1;
-                rows.Add((
-                    name, cpu / 10.0 / samples, (double)memory / open * JournalWriter.Megabyte,
-                    isMoment ? null : maxCpu / 10.0, isMoment ? null : (double)maxMemory * JournalWriter.Megabyte, 1));
+                Cpu = cpu / 10.0 / (to - from),
+                MaxCpu = maxCpu / 10.0,
+                CpuTime = TimeAt(cpuAt),
+                Memory = open == 0 ? 0 : (double)memory / open * JournalWriter.Megabyte,
+                MaxMemory = (double)maxMemory * JournalWriter.Megabyte,
+                MemoryTime = TimeAt(memoryAt),
+                MemoryChange = (double)(lastMemory - firstMemory) * JournalWriter.Megabyte,
+            };
+            row = AddNetwork(AddDisk(row, program.Disk, from, to), program.Network, firstMinute, lastMinute);
+            if (row.IsOpen || row.DiskTime is not null || row.PageTime is not null || row.NetworkTime is not null)
+            {
+                rows.Add(row);
             }
         }
 
-        return ResourceReport.Build(rows);
+        return [.. rows.OrderByDescending(row => row.Cpu).ThenByDescending(row => row.Memory).ThenBy(row => row.Name, StringComparer.OrdinalIgnoreCase)];
+    }
+
+    private JournalProgram AddDisk(JournalProgram row, DiskUse[] uses, int from, int to)
+    {
+        var (read, written, reads, max, diskAt, readsAt) = (0L, 0L, 0L, 0.0, -1, -1);
+        var (maxRead, maxWritten, maxReads) = (0.0, 0.0, 0.0);
+        var (readAt, writeAt) = (-1, -1);
+        for (var item = LowerBound(uses, from); item < uses.Length && uses[item].Index < to; item++)
+        {
+            var use = uses[item];
+            (read, written, reads) = (read + use.Read, written + use.Written, reads + use.PageReads);
+            var seconds = SecondsOf(use.Index);
+            var (rate, often) = (((double)use.Read + use.Written) / seconds, use.PageReads / seconds);
+            (max, diskAt) = rate > max ? (rate, use.Index) : (max, diskAt);
+            (maxReads, readsAt) = often > maxReads ? (often, use.Index) : (maxReads, readsAt);
+            (maxRead, readAt) = use.Read / seconds > maxRead ? (use.Read / seconds, use.Index) : (maxRead, readAt);
+            (maxWritten, writeAt) = use.Written / seconds > maxWritten ? (use.Written / seconds, use.Index) : (maxWritten, writeAt);
+        }
+
+        return row with
+        {
+            Read = read * JournalWriter.Kilobyte,
+            Written = written * JournalWriter.Kilobyte,
+            MaxRead = maxRead * JournalWriter.Kilobyte,
+            MaxWritten = maxWritten * JournalWriter.Kilobyte,
+            DiskTime = TimeAt(diskAt),
+            ReadTime = TimeAt(readAt),
+            WriteTime = TimeAt(writeAt),
+            PageReads = reads,
+            MaxPageReads = maxReads,
+            PageTime = TimeAt(readsAt),
+        };
+    }
+
+    private JournalProgram AddNetwork(JournalProgram row, NetworkUse[] uses, int from, int to)
+    {
+        var (received, sent, max, at) = (0L, 0L, 0.0, -1);
+        var (maxReceived, maxSent) = (0.0, 0.0);
+        foreach (var use in uses)
+        {
+            if (use.Minute >= from && use.Minute < to)
+            {
+                (received, sent) = (received + use.Received, sent + use.Sent);
+                var seconds = SecondsOf(minutes[use.Minute]);
+                var rate = ((double)use.Received + use.Sent) / seconds;
+                (max, at) = rate > max ? (rate, use.Minute) : (max, at);
+                (maxReceived, maxSent) = (Math.Max(maxReceived, use.Received / seconds), Math.Max(maxSent, use.Sent / seconds));
+            }
+        }
+
+        return row with
+        {
+            Received = received * JournalWriter.Kilobyte,
+            Sent = sent * JournalWriter.Kilobyte,
+            MaxReceived = maxReceived * JournalWriter.Kilobyte,
+            MaxSent = maxSent * JournalWriter.Kilobyte,
+            NetworkTime = at < 0 ? null : minutes[at].End,
+        };
+    }
+
+    // El primer minuto que toca el rato y el que va después del último.
+    private (int From, int To) FindMinutes(DateTime first, DateTime last)
+    {
+        var from = 0;
+        while (from < minutes.Length && minutes[from].End < first)
+        {
+            from++;
+        }
+
+        var to = from;
+        while (to < minutes.Length && minutes[to].Start < last)
+        {
+            to++;
+        }
+
+        return (from, to);
+    }
+
+    private DateTime? TimeAt(int index) => index < 0 ? null : times[index];
+
+    private static double SecondsOf((DateTime Start, DateTime End) minute) => (minute.End - minute.Start).TotalSeconds;
+
+    // Lo que ha durado una muestra: desde la anterior, salvo tras un hueco.
+    private double SecondsOf(int index) =>
+        index > 0 && times[index] - times[index - 1] is var gap && gap <= MaxGap ? gap.TotalSeconds : Header.Interval.TotalSeconds;
+
+    private static int LowerBound(DiskUse[] uses, int index)
+    {
+        var (low, high) = (0, uses.Length);
+        while (low < high)
+        {
+            var middle = (low + high) / 2;
+            (low, high) = uses[middle].Index < index ? (middle + 1, high) : (low, middle);
+        }
+
+        return low;
     }
 
     // Tramos en los que un programa no cambia, dentro del rato pedido.
@@ -233,14 +493,17 @@ public sealed class JournalDay
         private const int MaxNames = 20_000;
         private const int MaxSensors = 100;
         private const int MaxChanges = 30_000_000;
+        private const int MaxUses = 10_000_000;
+        private const int MaxMinutes = 10_000;
         private const int Fields = 11;
 
         private readonly List<DateTime> times = [];
         private readonly List<float>[] metrics = [.. Enumerable.Range(0, Enum.GetValues<JournalMetric>().Length).Select(_ => new List<float>())];
         private readonly List<List<byte>> cores = [];
         private readonly Dictionary<string, List<(int Index, float Value)>> sensors = [];
-        private readonly Dictionary<string, List<Change>> programs = new(StringComparer.OrdinalIgnoreCase);
-        private List<List<Change>?> chunkPrograms = [];
+        private readonly Dictionary<string, Lists> programs = new(StringComparer.OrdinalIgnoreCase);
+        private readonly List<(DateTime Start, DateTime End)> minutes = [];
+        private List<Lists?> chunkPrograms = [];
         private List<string?> chunkSensors = [];
         private JournalHeader header = JournalHeader.Empty;
         private DateTime? time;
@@ -249,11 +512,15 @@ public sealed class JournalDay
         private bool isRestart;
         private bool isKept;
         private bool wasOurs;
+        private bool hasDetails;
         private int changes;
+        private int uses;
+
+        private sealed record Lists(List<Change> Changes, List<DiskUse> Disk, List<NetworkUse> Network);
 
         public void StartChunk()
         {
-            (time, isOurs, isNew, isRestart, isKept) = (null, false, true, true, false);
+            (time, isOurs, isNew, isRestart, isKept, hasDetails) = (null, false, true, true, false, false);
             chunkPrograms = [];
             chunkSensors = [];
         }
@@ -284,11 +551,15 @@ public sealed class JournalDay
             switch (line[0])
             {
                 case (byte)'H': AddHeader(rest); break;
+                case (byte)'V': hasDetails = rest.SequenceEqual("2"u8); break;
                 case (byte)'N': AddName(rest); break;
                 case (byte)'D': AddSensor(rest); break;
                 case (byte)'S': AddSample(rest); break;
                 case (byte)'P' when isKept: AddPrograms(rest); break;
                 case (byte)'T' when isKept: AddTemperatures(rest); break;
+                case (byte)'X' when isKept: AddPaging(rest); break;
+                case (byte)'W' when isKept: AddDisk(rest); break;
+                case (byte)'U' when isKept: AddNetwork(rest); break;
             }
         }
 
@@ -326,7 +597,9 @@ public sealed class JournalDay
 
             return new(
                 header, [.. times], [.. metrics.Select(metric => metric.ToArray())], [.. cores.Select(core => core.ToArray())], readings,
-                programs.Where(item => item.Value.Count > 0).ToDictionary(item => item.Key, item => item.Value.ToArray(), StringComparer.OrdinalIgnoreCase));
+                programs.Where(item => item.Value is { Changes.Count: > 0 } or { Disk.Count: > 0 } or { Network.Count: > 0 })
+                    .ToDictionary(item => item.Key, item => new Entry([.. item.Value.Changes], [.. item.Value.Disk], [.. item.Value.Network]), StringComparer.OrdinalIgnoreCase),
+                [.. minutes]);
         }
 
         private void AddHeader(ReadOnlySpan<byte> line)
@@ -361,7 +634,7 @@ public sealed class JournalDay
             var name = ToName(line);
             if (!programs.TryGetValue(name, out var list) && programs.Count < MaxNames)
             {
-                programs[name] = list = [];
+                programs[name] = list = new([], [], []);
             }
 
             chunkPrograms.Add(list);
@@ -410,6 +683,9 @@ public sealed class JournalDay
                 metrics[field - 1].Add((float)Math.Clamp(Math.Max(0, values[field]) * unit, 0, field <= 2 ? 100 : 1e15));
             }
 
+            // Un registro anterior no lo trae: no es cero.
+            metrics[(int)JournalMetric.PagedIn].Add(hasDetails ? 0 : float.NaN);
+            metrics[(int)JournalMetric.PagedOut].Add(hasDetails ? 0 : float.NaN);
             for (var core = 0; core < MaxCores && line.Length > 0; core++)
             {
                 if (!Utf8Parser.TryParse(line, out int value, out var used))
@@ -438,7 +714,7 @@ public sealed class JournalDay
             {
                 // Cada trozo empieza diciendo qué hay abierto: lo que no diga, ya no está.
                 isRestart = false;
-                foreach (var list in programs.Values)
+                foreach (var list in programs.Values.Select(item => item.Changes))
                 {
                     if (list.Count > 0 && list[^1].Memory >= 0)
                     {
@@ -459,7 +735,7 @@ public sealed class JournalDay
                 if (!Utf8Parser.TryParse(item, out int id, out var used) || used >= item.Length
                     || !Utf8Parser.TryParse(item[(used + 1)..], out int cpu, out var more) || used + 1 + more >= item.Length
                     || !Utf8Parser.TryParse(item[(used + more + 2)..], out int memory, out _)
-                    || id < 0 || id >= chunkPrograms.Count || chunkPrograms[id] is not { } list || cpu is < 0 or > 1000 || memory < -1 || changes >= MaxChanges)
+                    || id < 0 || id >= chunkPrograms.Count || chunkPrograms[id] is not { Changes: var list } || cpu is < 0 or > 1000 || memory < -1 || changes >= MaxChanges)
                 {
                     continue;
                 }
@@ -467,6 +743,80 @@ public sealed class JournalDay
                 Put(list, new(index, (short)cpu, memory));
             }
         }
+
+        private void AddPaging(ReadOnlySpan<byte> line)
+        {
+            Span<long> values = stackalloc long[2];
+            if (hasDetails && ReadNumbers(ref line, values))
+            {
+                metrics[(int)JournalMetric.PagedIn][^1] = (float)Math.Clamp(values[0] * JournalWriter.Kilobyte, 0, 1e15);
+                metrics[(int)JournalMetric.PagedOut][^1] = (float)Math.Clamp(values[1] * JournalWriter.Kilobyte, 0, 1e15);
+            }
+        }
+
+        private void AddDisk(ReadOnlySpan<byte> line)
+        {
+            Span<long> values = stackalloc long[4];
+            var index = times.Count - 1;
+            while (line.Length > 0)
+            {
+                if (ReadItem(ref line, values) is { Disk: var list } && uses < MaxUses && (list.Count == 0 || list[^1].Index < index))
+                {
+                    list.Add(new(index, ToAmount(values[1]), ToAmount(values[2]), ToAmount(values[3])));
+                    uses++;
+                }
+            }
+        }
+
+        private void AddNetwork(ReadOnlySpan<byte> line)
+        {
+            Span<long> length = stackalloc long[1];
+            if (!ReadNumbers(ref line, length) || length[0] is < 1 or > 3_600_000 || minutes.Count >= MaxMinutes)
+            {
+                return;
+            }
+
+            // Uno detrás de otro: si se pisaran, se contaría dos veces.
+            var (start, end) = (times[^1].AddMilliseconds(-length[0]), times[^1]);
+            start = minutes.Count > 0 && start < minutes[^1].End ? minutes[^1].End : start;
+            if (start >= end)
+            {
+                return;
+            }
+
+            Span<long> values = stackalloc long[3];
+            minutes.Add((start, end));
+            while (line.Length > 0)
+            {
+                if (ReadItem(ref line, values) is { Network: var list } && uses < MaxUses)
+                {
+                    list.Add(new(minutes.Count - 1, ToAmount(values[1]), ToAmount(values[2])));
+                    uses++;
+                }
+            }
+        }
+
+        // «programa número número…», separados por espacios. Deja en line lo que va después del tabulador.
+        private Lists? ReadItem(ref ReadOnlySpan<byte> line, scoped Span<long> values)
+        {
+            var end = line.IndexOf((byte)'\t');
+            var item = end < 0 ? line : line[..end];
+            line = end < 0 ? [] : line[(end + 1)..];
+            for (var index = 0; index < values.Length; index++)
+            {
+                if (!Utf8Parser.TryParse(item, out long value, out var used) || value < 0 || (used < item.Length && item[used] != (byte)' '))
+                {
+                    return null;
+                }
+
+                values[index] = value;
+                item = item[Math.Min(item.Length, used + 1)..];
+            }
+
+            return values[0] < chunkPrograms.Count ? chunkPrograms[(int)values[0]] : null;
+        }
+
+        private static uint ToAmount(long value) => (uint)Math.Min(value, uint.MaxValue);
 
         private void AddTemperatures(ReadOnlySpan<byte> line)
         {

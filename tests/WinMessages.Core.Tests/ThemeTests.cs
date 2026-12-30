@@ -133,15 +133,16 @@ public class ThemeTests
         Assert.Equal(
             Enum.GetValues<JournalChartKind>().Select(JournalReport.NameOf),
             tabs.Items.Cast<TabItem>().Skip(1).SkipLast(1).Select(item => (string)item.Header));
+        var history = (TabItem)window.FindName("DiskHistoryTab");
 
         // Al pasar por el registro y volver, las gráficas siguen siendo las mismas.
-        foreach (var index in new[] { 2, 7, JournalPanel.SetupTab, 3, 0 })
+        foreach (var index in new[] { 2, 7, JournalPanel.DiskTab, JournalPanel.SetupTab, JournalPanel.DiskTab, 3, 0 })
         {
             model.Journal.Tab = index;
             Settle();
             Assert.Equal(index, tabs.SelectedIndex);
             Assert.NotNull(((TabItem)tabs.SelectedItem).Content);
-            Assert.Equal(index != JournalPanel.SetupTab, ReferenceEquals(((TabItem)tabs.SelectedItem).Content, view));
+            Assert.Equal(index != JournalPanel.SetupTab, ReferenceEquals((index == JournalPanel.DiskTab ? history : (TabItem)tabs.SelectedItem).Content, view));
             Assert.Same(model.Journal, view.DataContext);
         }
 

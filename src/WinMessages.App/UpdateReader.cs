@@ -11,6 +11,9 @@ public static class UpdateReader
     // Sin los que el usuario ha ocultado en Windows Update.
     private const string PendingDrivers = "IsInstalled=0 and IsHidden=0 and Type='Driver'";
     private const string PendingSystem = "IsInstalled=0 and IsHidden=0 and Type='Software'";
+
+    // Las que Windows sigue teniendo en su lista. El historial no dice cuáles eran obligatorias.
+    private const string InstalledSystem = "IsInstalled=1 and Type='Software'";
     private const int MaxHistory = 1000;
     private const int Removal = 2;
 
@@ -52,14 +55,18 @@ public static class UpdateReader
 
             pending.Add(new(
                 (string)update.Title ?? "", (string)update.Description ?? "", articles, categories, (string)update.MsrcSeverity ?? "",
-                (bool)update.IsBeta, (bool)update.BrowseOnly, (bool)update.IsDownloaded, (int)update.InstallationBehavior.RebootBehavior));
+                (bool)update.IsBeta, (bool)update.BrowseOnly, (bool)update.IsDownloaded, (int)update.InstallationBehavior.RebootBehavior)
+            {
+                IsMandatory = (bool)update.IsMandatory,
+            });
         }
 
         return (pending, ReadLastSearch(), ReadRestart());
     }
 
     /// <summary>Lo que Windows Update ha instalado o no ha podido instalar, aprobado por el usuario.</summary>
-    public static List<InstalledUpdate> ReadHistory()
+    /// <param name="needs">Lo que da <see cref="ReadNeeds"/>.</param>
+    public static List<InstalledUpdate> ReadHistory(Task<IReadOnlyDictionary<string, UpdateNeed>> needs)
     {
         var searcher = CreateSearcher();
         var items = new List<InstalledUpdate>();
@@ -73,10 +80,25 @@ public static class UpdateReader
         {
             items.Add(new(
                 DateTime.SpecifyKind((DateTime)entry.Date, DateTimeKind.Utc).ToLocalTime(), (string)entry.Title ?? "",
-                (int)entry.ResultCode, (int)entry.HResult, (string)entry.ServiceID ?? "", (int)entry.Operation == Removal));
+                (int)entry.ResultCode, (int)entry.HResult, (string)entry.ServiceID ?? "", (int)entry.Operation == Removal)
+            {
+                Need = needs.GetAwaiter().GetResult().GetValueOrDefault((string)entry.UpdateIdentity.UpdateID ?? ""),
+            });
         }
 
         return items;
+    }
+
+    /// <summary>Si era obligatoria cada una de las instaladas que Windows aún tiene en su lista, por su identificador.</summary>
+    public static Dictionary<string, UpdateNeed> ReadNeeds()
+    {
+        var needs = new Dictionary<string, UpdateNeed>(StringComparer.OrdinalIgnoreCase);
+        foreach (var update in CreateSearcher().Search(InstalledSystem).Updates)
+        {
+            needs[(string)update.Identity.UpdateID ?? ""] = UpdateReport.NeedOf((bool)update.IsMandatory, (bool)update.BrowseOnly);
+        }
+
+        return needs;
     }
 
     // Sin conexión: solo lo que Windows ya sabe.

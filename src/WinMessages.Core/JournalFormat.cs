@@ -27,6 +27,15 @@ public static class JournalFormat
     /// <summary>Un día ocupa decenas de MB: uno mucho mayor no es nuestro o está dañado.</summary>
     public const long MaxSize = 400L << 20;
 
+    /// <summary>
+    /// Desde la 2 se anota también qué pide al disco y a la red cada programa. Las versiones anteriores del programa se saltan esas líneas,
+    /// y en un registro anterior esos datos no son cero: no se saben.
+    /// </summary>
+    internal const int Details = 2;
+
+    /// <summary>Nombre con el que se guarda lo que Windows no asigna a ningún programa. No depende del idioma.</summary>
+    public const string Rest = "*";
+
     internal static ReadOnlySpan<byte> MarkBytes => "WinMessages registro 1"u8;
 
     private const string Prefix = "registro-";
@@ -166,6 +175,8 @@ public sealed class JournalWriter(JournalHeader header)
     internal const long Megabyte = 1L << 20;
     internal const double Kilobyte = 1024;
 
+    // Lo que falta para el siguiente KB de cada programa: si no, quien escribe poco y a menudo no saldría nunca.
+    private readonly Dictionary<string, (long Read, long Written)> remains = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, (int Id, int Cpu, int Memory)> programs = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, int> sensors = [];
     private DateTime? last;
@@ -180,6 +191,7 @@ public sealed class JournalWriter(JournalHeader header)
             Append(text, "H", sample.Time.Ticks, header.Cores, header.TotalMemory / Megabyte, header.PageTotal / Megabyte, (long)header.Interval.TotalSeconds);
             text.Length--;
             text.Append('\t').Append(LineFormatter.ToSingleLine(header.Computer)).Append('\n');
+            Append(text, "V", JournalFormat.Details);
             before = sample.Time;
         }
 
@@ -191,12 +203,7 @@ public sealed class JournalWriter(JournalHeader header)
         foreach (var program in sample.Programs)
         {
             var (cpu, memory) = ((int)Math.Round(program.Cpu * 10), (int)Math.Min(int.MaxValue, Round(program.Memory, Megabyte)));
-            if (!programs.TryGetValue(program.Name, out var old))
-            {
-                old = (programs.Count, 0, -1);
-                text.Append(CultureInfo.InvariantCulture, $"N\t{old.Id}\t{LineFormatter.ToSingleLine(program.Name)}\n");
-            }
-
+            var old = Find(text, program.Name);
             if (old.Cpu != cpu || old.Memory != memory)
             {
                 lines.Append(CultureInfo.InvariantCulture, $"\t{old.Id} {cpu} {memory}");
@@ -227,7 +234,67 @@ public sealed class JournalWriter(JournalHeader header)
         }
 
         WriteTemperatures(text, sample.Temperatures ?? []);
+        WriteDisk(text, sample);
+        WriteNetwork(text, sample.Network, sample.Time);
         return text.ToString();
+    }
+
+    private (int Id, int Cpu, int Memory) Find(StringBuilder text, string name)
+    {
+        if (!programs.TryGetValue(name, out var old))
+        {
+            programs[name] = old = (programs.Count, 0, -1);
+            text.Append(CultureInfo.InvariantCulture, $"N\t{old.Id}\t{LineFormatter.ToSingleLine(name)}\n");
+        }
+
+        return old;
+    }
+
+    // Lo que ha movido Windows entre la RAM y el disco, y lo que ha pedido cada programa. Lo que no sale es cero.
+    private void WriteDisk(StringBuilder text, JournalSample sample)
+    {
+        var (pagedIn, pagedOut) = (Round(sample.PagedIn, Kilobyte), Round(sample.PagedOut, Kilobyte));
+        if (pagedIn > 0 || pagedOut > 0)
+        {
+            Append(text, "X", pagedIn, pagedOut);
+        }
+
+        var line = new StringBuilder("W");
+        foreach (var use in sample.Disk)
+        {
+            var rest = remains.GetValueOrDefault(use.Name);
+            var (read, written) = (use.Read + rest.Read, use.Written + rest.Written);
+            remains[use.Name] = (read % 1024, written % 1024);
+            if (read >= 1024 || written >= 1024 || use.PageReads > 0)
+            {
+                line.Append(CultureInfo.InvariantCulture, $"\t{Find(text, use.Name).Id} {read / 1024} {written / 1024} {use.PageReads}");
+            }
+        }
+
+        if (line.Length > 1)
+        {
+            text.Append(line).Append('\n');
+        }
+    }
+
+    private void WriteNetwork(StringBuilder text, TrafficSlice? slice, DateTime time)
+    {
+        if (slice is null || slice.Programs.Count == 0)
+        {
+            return;
+        }
+
+        var line = new StringBuilder("U").Append(CultureInfo.InvariantCulture, $"\t{(long)Math.Max(1, (time - slice.Start).TotalMilliseconds)}");
+        foreach (var use in slice.Programs)
+        {
+            var (received, sent) = (Round(use.Received, Kilobyte), Round(use.Sent, Kilobyte));
+            if (received > 0 || sent > 0)
+            {
+                line.Append(CultureInfo.InvariantCulture, $"\t{Find(text, TrafficReport.ToStoredName(use.Name)).Id} {received} {sent}");
+            }
+        }
+
+        text.Append(line).Append('\n');
     }
 
     private void WriteTemperatures(StringBuilder text, IReadOnlyList<Temperature> items)

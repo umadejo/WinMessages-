@@ -22,11 +22,10 @@ public sealed class AdapterTests : IDisposable
         Assert.Equal(["Desactivado", "Activado", "Activado"], rows.Select(row => row.Now));
         Assert.Equal(["Activado", "", ""], rows.Select(row => row.Factory));
         Assert.Equal(["", "Desactivado", ""], rows.Select(row => row.Before));
-        Assert.Equal(["Común a todas las marcas", "Propio del fabricante", "De Windows, solo para mirar"], rows.Select(row => row.Kind));
+        Assert.Equal(["Común a todas las marcas", "Propio del fabricante", "De Windows"], rows.Select(row => row.Kind));
         Assert.Contains("«Giga Lite»", rows[1].Meaning);
 
-        // La casilla de Windows no se cambia desde aquí.
-        Assert.Equal(["1", "0", ""], rows.Select(row => row.Turns));
+        Assert.Equal(["1", "0", "0"], rows.Select(row => row.Turns));
         Assert.Equal(["", "0", ""], rows.Select(row => row.Previous));
     }
 
@@ -68,14 +67,13 @@ public sealed class AdapterTests : IDisposable
     [Fact]
     public void Command_OnlyAcceptsKnownSavings()
     {
-        var command = new AdapterCommand(Cable, "*EEE", "0");
-        Assert.Equal(command, AdapterCommand.Parse(command.ToArguments()));
+        Assert.All(["*EEE", "GigaLite", "apagar"], keyword => Assert.Equal(new(Cable, keyword, "0"), AdapterCommand.Parse(new AdapterCommand(Cable, keyword, "0").ToArguments())));
 
         var id = Cable.ToString();
         string[][] bad =
         [
             [], ["--adapter"], ["--adapter", id, "*EEE"], ["--adapter", id, "*EEE", "2"], ["--adapter", id, "*EEE", ""], ["--adapter", id, "*EEE", "1", "x"],
-            ["--adapter", id, "NetworkAddress", "1"], ["--adapter", id, "apagar", "1"], ["--adapter", id, "", "1"], ["--adapter", $"{{{id}}}", "*EEE", "1"],
+            ["--adapter", id, "NetworkAddress", "1"], ["--adapter", id, "Apagar", "1"], ["--adapter", id, "", "1"], ["--adapter", $"{{{id}}}", "*EEE", "1"],
             ["--adapter", "Ethernet", "*EEE", "1"], ["--firewall", id, "*EEE", "1"],
         ];
         Assert.All(bad, arguments => Assert.Null(AdapterCommand.Parse(arguments)));
@@ -160,12 +158,29 @@ public sealed class AdapterTests : IDisposable
         await panel.ToggleAsync();
         Assert.Equal("No se ha dado el permiso: no se ha cambiado nada.", panel.Message);
         Assert.Empty(windows.Memory.Values);
+    });
 
-        // La casilla de Windows no tiene cambio.
+    [Fact]
+    public Task Panel_ChangesWhetherWindowsTurnsItOff() => OneThread.RunAsync(async () =>
+    {
+        var windows = new FakeWindows();
+        var panel = Panel(windows);
+        await panel.OpenAsync();
         panel.SelectedRow = panel.Rows[^1];
+        Assert.Contains("Administrador de dispositivos", panel.Detail);
+
         await panel.ToggleAsync();
+        Assert.Equal(new(Cable, "apagar", "0"), Assert.Single(windows.Sent));
+        Assert.Contains("Se desactiva «Windows puede apagar la tarjeta» en la tarjeta Ethernet.", questions[0]);
+        Assert.Equal(("Ahorro desactivado.", "Desactivado", "Activado"), (panel.Message, panel.SelectedRow!.Now, panel.SelectedRow.Before));
+        Assert.Equal("1", AdapterMemory.Parse(windows.Memory.Format()).Find(Cable, "apagar"));
+
         await panel.UndoAsync();
-        Assert.Single(windows.Sent);
+        Assert.Equal(("Activado", ""), (panel.SelectedRow!.Now, panel.SelectedRow.Before));
+        Assert.Empty(windows.Memory.Values);
+
+        // No todas las tarjetas tienen la casilla.
+        Assert.Null((Card() with { CanTurnOff = null }).Find("apagar"));
     });
 
     [Fact]
@@ -329,7 +344,7 @@ public sealed class AdapterTests : IDisposable
             Sent.Add(command);
             if (Code == AdapterResult.Done && !Ignores)
             {
-                card = card with { Settings = [.. card.Settings.Select(setting => setting.Keyword == command.Keyword ? setting with { Value = command.Value } : setting)] };
+                card = command.Keyword == AdapterSettings.TurnOff ? card with { CanTurnOff = command.Value == "1" } : card with { Settings = [.. card.Settings.Select(setting => setting.Keyword == command.Keyword ? setting with { Value = command.Value } : setting)] };
             }
 
             return Code;
