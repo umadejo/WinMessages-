@@ -1567,8 +1567,11 @@
                             <WrapPanel DockPanel.Dock="Top">
                                 <Button Content="{app:Tr '_Ver todos'}" Command="{Binding ShowAllCommand}" Margin="0,0,8,8" ToolTip="{app:Tr 'Quita el momento y el programa elegidos'}" />
                                 <Button Content="{app:Tr 'Poner los totales a _cero'}" Command="{Binding ForgetCommand}" Margin="0,0,8,8" ToolTip="{app:Tr 'Vuelve a contar desde ahora. No cambia nada en el disco'}" />
-                                <Button x:Name="CopyDiskActivityButton" Content="{app:Tr 'C_opiar'}" Click="OnCopyDiskActivityClick" IsEnabled="{Binding ShowsChart}" Margin="0,0,8,8" ToolTip="{app:Tr 'Lleva los nombres de tus programas: revísalo antes de compartirlo'}" />
+                                <Button Content="{app:Tr 'Ver en qué _archivos'}" Command="{Binding Files.StartCommand}" Margin="0,0,8,8" ToolTip="{app:Tr 'Windows pedirá permiso de administrador para una copia que solo mira en qué archivos escribe cada programa. No ve su contenido ni guarda nada'}" />
+                                <Button Content="{app:Tr '_Dejar de ver archivos'}" Command="{Binding Files.StopCommand}" Margin="0,0,8,8" />
+                                <Button x:Name="CopyDiskActivityButton" Content="{app:Tr 'C_opiar'}" Click="OnCopyDiskActivityClick" IsEnabled="{Binding ShowsChart}" Margin="0,0,8,8" ToolTip="{app:Tr 'Lleva los nombres de tus programas y, si los ves, los de tus archivos: revísalo antes de compartirlo'}" />
                             </WrapPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding Files.Message}" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" Style="{StaticResource StatusText}" />
                             <TextBlock DockPanel.Dock="Top" Text="{Binding Notice}" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" Style="{StaticResource StatusText}" />
                             <TextBlock DockPanel.Dock="Bottom" Text="{Binding Note}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource SecondaryText}" />
                             <Grid>
@@ -1597,9 +1600,13 @@
                                                       AutomationProperties.Name="{Binding ChartSummary}" />
                                 </Border>
                                 <!-- Cambia cada segundo: un lector de pantalla no debe leerlo cada vez. -->
-                                <TextBlock Grid.Row="1" Style="{StaticResource StatusText}" Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <DockPanel Grid.Row="1">
+                                    <ListBox Style="{StaticResource Choices}" ItemsSource="{Binding Views}" SelectedItem="{Binding View}" AutomationProperties.Name="{app:Tr 'Qué muestra la lista'}" />
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,0,6" TextTrimming="CharacterEllipsis" Visibility="{Binding ShowsPrograms, Converter={StaticResource VisibleWhenTrue}}" />
+                                    <TextBlock Text="{Binding Files.Title}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,0,6" TextTrimming="CharacterEllipsis" ToolTip="{Binding Files.Title}" Visibility="{Binding ShowsFiles, Converter={StaticResource VisibleWhenTrue}}" />
+                                </DockPanel>
                                 <!-- Sin ScrollViewer ni StackPanel alrededor: anularían la virtualización. -->
-                                <DataGrid x:Name="DiskActivityGrid" Grid.Row="2" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Programas por lo que piden escribir'}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
+                                <DataGrid x:Name="DiskActivityGrid" Grid.Row="2" Visibility="{Binding ShowsPrograms, Converter={StaticResource VisibleWhenTrue}}" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Programas por lo que piden escribir'}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
                                           PreviewKeyDown="OnDiskActivityKeyDown" Sorting="OnNumbersSorting" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
                                           EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
                                           HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
@@ -1622,7 +1629,21 @@
                                         <DataGridTextColumn Header="{app:Tr 'Total pedido leer'}" Binding="{Binding Row.TotalReadText}" SortMemberPath="Row.TotalRead" Width="130" MinWidth="80" ElementStyle="{StaticResource Cell}" />
                                     </DataGrid.Columns>
                                 </DataGrid>
-                                <TextBlock Grid.Row="2" Text="{Binding Empty}" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryText}" IsHitTestVisible="False" />
+                                <TextBlock Grid.Row="2" Text="{Binding Empty}" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryText}" IsHitTestVisible="False" Visibility="{Binding ShowsPrograms, Converter={StaticResource VisibleWhenTrue}}" />
+                                <DataGrid x:Name="FileWriteGrid" Grid.Row="2" Visibility="{Binding ShowsFiles, Converter={StaticResource VisibleWhenTrue}}" KeyboardNavigation.TabNavigation="Once" AutomationProperties.Name="{app:Tr 'Archivos por lo que se pide escribir en ellos'}" ItemsSource="{Binding Files.Items}"
+                                          PreviewKeyDown="OnDiskActivityKeyDown" Sorting="OnNumbersSorting" CellStyle="{StaticResource PlainCell}" IsReadOnly="True" AutoGenerateColumns="False" SelectionMode="Single"
+                                          EnableRowVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                                          HeadersVisibility="Column" RowHeaderWidth="0" ColumnHeaderStyle="{DynamicResource ColumnHeader}" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource ListLine}"
+                                          Background="{DynamicResource ListBack}" RowBackground="{DynamicResource ListBack}" Foreground="{DynamicResource ListText}" BorderBrush="{DynamicResource ListBorder}" RowHeight="26" CanUserResizeRows="False">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="{app:Tr 'Archivo'}" Binding="{Binding Row.Name}" Width="250" MinWidth="120" ElementStyle="{StaticResource Cell}" />
+                                        <DataGridTextColumn x:Name="FileFolderColumn" Header="{app:Tr 'Carpeta'}" Binding="{Binding Row.Folder}" Width="*" MinWidth="150" ElementStyle="{StaticResource Cell}" />
+                                        <DataGridTextColumn Header="{app:Tr 'Programa'}" Binding="{Binding Row.Program}" Width="150" MinWidth="90" ElementStyle="{StaticResource Cell}" />
+                                        <DataGridTextColumn Header="{app:Tr 'Pide escribir'}" Binding="{Binding Row.WrittenText}" SortMemberPath="Row.Written" Width="100" MinWidth="90" ElementStyle="{StaticResource Cell}" />
+                                        <DataGridTextColumn Header="{app:Tr 'Total pedido escribir'}" Binding="{Binding Row.TotalText}" SortMemberPath="Row.Total" Width="150" MinWidth="80" ElementStyle="{StaticResource Cell}" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <TextBlock Grid.Row="2" Text="{Binding Files.Empty}" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryText}" IsHitTestVisible="False" Visibility="{Binding ShowsFiles, Converter={StaticResource VisibleWhenTrue}}" />
                             </Grid>
                         </DockPanel>
                     </TabItem>

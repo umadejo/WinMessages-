@@ -77,6 +77,8 @@ LA PESTAÑA DISCO
   definitivamente no se puede recuperar.
   En Quién escribe se ve, en directo, qué programas escriben y leen en el
   disco. Es orientativo: Windows cuenta lo que piden, no lo que llega al disco.
+  Con Ver en qué archivos salen también los nombres: Windows pide permiso de
+  administrador. No se ve su contenido ni se guarda nada.
 
 LA PESTAÑA ACTUALIZACIONES
   Dice qué actualizaciones de Windows faltan, cuáles son versiones finales y

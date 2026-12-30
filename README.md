@@ -320,7 +320,15 @@ La suma puede no coincidir con la de Windows: hay carpetas que solo ve un admini
 - **La gráfica** muestra en gris lo que escribe y lee el disco de verdad en los últimos 5 minutos. Al elegir un programa en la lista, su parte sale en azul. Pulsa un momento para ver quién escribía en ese segundo, y **Ver todos** para volver.
 - **Pide escribir** es la media de los últimos 3 segundos, con su parte de lo que piden todos los programas. **Total pedido escribir** cuenta desde que abriste el apartado, y **Poner los totales a cero** vuelve a empezar.
 
-**Los programas pueden sumar más que el disco.** Windows retiene en la memoria una parte de lo que mandan guardar, y cuenta también lo que unos programas se pasan a otros. Al revés, no cuenta los archivos que un programa abre directamente en la memoria. Tómalo como una pista de quién escribe, no como una medida exacta. No dice en qué archivos.
+**Los programas pueden sumar más que el disco.** Windows retiene en la memoria una parte de lo que mandan guardar, y cuenta también lo que unos programas se pasan a otros. Al revés, no cuenta los archivos que un programa abre directamente en la memoria. Tómalo como una pista de quién escribe, no como una medida exacta.
+
+**Ver en qué archivos** enseña los nombres. Windows pide permiso de administrador y abre una copia del programa sin ventana, que solo mira en qué archivos escribe cada programa. No ve su contenido, no abre ninguno y no guarda nada.
+
+![Lista de archivos en los que se escribe, inventados](docs/quien-escribe-archivos.png)
+
+- Elige un programa en **Programas** y pasa a **Archivos** para ver solo los suyos. **Ver todos** los enseña otra vez.
+- Cuenta desde que das el permiso, no lo de antes. Sigue mirando aunque cambies de pestaña, hasta que pulsas **Dejar de ver archivos** o cierras la ventana.
+- «(sin nombre)» es lo que Windows no identifica. Los archivos que un programa abre directamente en la memoria no salen.
 
 ### La pestaña Actualizaciones
 
@@ -527,7 +535,7 @@ Lo que falte por traducir, o una línea que pierda un hueco, sale en inglés. Un
 Cada ZIP lleva `FIRMA.txt`, con la huella SHA-256 de todos sus archivos y la firma del autor. Si alguien cambia un archivo o la lista, la comprobación lo descubre, porque solo el autor puede firmar.
 
 - **En la ventana:** pulsa **Comprobar programa…**, abajo. Comprueba el que estás usando; con **Comprobar un ZIP…** y **Comprobar una carpeta…** miras otra copia, sin extraerla ni abrirla.
-- **En la consola:** `winmessages --verify` o `winmessages --verify WinMessages-3.44.0-64bits.zip`. El código de salida es 0 solo si todo está bien.
+- **En la consola:** `winmessages --verify` o `winmessages --verify WinMessages-3.45.0-64bits.zip`. El código de salida es 0 solo si todo está bien.
 
 Al recibir una versión nueva, comprueba su ZIP con la copia que ya tenías **antes de abrirla**. Un programa cambiado podría decir que él mismo está bien. Por eso, la primera copia tiene que venir de alguien de quien te fíes.
 
@@ -537,6 +545,7 @@ También avisa si junto al programa hay otros programas o bibliotecas, que Windo
 
 - **Solo lee los registros y los volcados.** Nunca los modifica ni los borra. Solo guarda datos en tu equipo si exportas o si activas el registro, que anota el consumo, los programas y las temperaturas. Si eliges una carpeta de la red para copiarlo, se conecta a ella; la contraseña, si hace falta, la pide Windows. Solo borra las carpetas que confirmas en la pestaña **Disco**. Solo cambia el cortafuegos o las excepciones del antivirus, aplica un perfil de energía, cambia un ahorro de la tarjeta de red o pone un tope a un programa abierto, si lo confirmas; anota cuál era tu plan anterior y el valor anterior de cada ahorro y, si las activas, la lista de cuotas guardadas. Si pones un aviso de tiempo, mira qué programa está delante, nunca el contenido de la ventana, y anota los minutos de hoy. Solo se conecta a internet si pulsas **Consultar en foros** o si haces una prueba de red o una medida de latencia. A los foros les envía el proveedor y el ID; ven también tu dirección IP, como cualquier página web. Los enlaces se abren en tu navegador, solo al pulsarlos. Las pruebas de red envían paquetes con un contenido fijo, sin datos tuyos, al equipo que escribes; la de ruta pregunta además a tu servidor DNS el nombre de cada salto. La medida de latencia envía un ping por segundo a tu router, al equipo de internet y al servidor que escribas, solo entre **Empezar** y **Parar**. En la ventana de administrador están desactivadas. Solo guarda el archivo que tú exportes, nunca dentro de la carpeta de Windows.
 - **Ver procesos en directo** abre una copia del programa con permisos, sin ventana, que cuenta los bytes de cada proceso con el seguimiento de Windows. No ve el contenido, no cambia ajustes y no guarda ni envía nada. Mira las direcciones solo para descartar el tráfico interno del equipo, y no las muestra. La ventana sigue sin permisos.
+- **Ver en qué archivos**, en Disco, abre otra copia igual, que mira el nombre de los archivos en los que se escribe y cuántos bytes. No ve su contenido y no guarda ni envía nada.
 - **El registro Security** guarda los inicios de sesión y otros eventos de seguridad, y solo se lee como administrador. En la ventana, marca **Security** en **Incluir también**, actualiza y pulsa **Abrir como administrador**: se abre otra ventana con los mismos filtros. En la consola, abre PowerShell como administrador y usa `--channel Security`. Para ver los intentos fallidos, añade `--level warn`. El programa nunca pide esos permisos por su cuenta.
 - **Revisa las exportaciones antes de compartirlas:** los eventos pueden contener nombres de usuario, equipos y rutas. Los de Security, además, direcciones de red.
 

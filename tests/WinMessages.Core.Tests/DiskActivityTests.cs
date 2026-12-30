@@ -55,7 +55,7 @@ public class DiskActivityTests
     public async Task Panel_ShowsNowAChosenSecondAndTheTotals()
     {
         var reader = new FakeReader();
-        var panel = new DiskActivityPanel(reader, TimeSpan.FromHours(1));
+        var panel = new DiskActivityPanel(reader, new FileWritePanel(new FakeFiles()), TimeSpan.FromHours(1));
         Assert.Equal("Midiendo…", panel.Empty);
         await panel.SampleAsync();
         await panel.SampleAsync();
@@ -84,7 +84,7 @@ public class DiskActivityTests
     public async Task Panel_SaysWhatIsMissing()
     {
         var reader = new FakeReader { Programs = false };
-        var panel = new DiskActivityPanel(reader, TimeSpan.FromHours(1));
+        var panel = new DiskActivityPanel(reader, new FileWritePanel(new FakeFiles()), TimeSpan.FromHours(1));
         await panel.SampleAsync();
         Assert.Contains("No se sabe qué programa escribe", panel.Notice);
         (reader.Programs, reader.Disk) = (true, false);
@@ -102,7 +102,7 @@ public class DiskActivityTests
     public Task Panel_OnlyMeasuresWhileItIsSeen() => OneThread.RunAsync(async () =>
     {
         var reader = new FakeReader();
-        var panel = new DiskActivityPanel(reader, TimeSpan.FromMilliseconds(10));
+        var panel = new DiskActivityPanel(reader, new FileWritePanel(new FakeFiles()), TimeSpan.FromMilliseconds(10));
         Assert.Equal(0, reader.Count);
         panel.Watch(true);
         while (reader.Count < 3)

@@ -320,7 +320,15 @@ The total may differ from the one in Windows: some folders are only visible to a
 - **The chart** shows in gray what the disk really writes and reads over the last 5 minutes. When you choose a program in the list, its part appears in blue. Click a moment to see who was writing in that second, and **Show all** to go back.
 - **Asks to write** is the average of the last 3 seconds, with its share of what all programs ask for. **Total asked to write** counts from when you opened the section, and **Set the totals to zero** starts again.
 
-**The programs can add up to more than the disk.** Windows keeps in memory part of what they send to be saved, and also counts what programs pass to each other. On the other hand, it doesn't count files that a program opens directly in memory. Take it as a hint of who is writing, not as an exact measure. It doesn't say into which files.
+**The programs can add up to more than the disk.** Windows keeps in memory part of what they send to be saved, and also counts what programs pass to each other. On the other hand, it doesn't count files that a program opens directly in memory. Take it as a hint of who is writing, not as an exact measure.
+
+**See which files** shows the names. Windows asks for administrator permission and opens a copy of the program without a window, which only looks at which files each program writes to. It doesn't see their contents, open any of them or save anything.
+
+![List of files being written to, made up](docs/en/quien-escribe-archivos.png)
+
+- Choose a program in **Programs** and switch to **Files** to see only its files. **Show all** shows them all again.
+- It counts from the moment you give permission, not before. It keeps watching even if you change tabs, until you click **Stop watching files** or close the window.
+- “(unnamed)” is what Windows doesn't identify. Files that a program opens directly in memory don't appear.
 
 ### The Updates tab
 
@@ -527,7 +535,7 @@ Anything left untranslated, or a line that loses one of its slots, appears in En
 Each ZIP carries `FIRMA.txt`, with the SHA-256 hash of all its files and the author's signature. If someone changes a file or the list, the check finds out, because only the author can sign.
 
 - **In the window:** click **Check program…**, at the bottom. It checks the one you are using; **Check a ZIP…** and **Check a folder…** look at another copy, without extracting or opening it.
-- **On the console:** `winmessages --verify` or `winmessages --verify WinMessages-3.44.0-64bits.zip`. The exit code is 0 only if everything is right.
+- **On the console:** `winmessages --verify` or `winmessages --verify WinMessages-3.45.0-64bits.zip`. The exit code is 0 only if everything is right.
 
 When you receive a new version, check its ZIP with the copy you already had **before opening it**. A changed program could say that it is fine itself. That is why the first copy has to come from someone you trust.
 
@@ -537,6 +545,7 @@ It also warns you if there are other programs or libraries next to the program, 
 
 - **It only reads the logs and the dumps.** It never changes or deletes them. It only saves data on your computer if you export or if you turn on recording, which notes the usage, the programs and the temperatures. If you choose a network folder to copy it to, it connects to it; the password, if needed, is requested by Windows. It only deletes the folders you confirm in the **Disk** tab. It only changes the firewall or the antivirus exclusions, applies a power profile, changes a network card saving or puts a limit on an open program, if you confirm it; it notes which one was your previous plan and the previous value of each saving and, if you turn them on, the list of saved quotas. If you set a time notice, it looks at which program is in front, never at the contents of the window, and notes down today's minutes. It only connects to the internet if you click **Ask the forums** or if you run a network test or a latency measurement. It sends the forums the provider and the ID; they also see your IP address, like any web page. Links open in your browser, only when you click them. Network tests send packets with fixed content, with none of your data, to the computer you type; the route test also asks your DNS server for the name of each hop. The latency measurement sends one ping per second to your router, to the internet computer and to the server you type, only between **Start** and **Stop**. In the administrator window they are disabled. It only saves the file you export, never inside the Windows folder.
 - **Show live processes** opens a copy of the program with permissions, without a window, which counts the bytes of each process with Windows tracing. It doesn't see the contents, change settings, or save or send anything. It looks at addresses only to leave out the computer's internal traffic, and doesn't show them. The window itself stays without permissions.
+- **See which files**, in Disk, opens another copy like that one, which looks at the names of the files being written to and how many bytes. It doesn't see their contents, or save or send anything.
 - **The Security log** holds sign-ins and other security events, and can only be read as administrator. In the window, tick **Security** in **Also include**, refresh and click **Open as administrator**: another window opens with the same filters. On the console, open PowerShell as administrator and use `--channel Security`. To see failed attempts, add `--level warn`. The program never asks for those permissions on its own.
 - **Check exports before sharing them:** events may contain names of users, computers and paths. Those from Security, network addresses too.
 

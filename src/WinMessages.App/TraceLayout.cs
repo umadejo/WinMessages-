@@ -44,6 +44,15 @@ public static class TraceLayout
 
     public static int GetId(nint record) => (ushort)Marshal.ReadInt16(record, 40);
 
+    /// <summary>La forma de los datos, que puede cambiar con la versión de Windows.</summary>
+    public static int GetVersion(nint record) => Marshal.ReadByte(record, 42);
+
+    /// <summary>El proceso que estaba en marcha al darse el aviso.</summary>
+    public static int GetProcess(nint record) => Marshal.ReadInt32(record, 12);
+
+    /// <summary>Lo que ocupan las direcciones que lleva el aviso: depende de Windows, no de este programa.</summary>
+    public static int GetPointerSize(nint record) => (Marshal.ReadInt16(record, 4) & 0x20) != 0 ? 4 : 8;
+
     public static byte GetOpcode(nint record) => Marshal.ReadByte(record, 45);
 
     public static byte[] GetData(nint record)

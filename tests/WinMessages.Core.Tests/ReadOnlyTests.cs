@@ -62,10 +62,9 @@ public class ReadOnlyTests
     // Leer los planes de energía, aprobado por el usuario.
     private const string AllowedPowerImport = "[DllImport(\"powrprof.dll\", ExactSpelling = true)]";
 
-    // Leer quién ocupa la caché, en la copia auxiliar, aprobado por el usuario.
-    private static readonly string[] AllowedCacheImports =
+    // Leer los nombres de los archivos abiertos, en las copias auxiliares, aprobado por el usuario.
+    private static readonly string[] AllowedNameImports =
     [
-        "[DllImport(\"ntdll.dll\", ExactSpelling = true)]",
         "[DllImport(\"kernel32.dll\", CharSet = CharSet.Unicode, ExactSpelling = true)]",
         "[DllImport(\"advapi32.dll\", CharSet = CharSet.Unicode, ExactSpelling = true)]",
         "[DllImport(\"advapi32.dll\", ExactSpelling = true)]",
@@ -136,8 +135,8 @@ public class ReadOnlyTests
     // Enviar pings: solo en las pruebas de red y al buscar dispositivos, aprobado por el usuario. Escuchar conexiones: en ningún sitio.
     [InlineData(@"new Ping\(|SendPing", ProbeFile)]
     [InlineData(@"TcpListener|HttpListener|\.Listen\(|\.Accept(Async)?\(|\.Bind\(", null)]
-    // Seguimientos de Windows: solo en la copia auxiliar que mide la red.
-    [InlineData(@"\w+Trace(W|Ex2?)?\(|TraceEventSession|EventListener|logman|pktmon|(?i)\bpcap", "NetworkTrace.cs")]
+    // Seguimientos de Windows: solo para las copias auxiliares, en dos archivos.
+    [InlineData(@"\w+Trace(W|Ex2?)?\(|TraceEventSession|EventListener|logman|pktmon|(?i)\bpcap", "TraceSession.cs")]
     // Cambiar los planes de energía: en un único archivo, aprobado por el usuario. Suspender, impedirlo o usar powercfg: en ningún sitio.
     [InlineData(@"\bPower(Set(?!ting\()|Write(?!r\()|Create|Delete|Duplicate|Import|Replace|Restore|Remove|Register)\w*\(", "PowerWriter.cs")]
     [InlineData(@"(?i)powercfg|CallNtPowerInformation|SetSuspendState|SetThreadExecutionState|Win32_PowerPlan", null)]
@@ -172,9 +171,10 @@ public class ReadOnlyTests
                 && !(Path.GetFileName(item.path) == "FolderRemover.cs" && item.line.Trim() == AllowedShellImport)
                 && !(Path.GetFileName(item.path) == "NativeLibraries.cs" && item.line.Trim() == AllowedProtection)
                 && !(Path.GetFileName(item.path) == "TemperatureReader.cs" && AllowedTemperatureImports.Contains(item.line.Trim()))
-                && !(Path.GetFileName(item.path) == "NetworkTrace.cs" && AllowedTraceImports.Contains(item.line.Trim()))
+                && !(Path.GetFileName(item.path) == "TraceSession.cs" && AllowedTraceImports.Contains(item.line.Trim()))
                 && !(Path.GetFileName(item.path) == "ConnectionReader.cs" && item.line.Trim() == AllowedImport)
-                && !(Path.GetFileName(item.path) == "CacheTrace.cs" && (AllowedCacheImports.Contains(item.line.Trim()) || pattern.StartsWith(@"\w+Trace(", StringComparison.Ordinal)))
+                && !(Path.GetFileName(item.path) == "CacheTrace.cs" && item.line.Trim() == AllowedProcessListImport)
+                && !(Path.GetFileName(item.path) == "OpenFileNames.cs" && (AllowedNameImports.Contains(item.line.Trim()) || pattern.StartsWith(@"\w+Trace(", StringComparison.Ordinal)))
                 && !(Path.GetFileName(item.path) == "DefenderStore.cs" && (item.line.Trim() == AllowedQuestionImport || pattern.StartsWith("System", StringComparison.Ordinal) || pattern.StartsWith("InvokeMethod", StringComparison.Ordinal)))
                 && !(Path.GetFileName(item.path) == "AdapterStore.cs" && (pattern.StartsWith("System", StringComparison.Ordinal) || pattern.StartsWith("InvokeMethod", StringComparison.Ordinal)))
                 && !(Path.GetFileName(item.path) is "PowerReader.cs" or "PowerWriter.cs" && item.line.Trim() == AllowedPowerImport)
@@ -318,6 +318,44 @@ public class ReadOnlyTests
     }
 
     [Fact]
+    public void OpenFileNames_OnlyListensForAMoment()
+    {
+        // Con las mismas funciones se podrían parar los seguimientos de otros programas o guardar uno en un archivo.
+        var folder = Path.Combine(FindSourceFolder(), "WinMessages.App");
+        var code = File.ReadAllText(Path.Combine(folder, "OpenFileNames.cs"));
+        Assert.Equal(
+            ["QueryDosDeviceW", "StartTraceW", "ControlTraceW", "OpenTraceW", "ProcessTrace", "CloseTrace"],
+            Regex.Matches(code, @"\bextern\s+\w+\s+(\w+)").Select(match => match.Groups[1].Value));
+        Assert.DoesNotMatch("EntryPoint|NativeLibrary|GetDelegateForFunctionPointer", code);
+        Assert.Contains("const string Session = \"WinMessages-Cache\";", code);
+        Assert.Equal(["_, Session", "_, Session"], Regex.Matches(code, @"= StartTraceW\(out ([\w ]+, \w+)").Select(match => match.Groups[1].Value));
+        Assert.Equal(["0, Session"], Regex.Matches(code, @"= ControlTraceW\((\w+, \w+)").Select(match => match.Groups[1].Value));
+        Assert.Contains("Write(64, 0x02000100);", code);
+        Assert.DoesNotMatch(@"Write\((108|112)", code);
+
+        Assert.Equal(["CacheTrace.cs", "FileTrace.cs"], Directory.GetFiles(folder, "*.cs").Where(path => File.ReadAllText(path).Contains("OpenFileNames.")).Select(Path.GetFileName).Order());
+    }
+
+    [Fact]
+    public void FileTrace_OnlyCountsBytesForItsOwnWindow()
+    {
+        // Solo los nombres y las escrituras: con otras palabras clave llegarían las lecturas y todo lo que se hace con los archivos.
+        var folder = Path.Combine(FindSourceFolder(), "WinMessages.App");
+        var code = File.ReadAllText(Path.Combine(folder, "FileTrace.cs"));
+        Assert.Matches(@"public static int Run\([^)]*\)\s*\{\s*if \(!Environment\.IsPrivilegedProcess\)\s*\{\s*return TrafficResult\.NotElevated;", code);
+        Assert.Equal(1, Regex.Count(code, "public static") - 1);
+        Assert.Contains("const ulong NamesAndWrites = 0x210;", code);
+        Assert.Equal(["edd08927-9cc4-4e65-b970-c2560fb5c289"], Regex.Matches(code, "[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}").Select(match => match.Value));
+        Assert.Equal(["Session, Provider, NamesAndWrites"], Regex.Matches(code, @"new TraceSession\(([^)]*)\)").Select(match => match.Groups[1].Value));
+
+        // Ni abre archivos ni escribe fuera del canal de su ventana, que no puede usar sus permisos.
+        Assert.DoesNotMatch(@"\bextern\b|\bFile\.\w|FileStream|Directory\.|StreamReader", code);
+        Assert.Contains("PipeDirection.Out, PipeOptions.None, TokenImpersonationLevel.Identification", code);
+        Assert.Equal(1, Regex.Count(code, @"new StreamWriter\(pipe\)"));
+        Assert.Equal(["Program.cs"], Directory.GetFiles(folder, "*.cs").Where(path => File.ReadAllText(path).Contains("FileTrace.Run")).Select(Path.GetFileName));
+    }
+
+    [Fact]
     public void CacheTrace_OnlyReadsWhoUsesTheCache()
 
     {
@@ -325,7 +363,7 @@ public class ReadOnlyTests
         var folder = Path.Combine(FindSourceFolder(), "WinMessages.App");
         var code = File.ReadAllText(Path.Combine(folder, "CacheTrace.cs"));
         Assert.Equal(
-            ["NtQuerySystemInformation", "RtlAdjustPrivilege", "QueryDosDeviceW", "StartTraceW", "ControlTraceW", "OpenTraceW", "ProcessTrace", "CloseTrace"],
+            ["NtQuerySystemInformation", "RtlAdjustPrivilege"],
             Regex.Matches(code, @"\bextern\s+\w+\s+(\w+)").Select(match => match.Groups[1].Value));
         Assert.DoesNotContain("EntryPoint", code);
         Assert.DoesNotMatch("NtSetSystemInformation|NativeLibrary|GetDelegateForFunctionPointer|OpenProcess", code);
@@ -339,13 +377,6 @@ public class ReadOnlyTests
         Assert.Contains("ProfilePrivilege = 13;", code);
         Assert.Equal(["ProfilePrivilege", "int privilege"], Regex.Matches(code, @"RtlAdjustPrivilege\(([\w ]+),").Select(match => match.Groups[1].Value));
 
-        // Un solo seguimiento, con su nombre y sin archivo.
-        Assert.Contains("const string Session = \"WinMessages-Cache\";", code);
-        Assert.Equal(["_, Session", "_, Session"], Regex.Matches(code, @"= StartTraceW\(out ([\w ]+, \w+)").Select(match => match.Groups[1].Value));
-        Assert.Equal(["0, Session"], Regex.Matches(code, @"= ControlTraceW\((\w+, \w+)").Select(match => match.Groups[1].Value));
-        Assert.Contains("Write(64, 0x02000100);", code);
-        Assert.DoesNotMatch(@"Write\((108|112)", code);
-
         // Solo escribe en el canal de su ventana, que no puede usar sus permisos.
         Assert.Contains("PipeDirection.Out, PipeOptions.None, TokenImpersonationLevel.Identification", code);
         Assert.Equal(1, Regex.Count(code, @"new StreamWriter\(pipe\)"));
@@ -358,26 +389,32 @@ public class ReadOnlyTests
         // Con las mismas funciones se podrían parar los seguimientos de otros programas o de Windows, o guardar el tráfico en un archivo.
         var folder = Path.Combine(FindSourceFolder(), "WinMessages.App");
         var code = File.ReadAllText(Path.Combine(folder, "NetworkTrace.cs"));
+        var session = File.ReadAllText(Path.Combine(folder, "TraceSession.cs"));
         Assert.Equal(
             ["StartTraceW", "ControlTraceW", "EnableTraceEx2", "OpenTraceW", "ProcessTrace", "CloseTrace"],
-            Regex.Matches(code, @"\bextern\s+\w+\s+(\w+)").Select(match => match.Groups[1].Value));
-        Assert.DoesNotContain("EntryPoint", code);
+            Regex.Matches(session, @"\bextern\s+\w+\s+(\w+)").Select(match => match.Groups[1].Value));
+        Assert.DoesNotContain("EntryPoint", session);
+        Assert.DoesNotMatch(@"\bextern\b", code);
         Assert.Matches(@"public static int Run\([^)]*\)\s*\{\s*if \(!Environment\.IsPrivilegedProcess\)\s*\{\s*return TrafficResult\.NotElevated;", code);
         Assert.Equal(1, Regex.Count(code, "public static int"));
 
         // Un solo seguimiento, con su nombre, y un solo proveedor.
         Assert.Contains("const string Session = \"WinMessages-Red\";", code);
-        Assert.Equal(["out session, Session", "out var session, Session"], Regex.Matches(code, @"= StartTraceW\((out [\w ]+, \w+)").Select(match => match.Groups[1].Value).Order());
-        Assert.Equal(["0, Session"], Regex.Matches(code, @"= ControlTraceW\((\w+, \w+)").Select(match => match.Groups[1].Value));
+        Assert.Equal(["out handle, session", "out var handle, session"], Regex.Matches(session, @"= StartTraceW\((out [\w ]+, \w+)").Select(match => match.Groups[1].Value).Order());
+        Assert.Equal(["0, session"], Regex.Matches(session, @"= ControlTraceW\((\w+, \w+)").Select(match => match.Groups[1].Value));
+        Assert.Contains("Write(64, 0x100);", session);
+        Assert.DoesNotMatch(@"Write\((108|112)", session);
         Assert.Equal(["7dd42a49-5329-4832-8dfd-43d979153a88"], Regex.Matches(code, "[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}").Select(match => match.Value));
-        Assert.Equal(1, Regex.Count(code, @"Check\(EnableTraceEx2\(session, Provider,"));
+        Assert.Equal(1, Regex.Count(session, @"Check\(EnableTraceEx2\(handle, provider,"));
+        Assert.Equal(["Session, Provider, Ipv4AndIpv6"], Regex.Matches(code, @"new TraceSession\(([^)]*)\)").Select(match => match.Groups[1].Value));
 
         // Solo escribe en el canal de su ventana, que no puede usar sus permisos.
         Assert.Contains("PipeDirection.Out, PipeOptions.None, TokenImpersonationLevel.Identification", code);
         Assert.Equal(1, Regex.Count(code, @"new StreamWriter\(pipe\)"));
 
         var files = Directory.GetFiles(FindSourceFolder(), "*.cs", SearchOption.AllDirectories).Where(path => !Regex.IsMatch(path, @"[\\/](obj|bin)[\\/]")).ToList();
-        Assert.Equal(["CacheTrace.cs", "DefenderStore.cs", "HelperPipe.cs", "NetworkTrace.cs"], Named("NamedPipe"));
+        Assert.Equal(["CacheTrace.cs", "DefenderStore.cs", "FileTrace.cs", "HelperPipe.cs", "NetworkTrace.cs"], Named("NamedPipe"));
+        Assert.Equal(["FileTrace.cs", "NetworkTrace.cs"], Named("new TraceSession("));
         Assert.Equal(["Program.cs"], Named("NetworkTrace.Run"));
 
         IEnumerable<string?> Named(string text) => files.Where(path => File.ReadAllText(path).Contains(text)).Select(Path.GetFileName).Order();

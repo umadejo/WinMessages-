@@ -43,12 +43,14 @@ public class BitnessTests
         var data = Marshal.AllocHGlobal(Marshal.SizeOf<EventRecord>());
         try
         {
-            Marshal.StructureToPtr(new EventRecord { ProviderId = provider, Id = 40_010, Opcode = 36, UserDataLength = 5, UserData = content.AddrOfPinnedObject() }, data, false);
+            Marshal.StructureToPtr(new EventRecord { Flags = 0x20, ProcessId = 1234, Version = 3, ProviderId = provider, Id = 40_010, Opcode = 36, UserDataLength = 5, UserData = content.AddrOfPinnedObject() }, data, false);
             Assert.Equal((provider, 40_010, (byte)36), (TraceLayout.GetProvider(data), TraceLayout.GetId(data), TraceLayout.GetOpcode(data)));
+            Assert.Equal((3, 1234, 4), (TraceLayout.GetVersion(data), TraceLayout.GetProcess(data), TraceLayout.GetPointerSize(data)));
             Assert.Equal(sent, TraceLayout.GetData(data));
 
             Marshal.StructureToPtr(new EventRecord { ProviderId = provider }, data, false);
             Assert.Empty(TraceLayout.GetData(data));
+            Assert.Equal(8, TraceLayout.GetPointerSize(data));
         }
         finally
         {

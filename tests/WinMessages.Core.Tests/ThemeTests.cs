@@ -81,6 +81,14 @@ public class ThemeTests
         Assert.All(lists, list => Assert.Equal("0", list.Attribute("RowHeaderWidth")?.Value));
     }
 
+    /// <summary>Un texto puesto en otra pestaña no da ningún error: solo se queda vacío.</summary>
+    [Fact]
+    public void FileMessage_IsInTheDiskTab()
+    {
+        var message = XDocument.Load(Path.Combine(AppFolder, "MainWindow.xaml")).Descendants().Single(e => e.Attribute("Text")?.Value == "{Binding Files.Message}");
+        Assert.Contains(message.Parent!.Descendants(), e => e.Attribute("ItemsSource")?.Value == "{Binding Files.Items}");
+    }
+
     [Fact]
     public void Window_ChangesThemeKeepingSelectionAndOrder() => RunInWindowThread(() =>
     {

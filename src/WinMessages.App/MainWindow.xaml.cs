@@ -55,6 +55,8 @@ public partial class MainWindow : Window
         JournalGraph.ZoomRequested += (time, isCloser) => model.Journal.Zoom(time, isCloser ? 0.7 : 1 / 0.7);
         DiskActivityGrid.MouseEnter += (_, _) => model.DiskActivity.Items.HoldsOrder = true;
         DiskActivityGrid.MouseLeave += (_, _) => model.DiskActivity.Items.HoldsOrder = false;
+        FileWriteGrid.MouseEnter += (_, _) => model.DiskActivity.Files.Items.HoldsOrder = true;
+        FileWriteGrid.MouseLeave += (_, _) => model.DiskActivity.Files.Items.HoldsOrder = false;
         UsageGrid.MouseEnter += (_, _) => model.Usage.Items.HoldsOrder = true;
         UsageGrid.MouseLeave += (_, _) => model.Usage.Items.HoldsOrder = false;
         ShowPeriodColumns();
@@ -81,6 +83,7 @@ public partial class MainWindow : Window
             model.Temperatures.Watch(false);
             model.Disk.CancelCommand.Execute(null);
             model.DiskActivity.Watch(false);
+            model.DiskActivity.Files.StopCommand.Execute(null);
             model.Updates.CancelCommand.Execute(null);
             model.Processes.CancelCommand.Execute(null);
             model.Journal.CancelCommand.Execute(null);
@@ -125,7 +128,7 @@ public partial class MainWindow : Window
     private bool AskToLoseMeasure()
     {
         var (title, text) = Core.Languages.Official(() => (Tr("Cambiar de idioma"),
-            Tr("La ventana se vuelve a abrir y se pierde lo que se ha medido de la red, porque no se guarda: Latencia y los procesos en directo.\n\n¿Cambio el idioma?")));
+            Tr("La ventana se vuelve a abrir y se pierde lo que se ha medido, porque no se guarda: Latencia, los procesos de la red en directo y los archivos en los que se escribe.\n\n¿Cambio el idioma?")));
         return MessageBox.Show(this, text, title, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
     }
 
@@ -149,6 +152,7 @@ public partial class MainWindow : Window
             Refit(TemperatureNameColumn);
             Refit(DiskNameColumn);
             Refit(DiskActivityNameColumn);
+            Refit(FileFolderColumn);
             Refit(JournalProgramColumn);
         });
     }

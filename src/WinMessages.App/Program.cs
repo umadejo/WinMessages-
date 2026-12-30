@@ -22,6 +22,12 @@ public static class Program
             return NetworkTrace.Run(args);
         }
 
+        // Copia elevada: cuenta en qué archivos escribe cada proceso y termina con la ventana.
+        if (args is [FileWriteCommand.Switch, ..])
+        {
+            return FileTrace.Run(args);
+        }
+
         // Copia elevada: lee quién ocupa la caché, se lo dice a la ventana y termina.
         if (args is [CacheCommand.Switch, ..])
         {

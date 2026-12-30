@@ -141,7 +141,8 @@ public sealed class MainViewModel : Observable
         IProcessStateReader? processStates = null,
         IQuotaStore? quotaStore = null,
         IRecorderTask? quotaTask = null,
-        IDiskActivityReader? diskActivity = null)
+        IDiskActivityReader? diskActivity = null,
+        IFileWrites? fileWrites = null)
     {
         this.source = source;
         this.elevation = elevation;
@@ -170,7 +171,7 @@ public sealed class MainViewModel : Observable
         Temperatures = new TemperaturePanel(temperatures ?? new TemperatureReader(), history, recorder, !elevation.IsElevated, TemperatureInterval);
         Updates = new UpdatePanel(updates ?? new SystemUpdateReader(), browser, elevation.IsElevated);
         Disk = new DiskPanel(disk ?? new DiskReader(), remover ?? new FolderRemover(), browser, !elevation.IsElevated);
-        DiskActivity = new DiskActivityPanel(diskActivity ?? new DiskActivityReader(), ActivityInterval);
+        DiskActivity = new DiskActivityPanel(diskActivity ?? new DiskActivityReader(), new FileWritePanel(fileWrites ?? new FileWriteClient(admin)), ActivityInterval);
         Journal = new JournalPanel(journal ?? new JournalStore(), recorder, probe ?? new NetworkProbe(), browser, !elevation.IsElevated);
         Defender = new DefenderPanel(defender ?? new DefenderStore(), admin);
         Power = new PowerPanel(
@@ -264,8 +265,8 @@ public sealed class MainViewModel : Observable
     /// <summary>Hay un cambio a medias que no conviene perder de vista al cerrar la ventana.</summary>
     public bool IsChanging => isExporting || Disk.IsRemoving || Firewall.IsBusy || Resources.IsBusy || Temperatures.IsBusy || Journal.Setup.IsBusy || Defender.IsBusy || Power.IsBusy || Adapters.IsBusy || Quotas.IsBusy;
 
-    /// <summary>La ventana tiene una medida de la red, que no se guarda y se perdería.</summary>
-    public bool HasMeasure => Latency.IsRunning || Latency.HasResult || Usage.Processes.IsRunning;
+    /// <summary>La ventana tiene una medida, que no se guarda y se perdería.</summary>
+    public bool HasMeasure => Latency.IsRunning || Latency.HasResult || Usage.Processes.IsRunning || DiskActivity.Files.IsRunning;
 
     /// <summary>Avisos de este arranque, como los idiomas añadidos que no se han podido usar. Salen con los de cada toma.</summary>
     public IReadOnlyList<Func<string>> StartNotices { get; init; } = [];

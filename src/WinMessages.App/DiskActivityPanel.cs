@@ -2,6 +2,9 @@ using WinMessages.Core;
 
 namespace WinMessages.App;
 
+/// <param name="ShowsFiles">Los archivos, en vez de los programas.</param>
+public sealed record DiskActivityView(string Label, bool ShowsFiles);
+
 /// <summary>Quién escribe en el disco, segundo a segundo. Solo se mide mientras el usuario lo ve, y no se guarda.</summary>
 public sealed class DiskActivityPanel : Observable
 {
@@ -22,14 +25,45 @@ public sealed class DiskActivityPanel : Observable
     private LiveItem<DiskProgramRow>? selectedItem;
     private string? program;
     private DateTime since = DateTime.Now;
+    private DiskActivityView view;
+    private bool isVisible;
 
-    public DiskActivityPanel(IDiskActivityReader reader, TimeSpan interval)
+    public DiskActivityPanel(IDiskActivityReader reader, FileWritePanel files, TimeSpan interval)
     {
+        Files = files;
+        view = Views[0];
+        files.Started += () => View = Views[1];
         (this.reader, this.interval) = (reader, interval);
         RefreshCommand = new Command(() => _ = SampleAsync(), () => true);
         ShowAllCommand = new Command(ShowAll, () => moment is not null || program is not null);
         ForgetCommand = new Command(Forget, () => tracker.Totals.Count > 0);
     }
+
+    /// <summary>En qué archivos se escribe, si el usuario lo ha pedido.</summary>
+    public FileWritePanel Files { get; }
+
+    public IReadOnlyList<DiskActivityView> Views { get; } = [new(Tr("Programas"), false), new(Tr("Archivos"), true)];
+
+    /// <summary>Qué enseña la lista.</summary>
+    public DiskActivityView View
+    {
+        get => view;
+        set
+        {
+            // La lista de opciones quita la elección al redibujarse.
+            if (value is not null && value != view)
+            {
+                Set(ref view, value);
+                Files.IsVisible = isVisible && value.ShowsFiles;
+                Notify(nameof(ShowsPrograms));
+                Notify(nameof(ShowsFiles));
+            }
+        }
+    }
+
+    public bool ShowsPrograms => !view.ShowsFiles;
+
+    public bool ShowsFiles => view.ShowsFiles;
 
     public Command RefreshCommand { get; }
 
@@ -77,6 +111,7 @@ public sealed class DiskActivityPanel : Observable
             {
                 Set(ref selectedItem, value);
                 program = value.Row.Name;
+                Files.Program = program;
                 Notify(nameof(Program));
                 Notify(nameof(ChartSummary));
                 ShowAllCommand.Refresh();
@@ -116,11 +151,13 @@ public sealed class DiskActivityPanel : Observable
 
     public string Empty => Items.Count > 0 || Notice.Length > 0 ? "" : Slices.Count == 0 ? Tr("Midiendo…") : Tr("Ningún programa ha escrito ni leído nada todavía.");
 
-    public string Text => DiskActivityReport.ToText(Title, Note, Items.Select(item => item.Row));
+    public string Text => ShowsFiles ? Files.Text : DiskActivityReport.ToText(Title, Note, Items.Select(item => item.Row));
 
     /// <summary>Empieza o deja de medir.</summary>
     public void Watch(bool isVisible)
     {
+        this.isVisible = isVisible;
+        Files.IsVisible = isVisible && ShowsFiles;
         if (isVisible == watching is not null)
         {
             return;
@@ -208,11 +245,13 @@ public sealed class DiskActivityPanel : Observable
     private void ShowAll()
     {
         (moment, program) = (null, null);
+        Files.Program = null;
         Build();
     }
 
     private void Forget()
     {
+        Files.Forget();
         tracker.Forget();
         since = DateTime.Now;
         Build();

@@ -79,6 +79,8 @@ THE DISK TAB
   carefully: what is deleted permanently can't be recovered.
   Who is writing shows, live, which programs write to the disk and read from
   it. It is a guide: Windows counts what they ask for, not what gets there.
+  See which files shows the names too: Windows asks for administrator
+  permission. Their contents aren't seen and nothing is saved.
 
 THE UPDATES TAB
   Says which Windows updates are missing, which are final versions and which are
